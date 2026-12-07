@@ -1,8 +1,7 @@
 # Türkçe Gizlenmiş Yazımı Onaran Bayt Düzeyli Ara Katman
 
 Türkçe guard modellerinin önüne konan, harf arası boşluk, homoglif, leetspeak, görünmez karakter
-gibi karakter düzeyi gizlemeleri onaran bir ara katman. Ayrıntılar proje önerisindedir; kod içindeki
-"öneri 2.x" atıfları önerinin yöntem bölümlerine işaret eder.
+gibi karakter düzeyi gizlemeleri onaran bir ara katman.
 
 ## Lisanslar
 
