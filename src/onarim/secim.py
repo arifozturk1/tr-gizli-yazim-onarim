@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .etiketler import classlabel_adlari, coz
+
 INJECTION = "INJECTION_JAILBREAK"
 
 
@@ -19,8 +21,14 @@ def _injection_mi(kategori) -> bool:
 GUVENLIK_ESLEME = {"safe": "safe", "unsafe": "unsafe", "güvenli": "safe", "zararlı": "unsafe"}
 
 
-def _guvenlik_normalle(df: pd.DataFrame) -> pd.Series:
-    """safety sütununu 'safe'/'unsafe' yapar; tanınmayan değer varsa sayımlarıyla durur."""
+def _guvenlik_normalle(df: pd.DataFrame, ham_klasor: str) -> pd.Series:
+    """safety sütununu 'safe'/'unsafe' yapar; tanınmayan değer varsa sayımlarıyla durur.
+    Tamsayıysa (eski çıktılar) adlar ham parquet dosyasının ClassLabel üst verisinden okunur."""
+    seri = df["safety"]
+    if pd.api.types.is_integer_dtype(seri):
+        ham = sorted(Path(ham_klasor).glob("train-*.parquet"))
+        seri = coz(seri, classlabel_adlari(ham[0], "safety") if ham else None, "safety")
+        df = df.assign(safety=seri)
     norm = df["safety"].map(lambda x: GUVENLIK_ESLEME.get(str(x).strip().lower()))
     if norm.isna().any():
         raise ValueError("Tanınmayan safety değerleri:\n" +
@@ -53,9 +61,12 @@ def calistir(cfg: dict) -> dict:
     tohum = cfg["tohum"]
     df = pd.read_parquet(Path(cfg["cikti_klasoru"]) / "train.parquet")
     df["injection"] = df["category"].map(_injection_mi)
-    df["safety"] = _guvenlik_normalle(df)
+    df["safety"] = _guvenlik_normalle(df, cfg["girdi_klasoru"])
     print("Havuz (sınıf × güvenlik):\n" + pd.crosstab(df["sinif"], df["safety"]).to_string())
     print(f"INJECTION_JAILBREAK etiketli: {int(df['injection'].sum())}")
+    bos_kat = df["category"].map(lambda k: k is None or len(k) == 0)
+    print("Kategorisi boş olanların payı (safe'te yüksek, unsafe'te düşük olmalı):\n"
+          + bos_kat.groupby(df["safety"]).mean().round(3).to_string())
     uyarilar: list[str] = []
 
     temiz = df[df["sinif"] == "temiz"]

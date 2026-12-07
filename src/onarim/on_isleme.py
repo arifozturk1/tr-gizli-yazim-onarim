@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .etiketler import classlabel_adlari, coz
 from .kapi import siniflandir
 from .metin import kisisel_veri_maskele, nfkc, normal_karma, utf8_bayt
 from .sozluk import Sozluk
@@ -30,7 +31,9 @@ def ham_yukle(klasor: str | Path) -> dict[str, pd.DataFrame]:
         dosyalar = sorted(klasor.glob(f"{b}-*.parquet"))
         if not dosyalar:
             raise FileNotFoundError(f"{klasor} içinde '{b}-*.parquet' bulunamadı. Önce 01_indir.py çalıştırın.")
-        veriler[b] = pd.concat([pd.read_parquet(d) for d in dosyalar], ignore_index=True)
+        df = pd.concat([pd.read_parquet(d) for d in dosyalar], ignore_index=True)
+        df["safety"] = coz(df["safety"], classlabel_adlari(dosyalar[0], "safety"), "safety")
+        veriler[b] = df
     return veriler
 
 

@@ -1,5 +1,9 @@
 """Uçtan uca: sahte bir guardrail-tr ile 02 ve 03 adımları."""
+import json
+
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from onarim import on_isleme, secim
 
@@ -37,9 +41,12 @@ def _sahte(klasor, tekrar=6):
     te = pd.concat([df.head(10), df.iloc[[40]]], ignore_index=True)  # sızıntı: eğitimdeki satırlar
     va = df.iloc[50:60].reset_index(drop=True)
     klasor.mkdir(parents=True)
-    tr.to_parquet(klasor / "train-00000-of-00001.parquet")
-    va.to_parquet(klasor / "validation-00000-of-00001.parquet")
-    te.to_parquet(klasor / "test-00000-of-00001.parquet")
+    hf = json.dumps({"info": {"features": {"safety": {"names": ["safe", "unsafe"], "_type": "ClassLabel"}}}})
+    for ad, d in (("train", tr), ("validation", va), ("test", te)):
+        d = d.assign(safety=d["safety"].map({"safe": 0, "unsafe": 1}).astype("int64"))
+        t = pa.Table.from_pandas(d, preserve_index=False)
+        t = t.replace_schema_metadata({**(t.schema.metadata or {}), b"huggingface": hf.encode()})
+        pq.write_table(t, klasor / f"{ad}-00000-of-00001.parquet")
 
 
 def test_uctan_uca(tmp_path):
@@ -58,6 +65,9 @@ def test_uctan_uca(tmp_path):
     assert a["dil"] >= 1 and a["yinelenen"] == 3 and a["sizinti"] > 0
     assert s["adimlar"]["train"]["maskelenen"]["telefon"] == 1
     assert sum(s["karma_kesisimi"].values()) == 0
+    temiz_tr = pd.read_parquet(tmp_path / "veri" / "temiz" / "train.parquet")
+    assert set(temiz_tr["safety"]) == {"safe", "unsafe"}
     o = secim.calistir(cfg)
+    assert o["guvenli"] > 0 and o["zararli_injection"] > 0
     assert o["kaynak_cumle"] > 0 and set(o["bolum"]) == {"egitim", "dogrulama"}
     assert o["sembollu_havuz"] >= 1

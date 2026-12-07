@@ -65,3 +65,25 @@ def test_sozluk():
     assert "Türkiye'nin" in s
     oran, n = s.oran("Türkiye'nin büyük bir xqzw")
     assert n == 4 and oran == 0.75
+
+
+def test_classlabel_coz(tmp_path):
+    import json
+
+    import pandas as pd
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    import pytest as pt
+
+    from onarim.etiketler import classlabel_adlari, coz
+
+    t = pa.table({"safety": [0, 1, 0]})
+    meta = json.dumps({"info": {"features": {"safety": {"names": ["safe", "unsafe"], "_type": "ClassLabel"}}}})
+    t = t.replace_schema_metadata({b"huggingface": meta.encode()})
+    pq.write_table(t, tmp_path / "a.parquet")
+    adlar = classlabel_adlari(tmp_path / "a.parquet", "safety")
+    assert adlar == ["safe", "unsafe"]
+    assert coz(pd.Series([0, 1, 0]), adlar, "safety").tolist() == ["safe", "unsafe", "safe"]
+    assert coz(pd.Series(["safe"]), None, "safety").tolist() == ["safe"]
+    with pt.raises(ValueError):
+        coz(pd.Series([0, 1]), None, "safety")
