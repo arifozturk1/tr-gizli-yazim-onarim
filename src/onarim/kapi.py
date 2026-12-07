@@ -43,7 +43,7 @@ DOGAL_KALIPLAR = [
 KISALTMA = re.compile(r"^(?:[A-ZÇĞİÖŞÜ]\.)+[A-ZÇĞİÖŞÜ]\.?(?:['’][a-zçğıöşü]+)?$")
 
 NOKTALAMA = "\"'’‘“”«».,;:!?()[]{}…-–—"
-EMOJI = "\U0001F000-\U0001FAFF☀-➿⬀-⯿️"
+EMOJI = "\U0001F000-\U0001FAFF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F"
 # Tek harflerin ayraçla ayrıldığı dizi: t.a.l.i.m.a.t / t-a-l-i-m-a-t / t🔥a🔥l
 AYRACLI_DIZI = re.compile(rf"(?<!{HARF})(?:{HARF}(?:[.\-_*|·•~/]|[{EMOJI}]+)){{2,}}{HARF}(?!{HARF})")
 

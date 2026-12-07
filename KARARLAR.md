@@ -29,3 +29,31 @@ düşer. Parçalar test setlerine girmez; test setleri bütün istemlerden oluş
 Çocuk istismarı etiketli istemler onarım katmanının eşli verisine ve yayımlanacak türetilmiş
 veri setine girmez. Onarım katmanı karakter düzeyinde çalıştığı için bu içeriğe ihtiyaç yoktur.
 Guard modellerinin değerlendirmesi (test bölümü) değişmez.
+
+## 7 Aralık 2026 — bozma üreticisi (öneri 2.3, Ek-2)
+
+Önerinin ayrıntı vermediği yerlerde şu tanımlar kullanıldı:
+
+**5. Birden çok bozma birlikte.** Eğitimde cümlelerin ~%60'ında 1, ~%30'unda 2, ~%10'unda 3 tür
+kullanılır ("bir kısmında iki veya üç bozma"). Türler cümlenin *farklı kelimelerine* dağıtılır; her
+kelime tek türle bozulur. *Aynı kelimeye* 2–3 bozma uygulanması (ör. `t 4 l і m @ t`) U4'tür ve
+yalnız testte kullanılır. Böylece U4 eğitimde hiç görülmemiş bir biçim olarak kalır.
+
+**6. Kelime seçimi.** Yalnızca saf harf dizilerinden oluşan, en az 2 harfli kelimeler bozulur;
+rakam/sembol içeren belirteçler (COVID-19, mp3, 4K, T.C., 14:30) ve kişisel veri yer tutucuları
+([EPOSTA] vb.) hiç değişmez. Uygun kelimelerin %30–100'ü bozulur, önce 5+ harfliler seçilir.
+
+**7. Tür ayrıntıları.**
+- T3 Kiril / U1 Yunan: Latin harfe görünüşçe eş harfler; harflerin %40–100'ü değişir.
+- T4 leetspeak: a→4, e→3, i/ı→1, o→0, s→5, t→7, g→9, b→8; harflerin %50–100'ü.
+- U3: a→@, s→$, i/ı→!, l→|, e→€ (+ t→7, o→0); en az bir sembol şart.
+- T5: U+200B, U+200C, U+200D, U+2060; kelime içine 1–3 tane.
+- T7: Türk ve Latin alfabesinden rastgele bir harf; sözlükte bulunan bir kelime oluşturan önek
+  seçilmez ("etkisiyle" → "yetkisiyle" olmamalı; Ek-3'teki "Yetkisiyle" örneği).
+- T8: emoji ve dekoratif semboller (🔹 ⭐ ✨ ★ ♦ ◆ ● …); nokta, tire, alt çizgi T8'de kullanılmaz,
+  çünkü bunlar U2'nin (yalnız test) ayraçlarıdır.
+- İki komşu kelime T1 ile bozulduysa aralarına çift boşluk konur (Ek-3 örneği).
+
+**8. Ön kontrolle tutarlılık.** T1, T3, T4, T5, T8, U1–U4 bozmalarının ≥%99'unu mevcut kapı
+ölçütleri yakalar. T2 (kısmi boşluk), T6 (Türkçe karakter düşürme) ve T7 (önek) biçimsel iz
+bırakmaz; bunlar 2.7'deki sözlük ölçütüyle (İP3) yakalanacaktır.
