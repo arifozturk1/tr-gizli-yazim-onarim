@@ -1,0 +1,9 @@
+# İP1 (veri hazırlığı). Kurulan sürümler her çalıştırmada deney_kaydi/deney_kaydi.jsonl'e yazılır.
+huggingface_hub>=0.24
+pandas>=2.0
+pyarrow>=14
+pyyaml>=6
+wordfreq>=3.0
+numpy>=1.24
+pytest>=8
+# İP2-İP5'te eklenecek: torch, transformers, datasets, onnxruntime, gradio

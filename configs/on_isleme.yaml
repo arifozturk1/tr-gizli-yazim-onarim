@@ -1,0 +1,28 @@
+# Ön işleme ve kaynak cümle seçimi (öneri 2.2 ve 2.3)
+# "ÖNERİDE YOK" yazan değerler önerinin sayı vermediği yerlerdir; çıkarılan örneklere
+# bakarak (raporlar/on_isleme_ornekler.md) ayarlayın ve son değeri deney kaydına yazın.
+
+tohum: 42
+
+girdi_klasoru: veri/ham/guardrail_tr/data
+cikti_klasoru: veri/temiz
+rapor_klasoru: raporlar
+
+uzunluk:
+  en_kisa_bayt: 10        # öneri 2.2
+  en_uzun_bayt: 200       # öneri 2.2
+
+dil_suzgeci:
+  en_az_sozluk_orani: 0.5   # ÖNERİDE YOK: sözlükte bulunan kelime oranı alt sınırı
+  en_az_kelime: 2           # ÖNERİDE YOK: bu sayıdan az harfli kelimesi olan cümlelerde oran hesaplanmaz, cümle tutulur
+
+sozluk:
+  wordfreq_dil: tr
+  derlem_en_az_sayi: 3      # ÖNERİDE YOK: guardrail-tr eğitim bölümünde en az bu kadar geçen kelime sözlüğe girer
+
+secim:                      # öneri 2.3
+  toplam_cumle: 60000       # "yaklaşık 60 bin cümle"
+  guvenli_oran: 0.5         # güvenli/zararlı dengeli
+  injection_payi: 0.30      # ÖNERİDE YOK: zararlıların içinde INJECTION_JAILBREAK payı ("daha fazla örneklenecek")
+  dogrulama_orani: 0.05     # öneri 2.6: kaynak cümle düzeyinde %95 eğitim / %5 doğrulama
+  ornek_sayisi_rapor: 30

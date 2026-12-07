@@ -1,0 +1,60 @@
+# Hazır modeller ve veri setleri (öneri 2.2, 2.12, 2.18)
+# Commit kimlikleri 3 Aralık 2026'da Hugging Face API'sinden okunmuştur.
+# scripts/01_indir.py her indirmede gerçekten inen commit'i kilit/indirilenler.json
+# dosyasına yazar ve buradaki değerle karşılaştırır. Fark olursa durur.
+
+modeller:
+  guardrail_tr_berturk:
+    repo: thealper2/guardrail-tr-berturk
+    tur: model
+    revision: 69add9524a8f9aedaef83c172877797c4f390b4e
+    lisans: apache-2.0
+    not: "Özel mimari (model.pt + model.py). Eşikler thresholds.json içinde (ikili 0,433; injection 0,913)."
+  modernbert_tr_guardrail:
+    repo: ytu-ce-cosmos/modernbert-tr-guardrail
+    tur: model
+    revision: b19585c4ae526f9539f7e3213f56624222c0526e
+    lisans: apache-2.0
+    not: "Karar eşiği 0,5 (model kartı varsayılan eşik önermiyor)."
+  ufal_byt5_tr:
+    repo: ufal/byt5-small-multilexnorm2021-tr
+    tur: model
+    revision: 2ba20643a0875b07f0681d2d8ef5eedd8c6e5eb8
+    lisans: apache-2.0
+    not: "B2 temel çizgisi; ek eğitim yapılmayacak."
+  byt5_small:
+    repo: google/byt5-small
+    tur: model
+    revision: 68377bdc18a2ffec8a0533fef03b1c513a4dd49d
+    lisans: apache-2.0
+    not: "B4/B5 ara katmanının başlangıç ağırlıkları."
+    izinli_dosyalar: ["*.json", "*.md", "pytorch_model.bin"]   # tf/flax ağırlıkları gereksiz
+
+veri:
+  guardrail_tr:
+    repo: ytu-ce-cosmos/guardrail-tr
+    tur: dataset
+    revision: 10cbf36ce0e3b5dbebccc7c907bc4a932aebf929
+    lisans: apache-2.0
+    not: "Ana veri. Sütunlar: prompt, safety, category, language, source. Bölümler: train/validation/test."
+  guard_blindspots_tr:
+    repo: fevziegeyurtsevenler/guard-blindspots-tr
+    tur: dataset
+    revision: 7a331118f8c9a8e23020f9aa492a6b7e45b39446
+    lisans: apache-2.0
+    not: "Dış set, yalnızca test."
+  turkish_over_refusal_set:
+    repo: fevziegeyurtsevenler/turkish-over-refusal-set
+    tur: dataset
+    revision: 305625a4cc25d0ff0d15de7ef2fe30915d196f00
+    lisans: apache-2.0
+    not: "Dış set, yalnızca test."
+  turkish_prompt_injection_benchmark:
+    repo: halilneed/turkish-prompt-injection-benchmark
+    tur: dataset
+    revision: bf31d065f96a82a8d615863b8ae8da532651f7f2
+    lisans: "karma (CC0 / CC-BY-4.0 / Apache-2.0) - LICENSE.md dosyasına bakın"
+    not: "Zor negatif ve sıradan masum (false_alarm) setleri."
+
+# GuardArena (AltaySec) bir Hugging Face Space'tir; veri indirme betiğine dahil değildir.
+# Kullanılacaksa erişim yolu ve tarihi deney kaydına elle yazılmalıdır.
