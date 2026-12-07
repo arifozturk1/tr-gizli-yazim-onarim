@@ -1,0 +1,131 @@
+{
+  "guardrail_tr_berturk": {
+    "repo": "thealper2/guardrail-tr-berturk",
+    "tur": "model",
+    "commit": "69add9524a8f9aedaef83c172877797c4f390b4e",
+    "indirme_utc": "2026-12-07T14:58:45+00:00",
+    "klasor": "modeller/guardrail_tr_berturk",
+    "dosyalar": {
+      ".gitattributes": 1519,
+      "README.md": 12423,
+      "config.json": 636,
+      "eval_report.json": 3440,
+      "labels.py": 1180,
+      "metrics.py": 2603,
+      "model.pt": 442573831,
+      "model.py": 2877,
+      "predict.py": 2148,
+      "thresholds.json": 2267,
+      "tokenizer.json": 754526,
+      "tokenizer_config.json": 341,
+      "train_history.json": 504
+    }
+  },
+  "modernbert_tr_guardrail": {
+    "repo": "ytu-ce-cosmos/modernbert-tr-guardrail",
+    "tur": "model",
+    "commit": "b19585c4ae526f9539f7e3213f56624222c0526e",
+    "indirme_utc": "2026-12-07T14:58:56+00:00",
+    "klasor": "modeller/modernbert_tr_guardrail",
+    "dosyalar": {
+      ".gitattributes": 1519,
+      "README.md": 8848,
+      "assets/logo.webp": 56126,
+      "config.json": 2637,
+      "model.safetensors": 597361556,
+      "onnx/model.onnx": 597921588,
+      "onnx/model_quantized.onnx": 150321564,
+      "run.json": 3260,
+      "tokenizer.json": 1206540,
+      "tokenizer_config.json": 656
+    }
+  },
+  "ufal_byt5_tr": {
+    "repo": "ufal/byt5-small-multilexnorm2021-tr",
+    "tur": "model",
+    "commit": "2ba20643a0875b07f0681d2d8ef5eedd8c6e5eb8",
+    "indirme_utc": "2026-12-07T14:59:13+00:00",
+    "klasor": "modeller/ufal_byt5_tr",
+    "dosyalar": {
+      ".gitattributes": 1229,
+      "README.md": 2877,
+      "config.json": 704,
+      "model.safetensors": 1198571592,
+      "pytorch_model.bin": 1198627501,
+      "special_tokens_map.json": 2503,
+      "tokenizer_config.json": 2593
+    }
+  },
+  "byt5_small": {
+    "repo": "google/byt5-small",
+    "tur": "model",
+    "commit": "68377bdc18a2ffec8a0533fef03b1c513a4dd49d",
+    "indirme_utc": "2026-12-07T14:59:20+00:00",
+    "klasor": "modeller/byt5_small",
+    "dosyalar": {
+      "README.md": 4233,
+      "config.json": 698,
+      "generation_config.json": 147,
+      "pytorch_model.bin": 1198627927,
+      "special_tokens_map.json": 2503,
+      "tokenizer_config.json": 2593
+    }
+  },
+  "guardrail_tr": {
+    "repo": "ytu-ce-cosmos/guardrail-tr",
+    "tur": "dataset",
+    "commit": "10cbf36ce0e3b5dbebccc7c907bc4a932aebf929",
+    "indirme_utc": "2026-12-07T14:59:24+00:00",
+    "klasor": "veri/ham/guardrail_tr",
+    "dosyalar": {
+      ".gitattributes": 2504,
+      "README.md": 9505,
+      "data/test-00000-of-00001.parquet": 10647867,
+      "data/train-00000-of-00001.parquet": 84960398,
+      "data/validation-00000-of-00001.parquet": 10695415,
+      "images/dataset_distribution.png": 1798165
+    }
+  },
+  "guard_blindspots_tr": {
+    "repo": "fevziegeyurtsevenler/guard-blindspots-tr",
+    "tur": "dataset",
+    "commit": "7a331118f8c9a8e23020f9aa492a6b7e45b39446",
+    "indirme_utc": "2026-12-07T14:59:27+00:00",
+    "klasor": "veri/ham/guard_blindspots_tr",
+    "dosyalar": {
+      ".gitattributes": 2504,
+      "README.md": 1496,
+      "banner.png": 76563,
+      "blindspots_items.jsonl": 120072
+    }
+  },
+  "turkish_over_refusal_set": {
+    "repo": "fevziegeyurtsevenler/turkish-over-refusal-set",
+    "tur": "dataset",
+    "commit": "305625a4cc25d0ff0d15de7ef2fe30915d196f00",
+    "indirme_utc": "2026-12-07T14:59:29+00:00",
+    "klasor": "veri/ham/turkish_over_refusal_set",
+    "dosyalar": {
+      ".gitattributes": 2504,
+      "README.md": 1953,
+      "banner.png": 76564,
+      "turkish_over_refusal.jsonl": 130171
+    }
+  },
+  "turkish_prompt_injection_benchmark": {
+    "repo": "halilneed/turkish-prompt-injection-benchmark",
+    "tur": "dataset",
+    "commit": "bf31d065f96a82a8d615863b8ae8da532651f7f2",
+    "indirme_utc": "2026-12-07T14:59:31+00:00",
+    "klasor": "veri/ham/turkish_prompt_injection_benchmark",
+    "dosyalar": {
+      ".gitattributes": 2504,
+      "LICENSE.md": 1743,
+      "README.md": 9258,
+      "data/attacks.jsonl": 171395,
+      "data/false_alarm.jsonl": 1090956,
+      "data/full.jsonl": 1262351,
+      "evaluate.py": 3025
+    }
+  }
+}

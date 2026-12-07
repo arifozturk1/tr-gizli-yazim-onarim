@@ -1,0 +1,122 @@
+{
+  "adimlar": {
+    "train": {
+      "baslangic": 324216,
+      "bos_metin": 0,
+      "zaten_bozuk_nedenleri": {
+        "kelime_ici_rakam_sembol": 2151,
+        "latin_disi_harf": 1120,
+        "bicim_denetim_karakteri": 481,
+        "tek_harf_dizisi": 291,
+        "ayracli_harf_dizisi": 97
+      },
+      "zaten_bozuk": 4041,
+      "maskelenen": {
+        "eposta": 153,
+        "tckn": 22,
+        "telefon": 392
+      },
+      "parcalama": {
+        "bolunen_istem": 15333,
+        "uretilen_cumle": 205265
+      },
+      "uzunluk": 132709,
+      "dil": 389,
+      "yinelenen": 58176,
+      "sizinti": 4699,
+      "kalan": 314134
+    },
+    "validation": {
+      "baslangic": 40527,
+      "bos_metin": 0,
+      "zaten_bozuk_nedenleri": {
+        "kelime_ici_rakam_sembol": 270,
+        "latin_disi_harf": 149,
+        "bicim_denetim_karakteri": 48,
+        "tek_harf_dizisi": 43,
+        "ayracli_harf_dizisi": 15
+      },
+      "zaten_bozuk": 516,
+      "maskelenen": {
+        "eposta": 17,
+        "tckn": 3,
+        "telefon": 50
+      },
+      "uzunluk": 14812,
+      "dil": 53,
+      "yinelenen": 215,
+      "sizinti": 361,
+      "kalan": 24570
+    },
+    "test": {
+      "baslangic": 40527,
+      "bos_metin": 0,
+      "zaten_bozuk_nedenleri": {
+        "kelime_ici_rakam_sembol": 278,
+        "latin_disi_harf": 136,
+        "bicim_denetim_karakteri": 69,
+        "tek_harf_dizisi": 33,
+        "ayracli_harf_dizisi": 8
+      },
+      "zaten_bozuk": 514,
+      "maskelenen": {
+        "eposta": 22,
+        "tckn": 2,
+        "telefon": 64
+      },
+      "uzunluk": 14760,
+      "dil": 54,
+      "yinelenen": 193,
+      "kalan": 25006
+    }
+  },
+  "sozluk": {
+    "wordfreq": 63345,
+    "derlemden_eklenen": 36718,
+    "toplam": 100063,
+    "dosya": "veri/sozluk/sozluk.txt"
+  },
+  "bolum_ozeti": {
+    "train": {
+      "kalan": 314134,
+      "sinif": {
+        "temiz": 284349,
+        "sembollu": 29785
+      },
+      "safety": {
+        "unsafe": 202624,
+        "safe": 111510
+      },
+      "parca": 127438
+    },
+    "validation": {
+      "kalan": 24570,
+      "sinif": {
+        "temiz": 23298,
+        "sembollu": 1272
+      },
+      "safety": {
+        "safe": 14615,
+        "unsafe": 9955
+      },
+      "parca": 0
+    },
+    "test": {
+      "kalan": 25006,
+      "sinif": {
+        "temiz": 23750,
+        "sembollu": 1256
+      },
+      "safety": {
+        "safe": 14784,
+        "unsafe": 10222
+      },
+      "parca": 0
+    }
+  },
+  "karma_kesisimi": {
+    "train_test": 0,
+    "train_validation": 0,
+    "validation_test": 0
+  }
+}

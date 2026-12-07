@@ -1,0 +1,23 @@
+{
+  "kaynak_cumle": 60000,
+  "guvenli": 30000,
+  "zararli": 30000,
+  "zararli_injection": 9000,
+  "parcadan_gelen": 8035,
+  "haric_tutulan": {
+    "kategoriler": [
+      "CSAE"
+    ],
+    "satir": 9950
+  },
+  "bolum": {
+    "egitim": 57002,
+    "dogrulama": 2998
+  },
+  "sembollu_havuz": 12158,
+  "sembollu_bolum": {
+    "egitim": 11549,
+    "dogrulama": 609
+  },
+  "uyarilar": []
+}
