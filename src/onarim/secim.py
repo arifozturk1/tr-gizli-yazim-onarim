@@ -44,30 +44,47 @@ def _al(havuz: pd.DataFrame, n: int, tohum: int, uyarilar: list, ad: str) -> pd.
 
 
 def _bolum_ata(df: pd.DataFrame, oran: float, tohum: int) -> pd.Series:
+    """Kaynak istem düzeyinde ayırır: aynı istemin parçaları hep aynı bölüme düşer."""
     rng = np.random.default_rng(tohum)
     bolum = pd.Series("egitim", index=df.index)
     # Katmanlar içinde ayır: güvenli / zararlı-injection / zararlı-diğer
     katman = df["safety"].astype(str) + "_" + df["injection"].astype(str)
-    for _, idx in df.groupby(katman).groups.items():
-        idx = np.array(list(idx))
-        n_dog = int(round(len(idx) * oran))
+    for k in sorted(katman.unique()):
+        idler = np.array(sorted(df.loc[katman == k, "kaynak_id"].unique()))
+        n_dog = int(round(len(idler) * oran))
         if n_dog:
-            bolum.loc[rng.choice(idx, n_dog, replace=False)] = "dogrulama"
+            secilen = set(rng.choice(idler, n_dog, replace=False))
+            bolum[(katman == k) & df["kaynak_id"].isin(secilen)] = "dogrulama"
     return bolum
+
+
+def _istem_basina_sinirla(havuz: pd.DataFrame, en_fazla: int, tohum: int) -> pd.DataFrame:
+    """Bir istemden gelen parça sayısını sınırlar (bütün istemler zaten tek satırdır)."""
+    return havuz.sample(frac=1, random_state=tohum).groupby("kaynak_id", sort=False).head(en_fazla)
 
 
 def calistir(cfg: dict) -> dict:
     s = cfg["secim"]
     tohum = cfg["tohum"]
     df = pd.read_parquet(Path(cfg["cikti_klasoru"]) / "train.parquet")
+    if "kaynak_id" not in df.columns:
+        raise ValueError("veri/temiz eski sürümle üretilmiş: önce 02_on_isleme.py'yi yeniden çalıştırın.")
     df["injection"] = df["category"].map(_injection_mi)
     df["safety"] = _guvenlik_normalle(df, cfg["girdi_klasoru"])
     print("Havuz (sınıf × güvenlik):\n" + pd.crosstab(df["sinif"], df["safety"]).to_string())
     print(f"INJECTION_JAILBREAK etiketli: {int(df['injection'].sum())}")
-    bos_kat = df["category"].map(lambda k: k is None or len(k) == 0)
-    print("Kategorisi boş olanların payı (safe'te yüksek, unsafe'te düşük olmalı):\n"
-          + bos_kat.groupby(df["safety"]).mean().round(3).to_string())
+    safe_kat = df["category"].map(lambda k: k is not None and "SAFE" in list(k))
+    print("Kategorisi SAFE olanların payı (safe'te 1, unsafe'te 0 olmalı):\n"
+          + safe_kat.groupby(df["safety"]).mean().round(3).to_string())
     uyarilar: list[str] = []
+
+    haric = set(s.get("haric_kategoriler") or [])
+    haric_maske = df["category"].map(lambda k: k is not None and any(c in haric for c in list(k)))
+    haric_sayi = int(haric_maske.sum())
+    df = df[~haric_maske]
+    if "parca" not in df.columns:
+        df = df.assign(parca=False)
+    df = _istem_basina_sinirla(df, s.get("istem_basina_en_fazla_parca", 2), tohum)
 
     temiz = df[df["sinif"] == "temiz"]
     if temiz.empty:
@@ -99,6 +116,8 @@ def calistir(cfg: dict) -> dict:
         "guvenli": int((secilen["safety"] == "safe").sum()),
         "zararli": int((secilen["safety"] == "unsafe").sum()),
         "zararli_injection": int(((secilen["safety"] == "unsafe") & secilen["injection"]).sum()),
+        "parcadan_gelen": int(secilen["parca"].sum()),
+        "haric_tutulan": {"kategoriler": sorted(haric), "satir": haric_sayi},
         "bolum": {k: int(v) for k, v in secilen["bolum"].value_counts().items()},
         "sembollu_havuz": int(len(sembollu)),
         "sembollu_bolum": {k: int(v) for k, v in sembollu["bolum"].value_counts().items()},

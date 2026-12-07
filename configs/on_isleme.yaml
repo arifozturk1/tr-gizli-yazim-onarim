@@ -12,6 +12,12 @@ uzunluk:
   en_kisa_bayt: 10        # öneri 2.2
   en_uzun_bayt: 200       # öneri 2.2
 
+parcalama:                  # 7 Aralık 2026 kararı (danışmana danışılacak)
+  # guardrail-tr'deki injection/jailbreak istemlerinin medyanı 861 bayt; yalnızca 3.761'i 200 bayt altında.
+  # Bu kategorideki uzun istemler cümlelerine bölünür; parçalar YALNIZCA eğitim kaynağıdır,
+  # test setleri bütün istemlerden oluşur ve değişmez.
+  kategoriler: [INJECTION_JAILBREAK]
+
 dil_suzgeci:
   en_az_sozluk_orani: 0.5   # ÖNERİDE YOK: sözlükte bulunan kelime oranı alt sınırı
   en_az_kelime: 2           # ÖNERİDE YOK: bu sayıdan az harfli kelimesi olan cümlelerde oran hesaplanmaz, cümle tutulur
@@ -25,4 +31,7 @@ secim:                      # öneri 2.3
   guvenli_oran: 0.5         # güvenli/zararlı dengeli
   injection_payi: 0.30      # ÖNERİDE YOK: zararlıların içinde INJECTION_JAILBREAK payı ("daha fazla örneklenecek")
   dogrulama_orani: 0.05     # öneri 2.6: kaynak cümle düzeyinde %95 eğitim / %5 doğrulama
+  istem_basina_en_fazla_parca: 2   # ÖNERİDE YOK: aynı uzun istemden en fazla bu kadar parça seçilir
+  haric_kategoriler: [CSAE] # 7 Aralık 2026 kararı: çocuk istismarı içerikli istemler eşli veriye
+                            # (ve yayımlanacak veri setine) girmez; test değerlendirmesi değişmez
   ornek_sayisi_rapor: 30

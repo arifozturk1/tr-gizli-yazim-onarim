@@ -4,6 +4,8 @@ Adımlar (her bölüm için, sırayla):
   1. bos_metin       : boş/eksik istemler
   2. zaten_bozuk     : kapı ölçütlerine takılan ham metinler (leetspeak, homoglif, görünmez karakter...)
   3. NFKC + kişisel veri maskeleme (satır çıkarmaz, sayılır)
+  3b. parçalama     : (yalnızca train) 200 bayttan uzun ve yapılandırmada seçilen kategorideki
+                       istemler cümlelerine bölünür; parçalar yalnızca eğitim kaynağıdır (parca=True)
   4. uzunluk         : UTF-8 olarak 10 bayttan kısa / 200 bayttan uzun
   5. dil             : sözlükte bulunan kelime oranı düşük
   6. yinelenen       : bölüm içinde birebir yinelenen (normalize karma)
@@ -12,6 +14,7 @@ Her adımda çıkarılan satır sayısı ve örnekler raporlanır.
 """
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -33,6 +36,7 @@ def ham_yukle(klasor: str | Path) -> dict[str, pd.DataFrame]:
             raise FileNotFoundError(f"{klasor} içinde '{b}-*.parquet' bulunamadı. Önce 01_indir.py çalıştırın.")
         df = pd.concat([pd.read_parquet(d) for d in dosyalar], ignore_index=True)
         df["safety"] = coz(df["safety"], classlabel_adlari(dosyalar[0], "safety"), "safety")
+        df["kaynak_id"] = [f"{b}-{i}" for i in range(len(df))]
         veriler[b] = df
     return veriler
 
@@ -67,6 +71,17 @@ class Rapor:
         (klasor / "on_isleme_ornekler.md").write_text("\n".join(satirlar) + "\n", encoding="utf-8")
 
 
+CUMLE_SONU = re.compile(r"(?<=[.!?…])\s+|\n+")
+
+
+def cumlelere_bol(metin: str) -> list[str]:
+    return [c.strip() for c in CUMLE_SONU.split(metin) if c and c.strip()]
+
+
+def _kategori_iceriyor(kategori, aranan) -> bool:
+    return kategori is not None and any(k in aranan for k in list(kategori))
+
+
 def _isle_bolum(df: pd.DataFrame, bolum: str, rapor: Rapor, cfg: dict) -> pd.DataFrame:
     df = df.copy()
     rapor.sayimlar.setdefault(bolum, {})["baslangic"] = int(len(df))
@@ -89,6 +104,19 @@ def _isle_bolum(df: pd.DataFrame, bolum: str, rapor: Rapor, cfg: dict) -> pd.Dat
 
     bayt = df["metin"].map(utf8_bayt)
     u = cfg["uzunluk"]
+    df["parca"] = False
+    pc = cfg.get("parcalama")
+    if bolum == "train" and pc and pc.get("kategoriler"):
+        hedef = (bayt > u["en_uzun_bayt"]) & df["category"].map(
+            lambda k: _kategori_iceriyor(k, set(pc["kategoriler"])))
+        parcalar = df[hedef].copy()
+        parcalar["metin"] = parcalar["metin"].map(cumlelere_bol)
+        parcalar = parcalar.explode("metin").dropna(subset=["metin"])
+        parcalar["parca"] = True
+        df = pd.concat([df[~hedef], parcalar], ignore_index=True)
+        rapor.sayimlar[bolum]["parcalama"] = {"bolunen_istem": int(hedef.sum()),
+                                              "uretilen_cumle": int(len(parcalar))}
+        bayt = df["metin"].map(utf8_bayt)
     df = rapor.cikar(bolum, "uzunluk", df, (bayt < u["en_kisa_bayt"]) | (bayt > u["en_uzun_bayt"]), "metin")
     return df
 
@@ -137,14 +165,16 @@ def calistir(cfg: dict) -> dict:
 
     cikti = Path(cfg["cikti_klasoru"])
     cikti.mkdir(parents=True, exist_ok=True)
-    sutunlar = ["metin", "ham", "safety", "category", "language", "source", "sinif", "sozluk_orani", "karma"]
+    sutunlar = ["metin", "ham", "safety", "category", "language", "source", "sinif", "sozluk_orani", "karma",
+                "kaynak_id", "parca"]
     ozet = {}
     for b, df in temiz.items():
         df[[c for c in sutunlar if c in df.columns]].to_parquet(cikti / f"{b}.parquet", index=False)
         rapor.sayimlar[b]["kalan"] = int(len(df))
         ozet[b] = {"kalan": int(len(df)),
                    "sinif": {k: int(v) for k, v in df["sinif"].value_counts().items()},
-                   "safety": {k: int(v) for k, v in df["safety"].value_counts().items()}}
+                   "safety": {k: int(v) for k, v in df["safety"].value_counts().items()},
+                   "parca": int(df["parca"].sum())}
 
     ek = {"sozluk": {"wordfreq": wf_boyut, "derlemden_eklenen": eklenen, "toplam": len(sozluk),
                      "dosya": str(sozluk_yolu)},
