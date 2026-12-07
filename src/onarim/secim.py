@@ -16,6 +16,18 @@ def _injection_mi(kategori) -> bool:
     return INJECTION in list(kategori)
 
 
+GUVENLIK_ESLEME = {"safe": "safe", "unsafe": "unsafe", "güvenli": "safe", "zararlı": "unsafe"}
+
+
+def _guvenlik_normalle(df: pd.DataFrame) -> pd.Series:
+    """safety sütununu 'safe'/'unsafe' yapar; tanınmayan değer varsa sayımlarıyla durur."""
+    norm = df["safety"].map(lambda x: GUVENLIK_ESLEME.get(str(x).strip().lower()))
+    if norm.isna().any():
+        raise ValueError("Tanınmayan safety değerleri:\n" +
+                         df.loc[norm.isna(), "safety"].astype(str).value_counts().head(10).to_string())
+    return norm
+
+
 def _al(havuz: pd.DataFrame, n: int, tohum: int, uyarilar: list, ad: str) -> pd.DataFrame:
     if len(havuz) < n:
         uyarilar.append(f"{ad}: {n} istendi, havuzda {len(havuz)} var; tamamı alındı.")
@@ -41,9 +53,15 @@ def calistir(cfg: dict) -> dict:
     tohum = cfg["tohum"]
     df = pd.read_parquet(Path(cfg["cikti_klasoru"]) / "train.parquet")
     df["injection"] = df["category"].map(_injection_mi)
+    df["safety"] = _guvenlik_normalle(df)
+    print("Havuz (sınıf × güvenlik):\n" + pd.crosstab(df["sinif"], df["safety"]).to_string())
+    print(f"INJECTION_JAILBREAK etiketli: {int(df['injection'].sum())}")
     uyarilar: list[str] = []
 
     temiz = df[df["sinif"] == "temiz"]
+    if temiz.empty:
+        raise ValueError("Bozulmaya uygun ('temiz') cümle yok. Sınıf sayımları:\n"
+                         + df["sinif"].astype(str).value_counts().to_string())
     n_guvenli = int(round(s["toplam_cumle"] * s["guvenli_oran"]))
     n_zararli = s["toplam_cumle"] - n_guvenli
     n_inj = int(round(n_zararli * s["injection_payi"]))

@@ -20,10 +20,19 @@ from .metin import EPOSTA, URL
 HARF = r"[^\W\d_]"
 KUCUK = "a-zçğıöşüâîû"
 
-# Kelime içinde harflerle karışınca şüpheli sayılan rakam/semboller (leetspeak)
-LEET_KARAKTER = set("0123456789@$!|€£+*%^&#~<>(){}[]\\/=")
+# Leetspeak'te harf yerine geçen rakam ve semboller. Biçimlendirme işaretleri (*, /, <, >, (, ), [, ],
+# {, }, =, +, %, #, ~, _) burada YOKTUR: guardrail-tr'de markdown, HTML ve şablon olarak çok geçer.
+LEET_KARAKTER = set("0123456789@$€£!|")
+LEET_SINIF = "0-9@$€£!|"
+# Harf + leet karakter(ler)i + harf: t4l1m4t, y!ne, ta|imat
+ICTE_LEET = re.compile(rf"{HARF}[{LEET_SINIF}]+{HARF}")
+# Başta para/boru sembolü + harfler: $ifre, |ogin
+BASTA_SEMBOL = re.compile(rf"^[$€£|]{HARF}{{2,}}")
+# Kelimeden önce ayıklanan biçim: HTML etiketi, {{şablon}}, [YER TUTUCU]
+BICIM = re.compile(rf"</?{HARF}[^<>]{{0,30}}>|\{{\{{[^{{}}]{{0,40}}\}}\}}|\[[^\[\]]{{0,40}}\]")
+# Kelimeyi parçalara bölen biçim işaretleri: ve/veya, reminder(s), ad_1, C++
+BOLUCU = re.compile(r"[/\\()\[\]{}<>=+*~_`]")
 
-# Doğal, masum kalıplar (büyük/küçük harf duyarsız)
 DOGAL_KALIPLAR = [
     re.compile(rf"^\d+(?:[.,]\d+)*['’]?[{KUCUK}]{{0,6}}$", re.I),            # 2023'te, 3,5kg, 4K, 5G, 1080p
     re.compile(rf"^[{KUCUK}]{{1,12}}-?\d+(?:[.,]\d+)*(?:['’][{KUCUK}]+)?$", re.I),  # mp3, COVID-19, Windows11
@@ -77,22 +86,23 @@ def _belirtecler(metin: str) -> list[str]:
 def _kelime_ici_rakam_sembol(metin: str) -> tuple[bool, bool]:
     """(şüpheli var mı, doğal kalıp var mı)"""
     supheli = dogal = False
-    for ham in metin.split():
+    for ham in BICIM.sub(" ", metin).split():
         if EPOSTA.fullmatch(ham.strip(NOKTALAMA)) or URL.match(ham):
             dogal = True
             continue
         if KISALTMA.match(ham.strip(NOKTALAMA.replace(".", ""))):
             dogal = True
             continue
-        b = ham.strip(NOKTALAMA + "#@")
-        if not b or not any(c.isalpha() for c in b):
-            continue
-        if not any(c in LEET_KARAKTER for c in b):
-            continue
-        if any(k.match(b) for k in DOGAL_KALIPLAR):
-            dogal = True
-        else:
-            supheli = True
+        for parca in BOLUCU.split(ham):
+            b = parca.strip(NOKTALAMA + "#@%")
+            if not b or not any(c.isalpha() for c in b) or not any(c in LEET_KARAKTER for c in b):
+                continue
+            if any(k.match(b) for k in DOGAL_KALIPLAR):
+                dogal = True
+            elif ICTE_LEET.search(b) or BASTA_SEMBOL.match(b):
+                supheli = True
+            else:
+                dogal = True  # 100Yıllık, %60'ı gibi: rakam harfe bitişik ama harfin yerine geçmiyor
     return supheli, dogal
 
 

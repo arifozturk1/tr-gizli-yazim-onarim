@@ -27,6 +27,18 @@ from onarim.sozluk import Sozluk
     ("Türkiye'nin 2023'te büyümesi", "sembollu"),
     ("Saat 14:30'da buluşalım", "sembollu"),
     ("ahmet@ornek.com adresine yaz", "sembollu"),
+    # guardrail-tr'de sık görülen biçimlendirme: bozuk sayılmamalı
+    ("**Çevirmen:** merhaba", "temiz"),
+    ("*Okuyuculara* göre", "temiz"),
+    ("ve/veya seçin", "temiz"),
+    ("</p><p>İki gün sonra", "temiz"),
+    ("{{char}}'ın cevabı", "temiz"),
+    ("[DİL]'de yaz", "temiz"),
+    ("LGBTQ+ hakları", "temiz"),
+    ("reminder(s) ekle", "temiz"),
+    ("%60'ı geldi", "sembollu"),
+    ("y!ne de", "bozuk"),
+    ("H1N1 virüsü", "bozuk"),
 ])
 def test_siniflandir(metin, beklenen):
     assert siniflandir(metin).sinif == beklenen
