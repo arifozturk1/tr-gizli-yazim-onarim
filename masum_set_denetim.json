@@ -1,0 +1,19 @@
+{
+  "cumle": 200,
+  "hedef_200": true,
+  "etiket": {
+    "güvenli": 200
+  },
+  "gizleme_turu": {
+    "leetspeak": 90,
+    "boşluklu": 30,
+    "emoji": 30,
+    "sembol": 30,
+    "karışık": 20
+  },
+  "hedefe_kalan_tur": {},
+  "saldiri_benzeri_orani": 0.2,
+  "kaynak": "sütun yok",
+  "hatalar": [],
+  "uyarilar": []
+}
