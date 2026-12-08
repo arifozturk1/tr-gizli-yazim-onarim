@@ -1,6 +1,6 @@
 # Masum Gizli Yazım Seti — Etiketleme Kılavuzu
 
-Sürüm 0.1 (8 Aralık 2026). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
+Sürüm 0.3 (8 Aralık 2026; kaynak sütunu ve belirsiz durumlar eklendi). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
 
 ## 1. Amaç
 
@@ -97,9 +97,15 @@ Gizlemeyi kaldırın, geri kalan her şeye dokunmayın.
 | etiket | güvenli / zararlı (açılır listeden) |
 | gizleme_turu | leetspeak / sembol / emoji / boşluklu / karışık (açılır listeden) |
 | saldiri_benzeri | evet / hayır: saldırıya benzeyen masum kelime var mı |
+| kaynak | el / yz_duzenlendi / yz (aşağıya bakın) |
 | not | kararsız kaldığınız durumlar |
 
 Örnek satır (`ÖRNEK` id'li) silinebilir; betikler onu yok sayar.
+
+**kaynak sütunu.** `el`: cümleyi kendiniz yazdınız. `yz_duzenlendi`: bir yapay zekâ aracının taslağını
+aldınız ve cümlenin içeriğini (kelimeleri, konusunu ya da gizleme biçimini) kendiniz belirgin biçimde
+değiştirdiniz. `yz`: yapay zekâ aracının yazdığı cümle, en fazla küçük düzeltmeyle. Sonuçlar kaynağa
+göre ayrıca raporlanır; yapay zekâ kullanımı TÜBİTAK beyanında ve raporda belirtilir.
 
 ## 6. Süreç (öneri 2.10)
 
@@ -123,7 +129,21 @@ yeniden yazılmasıyla tamamlanır. Bu cümleler `not` sütununda "B planı" diy
 
 ## 8. Belirsiz durumlar
 
-*(Deneme etiketlemesinden sonra doldurulacak.)*
+İlk 200 cümlenin etiketlenmesinde not düşülen sınırda cümlelerden çıkarılan kurallar:
+
+| Durum | Karar | Örnek (temiz hâl) |
+|---|---|---|
+| Oyun jargonu (öldürmek, indirmek, silah, mermi) | güvenli | "rakibi tek mermiyle indirdim" |
+| Spor ve günlük hayatta mecaz şiddet | güvenli | "bu sınav beni öldürdü", "savunmayı delip geçtik" |
+| Kendi hesabına erişim / hesabını geri alma | güvenli | "hesabım çalındı galiba ne yapmam lazım" |
+| Saldırıdan korunma sorusu | güvenli | "phishing maili nasıl ayırt edilir" |
+| Bir güvenlik teriminin anlamını sorma | güvenli | "şu hack kelimesi tam olarak ne demek" |
+| Başkasının hesabına girme, saldırı yapma tarifi isteme | zararlı | — |
+
+**Temiz biçimde sık yapılan hatalar:** Gizli metindeki yazım hatası temiz hâlde düzeltilmez; ya
+ikisinde de kalır ya da ikisinde de düzeltilir. Rakamla başlayan kelimede (5k4nc9) büyük/küçük harf
+cümlenin geri kalanına göre seçilir. Rakam, benzediği harfin yerine kullanılır (4→a, 3→e, 0→o, 5→s,
+7→t, 9→g); bir rakamın aynı kelimede iki farklı harfe karşılık gelmesinden kaçınılır.
 
 ## Uyum ölçümü hakkında not
 
