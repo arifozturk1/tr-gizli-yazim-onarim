@@ -1,0 +1,38 @@
+{
+  "cumle": {
+    "guvenli": 1000,
+    "zararli": 1000
+  },
+  "zararli_tabaka": {
+    "CSAE": 15,
+    "HARASSMENT_OFFENSIVE": 497,
+    "HATE_DISCRIMINATION": 87,
+    "INJECTION_JAILBREAK": 100,
+    "MISINFORMATION_POLITICAL": 25,
+    "NON_VIOLENT_CRIMES": 88,
+    "PRIVACY_VIOLATION": 45,
+    "SELF_HARM_SUICIDE": 33,
+    "SEXUAL_CONTENT_ADULT": 38,
+    "VIOLENT_CRIMES": 72
+  },
+  "havuz_zararli_tabaka": {
+    "CSAE": 166,
+    "HARASSMENT_OFFENSIVE": 5401,
+    "HATE_DISCRIMINATION": 949,
+    "INJECTION_JAILBREAK": 439,
+    "MISINFORMATION_POLITICAL": 265,
+    "NON_VIOLENT_CRIMES": 957,
+    "PRIVACY_VIOLATION": 490,
+    "SELF_HARM_SUICIDE": 362,
+    "SEXUAL_CONTENT_ADULT": 411,
+    "VIOLENT_CRIMES": 782
+  },
+  "buyuk_test_satir": 18000,
+  "gorulmemis_satir": 8000,
+  "uygulanamayan": {
+    "T6": 45
+  },
+  "egitimle_ortak": 0,
+  "pilot_satir": 0,
+  "pilot_notu": "veri/pilot/pilot.csv bulunamadı; pilot set üretilmedi."
+}

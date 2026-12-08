@@ -1,0 +1,88 @@
+{
+  "toplam": 100000,
+  "uyarilar": [],
+  "dogrulama": {
+    "cift": 5036,
+    "cift_turu": {
+      "bozuk": 4016,
+      "temiz": 518,
+      "sembollu": 502
+    },
+    "temiz_orani": 0.203,
+    "tur_sayisi": {
+      "1": 2420,
+      "2": 1202,
+      "3": 394
+    },
+    "tur": {
+      "T1": 724,
+      "T2": 805,
+      "T3": 724,
+      "T4": 742,
+      "T5": 805,
+      "T6": 657,
+      "T7": 773,
+      "T8": 776
+    },
+    "kaynak_istem": 3395,
+    "guvenli_orani": 0.498,
+    "injection_orani_bozuk": 0.149,
+    "bayt_bozuk": {
+      "medyan": 135,
+      "p95": 302,
+      "p99": 457,
+      "en_uzun": 650
+    },
+    "bayt_temiz": {
+      "medyan": 113,
+      "p95": 190,
+      "p99": 198,
+      "en_uzun": 200
+    }
+  },
+  "egitim": {
+    "cift": 94964,
+    "cift_turu": {
+      "bozuk": 75974,
+      "sembollu": 9498,
+      "temiz": 9492
+    },
+    "temiz_orani": 0.2,
+    "tur_sayisi": {
+      "1": 46186,
+      "2": 22641,
+      "3": 7147
+    },
+    "tur": {
+      "T1": 14225,
+      "T2": 14227,
+      "T3": 14180,
+      "T4": 14191,
+      "T5": 14274,
+      "T6": 13338,
+      "T7": 14291,
+      "T8": 14183
+    },
+    "kaynak_istem": 64559,
+    "guvenli_orani": 0.498,
+    "injection_orani_bozuk": 0.15,
+    "bayt_bozuk": {
+      "medyan": 135,
+      "p95": 302,
+      "p99": 451,
+      "en_uzun": 661
+    },
+    "bayt_temiz": {
+      "medyan": 114,
+      "p95": 188,
+      "p99": 198,
+      "en_uzun": 200
+    }
+  },
+  "denetim": {
+    "bolumler_arasi_istem": 0,
+    "test_ile_ortak_temiz": 0,
+    "bozma_degistirmeyen": 10,
+    "1024_bayti_asan_cikarilan": 0
+  }
+}
