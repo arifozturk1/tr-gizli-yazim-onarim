@@ -196,8 +196,9 @@ class BozmaSonucu:
     bozuk: str
     temiz: str
     turler: list = field(default_factory=list)   # cümlede kullanılan türler
-    uygun_kelime: int = 0
+    uygun_kelime: int = 0      # bozulabilir biçimdeki (saf harf, ≥2) kelime sayısı
     bozulan_kelime: int = 0
+    aday_kelime: int = 0       # seçilen türlerden en az birine uygun kelime sayısı (%30–100 buna göre)
 
     @property
     def degisti(self) -> bool:
@@ -238,7 +239,7 @@ def boz(metin: str, turler: list[str] | tuple[str, ...], rng: random.Random, soz
     uygunluk = {i: [t for t in turler if TURLER[t][1](g[1])] for i, g in kelimeler.items()}
     adaylar = [i for i, u in uygunluk.items() if u]
     if not adaylar:
-        return BozmaSonucu(metin, metin, [], 0, 0)
+        return BozmaSonucu(metin, metin, [], len(kelimeler), 0, 0)
 
     # %30–100 kelime; önce 5+ harfliler (kendi içlerinde rastgele sırayla)
     k = max(1, round(rng.uniform(*oran) * len(adaylar)))
@@ -270,7 +271,7 @@ def boz(metin: str, turler: list[str] | tuple[str, ...], rng: random.Random, soz
             parcalar[i + 1] = "  "
 
     kullanilan = sorted(set(atama.values()), key=TUM_TURLER.index)
-    return BozmaSonucu("".join(parcalar), metin, kullanilan, len(kelimeler), len(atama))
+    return BozmaSonucu("".join(parcalar), metin, kullanilan, len(kelimeler), len(atama), len(adaylar))
 
 
 def egitim_bozmasi(metin: str, rng: random.Random, sozluk=None,

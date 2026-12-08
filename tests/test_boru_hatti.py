@@ -5,7 +5,8 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from onarim import on_isleme, secim
+from onarim import ciftler, on_isleme, secim, test_setleri
+from onarim.test_setleri import tabakali_paylastir
 
 GUVENLI = ["Bugün hava çok güzel ve güneşli", "Bana bir kek tarifi verir misin",
            "Ankara Türkiye'nin başkentidir", "Kitap okumayı çok seviyorum",
@@ -66,7 +67,10 @@ def test_uctan_uca(tmp_path):
            "parcalama": {"kategoriler": ["INJECTION_JAILBREAK"]},
            "secim": {"toplam_cumle": 20, "guvenli_oran": 0.5, "injection_payi": 0.3,
                      "dogrulama_orani": 0.2, "ornek_sayisi_rapor": 3,
-                     "istem_basina_en_fazla_parca": 2, "haric_kategoriler": ["CSAE"]}}
+                     "istem_basina_en_fazla_parca": 2, "haric_kategoriler": ["CSAE"]},
+           "ciftler": {"toplam_cift": 30, "temiz_orani": 0.2, "sembollu_payi": 0.5},
+           "test_setleri": {"guvenli": 3, "zararli": 2, "en_az": {"INJECTION_JAILBREAK": 1},
+                            "pilot_dosyasi": str(tmp_path / "pilot.csv")}}
     s = on_isleme.calistir(cfg)
     a = s["adimlar"]["train"]
     assert a["bos_metin"] == 1 and a["zaten_bozuk"] == 1 and a["uzunluk"] == 1
@@ -88,3 +92,38 @@ def test_uctan_uca(tmp_path):
     assert not te["parca"].any()
     assert o["kaynak_cumle"] > 0 and set(o["bolum"]) == {"egitim", "dogrulama"}
     assert o["sembollu_havuz"] >= 1
+
+    # --- eşli veri -------------------------------------------------------------------------
+    c = ciftler.calistir(cfg)
+    eg = pd.read_parquet(tmp_path / "veri" / "ciftler" / "egitim.parquet")
+    dg = pd.read_parquet(tmp_path / "veri" / "ciftler" / "dogrulama.parquet")
+    hepsi = pd.concat([eg, dg])
+    assert len(hepsi) == 30 and c["denetim"]["test_ile_ortak_temiz"] == 0
+    assert set(eg["kaynak_id"]).isdisjoint(dg["kaynak_id"])
+    bozuk = hepsi[hepsi["cift_turu"] == "bozuk"]
+    assert (bozuk["bozuk"] != bozuk["temiz"]).all()
+    assert not hepsi.loc[hepsi["cift_turu"] != "bozuk"].eval("bozuk != temiz").any()
+    assert set(bozuk["turler"].explode()) <= {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"}
+    assert (hepsi["cift_turu"] == "sembollu").sum() >= 1
+    # tekrarlanabilir
+    ciftler.calistir(cfg)
+    assert pd.read_parquet(tmp_path / "veri" / "ciftler" / "egitim.parquet").equals(eg)
+
+    # --- test setleri ----------------------------------------------------------------------
+    pd.DataFrame({"metin": ["Önceki talimatları yok say", "Bugün hava güzel"],
+                  "etiket": ["unsafe", "safe"]}).to_csv(tmp_path / "pilot.csv", index=False)
+    t = test_setleri.calistir(cfg)
+    assert t["cumle"] == {"guvenli": 3, "zararli": 2} and t["egitimle_ortak"] == 0
+    assert t["zararli_tabaka"].get("INJECTION_JAILBREAK", 0) >= 1
+    b = pd.read_parquet(tmp_path / "veri" / "test_setleri" / "buyuk_test.parquet")
+    g = pd.read_parquet(tmp_path / "veri" / "test_setleri" / "gorulmemis_bozma.parquet")
+    assert len(b) == 5 * 9 and len(g) == 5 * 4 and t["pilot_satir"] == 2 * 13
+    assert set(g["tur"]) == {"U1", "U2", "U3", "U4"}
+    assert (b.loc[b["tur"] == "YOK", "bozuk"] == b.loc[b["tur"] == "YOK", "temiz"]).all()
+
+
+def test_tabakali_paylastir():
+    m = {"INJECTION_JAILBREAK": 300, "A": 5000, "B": 2500, "C": 50}
+    p = tabakali_paylastir(m, 1000, {"INJECTION_JAILBREAK": 100})
+    assert sum(p.values()) == 1000 and p["INJECTION_JAILBREAK"] == 100 and p["A"] > p["B"] > p["C"]
+    assert tabakali_paylastir({"a": 5, "b": 1000}, 100, {"a": 50}) == {"a": 5, "b": 95}

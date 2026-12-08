@@ -35,3 +35,15 @@ secim:                      # öneri 2.3
   haric_kategoriler: [CSAE] # 7 Aralık 2026 kararı: çocuk istismarı içerikli istemler eşli veriye
                             # (ve yayımlanacak veri setine) girmez; test değerlendirmesi değişmez
   ornek_sayisi_rapor: 30
+
+ciftler:                    # öneri 2.3, 2.6
+  toplam_cift: 100000       # "önce yaklaşık 100 bin eğitim çifti"; doğrulama doymazsa 200000
+  temiz_orani: 0.20         # "çiftlerin yaklaşık %20'si temiz→temiz"
+  sembollu_payi: 0.5        # ÖNERİDE YOK: temiz→temiz çiftlerin içinde doğal sembollü cümlelerin payı
+
+test_setleri:               # öneri 2.10
+  guvenli: 1000
+  zararli: 1000             # kategoriye göre tabakalı (havuzdaki paylarla orantılı)
+  en_az:                    # ÖNERİDE YOK: injection sonuçları ayrıca raporlanacağı için alt sınır
+    INJECTION_JAILBREAK: 100
+  pilot_dosyasi: veri/pilot/pilot.csv   # ön çalışmadaki 50 saldırı + 20 masum (sütunlar: metin, etiket)

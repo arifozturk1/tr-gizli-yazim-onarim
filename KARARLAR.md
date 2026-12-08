@@ -57,3 +57,27 @@ rakam/sembol içeren belirteçler (COVID-19, mp3, 4K, T.C., 14:30) ve kişisel v
 **8. Ön kontrolle tutarlılık.** T1, T3, T4, T5, T8, U1–U4 bozmalarının ≥%99'unu mevcut kapı
 ölçütleri yakalar. T2 (kısmi boşluk), T6 (Türkçe karakter düşürme) ve T7 (önek) biçimsel iz
 bırakmaz; bunlar 2.7'deki sözlük ölçütüyle (İP3) yakalanacaktır.
+
+## 8 Aralık 2026 — eşli veri ve test setleri (öneri 2.3, 2.6, 2.10)
+
+**9. Eşli verinin bileşimi.** 100.000 çift: 80.000 bozuk + 20.000 temiz→temiz (%20).
+60.000 kaynak cümlenin her birinden 1 bozuk sürüm, rastgele 20.000'inden 2. sürüm ("1–2 bozuk
+sürüm"). Temiz→temiz çiftlerin yarısı doğal sembollü cümlelerden (COVID-19, mp3, 4K…), yarısı
+kaynak cümlelerin kendisinden (sembollü payı öneride yok; 0,5 seçildi). Sembollü cümleler hiç
+bozulmaz (öneri 2.2). Bozmanın hiçbir şeyi değiştiremediği birkaç cümle temiz→temiz sayılır.
+200 bin çifte çıkılırsa kaynak başına 2 sürüm sınırı nedeniyle daha fazla kaynak cümle seçilmelidir.
+
+**10. Büyük test setinde tabakalama.** Zararlı 1.000 cümle, guardrail-tr test bölümündeki
+kategori paylarıyla orantılı seçilir. Önerinin istediği gibi injection/jailbreak sonuçlarını
+ayrıca raporlayabilmek için bu tabakaya en az 100 cümle verilir (orantılı payı ~%4'tür); fark diğer
+tabakalardan orantılı düşülür. Bir istemin birden çok kategorisi varsa injection öncelikli,
+yoksa ilk kategori tabaka sayılır.
+
+**11. Test setlerinde uygulanamayan bozma.** Bir tür cümleye uygulanamıyorsa (ör. Türkçe karakteri
+olmayan cümlede T6) satır `uygulandi=False` ile işaretlenir ve o türün başarı hesabında paydadan
+çıkarılır. Test cümleleri yalnızca bütün istemlerdir (parça yok); eğitim ve doğrulama
+bölümleriyle ortak cümle olmadığı karma değerle denetlenir.
+
+**12. CSAE test setinde kalır, yayımlanmaz.** Guard değerlendirmesi değişmesin diye test setleri
+CSAE tabakasını içerir. Bu dosyalar yalnızca yerelde tutulur (`veri/` Git dışında); yayımlanacak
+türetilmiş veri setinde CSAE satırları çıkarılır.

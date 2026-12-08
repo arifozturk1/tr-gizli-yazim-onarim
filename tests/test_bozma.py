@@ -123,7 +123,7 @@ def test_tur_sayisi_dagilimi():
 def test_kelime_orani_yuzde_30_100():
     for i in range(300):
         r = boz(CUMLE, ["T4"], rng_olustur(0, "o", i))
-        assert round(0.3 * r.uygun_kelime) <= r.bozulan_kelime <= r.uygun_kelime
+        assert max(1, round(0.3 * r.aday_kelime)) <= r.bozulan_kelime <= r.aday_kelime <= r.uygun_kelime
 
 
 def test_bes_harf_oncelikli():
