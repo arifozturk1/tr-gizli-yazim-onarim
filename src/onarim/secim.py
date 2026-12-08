@@ -66,7 +66,10 @@ def _istem_basina_sinirla(havuz: pd.DataFrame, en_fazla: int, tohum: int) -> pd.
 def calistir(cfg: dict) -> dict:
     s = cfg["secim"]
     tohum = cfg["tohum"]
-    df = pd.read_parquet(Path(cfg["cikti_klasoru"]) / "train.parquet")
+    yol = Path(cfg["cikti_klasoru"]) / "train.parquet"
+    if not yol.exists():
+        raise FileNotFoundError(f"{yol} bulunamadı. Önce scripts/02_on_isleme.py çalıştırın.")
+    df = pd.read_parquet(yol)
     if "kaynak_id" not in df.columns:
         raise ValueError("veri/temiz eski sürümle üretilmiş: önce 02_on_isleme.py'yi yeniden çalıştırın.")
     df["injection"] = df["category"].map(_injection_mi)

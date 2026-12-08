@@ -80,7 +80,10 @@ def calistir(cfg: dict) -> dict:
     sozluk_yolu = kok / "sozluk" / "sozluk.txt"
     sozluk = Sozluk.yukle(sozluk_yolu) if sozluk_yolu.exists() else None
 
-    te = pd.read_parquet(kok / "temiz" / "test.parquet")
+    yol = kok / "temiz" / "test.parquet"
+    if not yol.exists():
+        raise FileNotFoundError(f"{yol} bulunamadı. Önce scripts/02_on_isleme.py çalıştırın.")
+    te = pd.read_parquet(yol)
     if "parca" in te.columns:
         assert not te["parca"].any(), "Test bölümünde parça olmamalı"
     te = te.assign(tabaka=te["category"].map(_tabaka))

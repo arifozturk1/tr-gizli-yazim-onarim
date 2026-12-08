@@ -3,6 +3,7 @@
 - Her kaynak cümleden 1–2 bozuk sürüm (yalnızca eğitim türleri T1–T8).
 - Çiftlerin ~%20'si temiz→temiz: bir kısmı kaynak cümlelerin kendisi, bir kısmı doğal sembollü
   cümleler (COVID-19, mp3, 4K, T.C., e-posta, saat...). Sembollü cümleler hiç bozulmaz (öneri 2.2).
+- Bozuk hâli 1.024 bayttan uzun çiftler alınmaz (öneri 2.2; model girdisi 1.024, çıktısı 256 bayt).
 - Eğitim/doğrulama ayrımı kaynak istem düzeyindedir (03_secim.py); aynı istemin bütün çiftleri
   aynı bölümdedir.
 """
@@ -32,10 +33,21 @@ def _bayt_ozeti(seri: pd.Series) -> dict:
             "en_uzun": int(b.max())}
 
 
+EN_UZUN_GIRDI_BAYT = 1024   # öneri 2.2 ve 2.6
+EN_UZUN_CIKTI_BAYT = 256
+
+
+def gerekli(yol: Path, betik: str) -> Path:
+    if not yol.exists():
+        raise FileNotFoundError(f"{yol} bulunamadı. Önce {betik} çalıştırın.")
+    return yol
+
+
 def calistir(cfg: dict) -> dict:
     c = cfg["ciftler"]
     tohum = cfg["tohum"]
     kok = Path(cfg["cikti_klasoru"]).parent
+    gerekli(kok / "secim" / "kaynak_cumleler.parquet", "scripts/03_secim.py")
     kaynak = pd.read_parquet(kok / "secim" / "kaynak_cumleler.parquet").reset_index(drop=True)
     sembollu = pd.read_parquet(kok / "secim" / "sembollu_havuz.parquet").reset_index(drop=True)
     sozluk_yolu = kok / "sozluk" / "sozluk.txt"
@@ -67,9 +79,9 @@ def calistir(cfg: dict) -> dict:
         anahtar = _anahtar(r.kaynak_id, r.metin)
         onceki = None
         for surum in ([0, 1] if i in ikinci else [0]):
-            for deneme in range(6):   # 2. sürüm 1.'nin aynısı çıkarsa yeniden dene
+            for deneme in range(6):   # 2. sürüm 1.'nin aynısı ya da 1.024 bayttan uzunsa yeniden dene
                 b = egitim_bozmasi(r.metin, rng_olustur(tohum, anahtar, surum + 10 * deneme), sozluk)
-                if b.bozuk != onceki:
+                if b.bozuk != onceki and utf8_bayt(b.bozuk) <= EN_UZUN_GIRDI_BAYT:
                     break
             onceki = b.bozuk
             satirlar.append({"bozuk": b.bozuk, "temiz": r.metin,
@@ -79,12 +91,16 @@ def calistir(cfg: dict) -> dict:
                              "injection": bool(r.injection), "parca": bool(r.parca)})
     bozuk_df = pd.DataFrame(satirlar)
     zaten_temiz = int((bozuk_df["cift_turu"] == "temiz").sum())
+    uzun = bozuk_df["bozuk"].map(utf8_bayt) > EN_UZUN_GIRDI_BAYT
+    bozuk_df = bozuk_df[~uzun]
 
     # --- Temiz→temiz çiftler ---------------------------------------------------------------------
     n_sembollu = min(int(round(n_temiz * c["sembollu_payi"])), len(sembollu))
     if n_sembollu < int(round(n_temiz * c["sembollu_payi"])):
         uyarilar.append(f"Sembollü havuzda {len(sembollu)} cümle var; tamamı alındı.")
-    n_kaynak_temiz = max(0, n_temiz - n_sembollu - zaten_temiz)
+    # Bozmanın değiştiremediği birkaç cümle zaten bozuk_df içinde temiz→temiz olarak sayıldı;
+    # toplam çift sayısı sabit kalsın diye temiz→temiz kotası bozuk kotasından taşanı da karşılar.
+    n_kaynak_temiz = max(0, n_temiz - n_sembollu + int(uzun.sum()))
 
     sem = sembollu.sample(n_sembollu, random_state=tohum).copy()
     # Aynı istemin parçası kaynak cümlelerde varsa onunla aynı bölüme koy (sızıntı olmasın)
@@ -129,8 +145,10 @@ def calistir(cfg: dict) -> dict:
             "bayt_bozuk": _bayt_ozeti(df["bozuk"]),
             "bayt_temiz": _bayt_ozeti(df["temiz"]),
         }
+    assert (hepsi["bozuk"].map(utf8_bayt) <= EN_UZUN_GIRDI_BAYT).all()
+    assert (hepsi["temiz"].map(utf8_bayt) <= EN_UZUN_CIKTI_BAYT).all()
     ozet["denetim"] = {"bolumler_arasi_istem": 0, "test_ile_ortak_temiz": sizan,
-                       "bozma_degistirmeyen": zaten_temiz}
+                       "bozma_degistirmeyen": zaten_temiz, "1024_bayti_asan_cikarilan": int(uzun.sum())}
     Path(cfg["rapor_klasoru"]).mkdir(parents=True, exist_ok=True)
     (Path(cfg["rapor_klasoru"]) / "ciftler.json").write_text(
         json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")

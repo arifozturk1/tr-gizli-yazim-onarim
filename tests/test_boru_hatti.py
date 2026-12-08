@@ -99,6 +99,7 @@ def test_uctan_uca(tmp_path):
     dg = pd.read_parquet(tmp_path / "veri" / "ciftler" / "dogrulama.parquet")
     hepsi = pd.concat([eg, dg])
     assert len(hepsi) == 30 and c["denetim"]["test_ile_ortak_temiz"] == 0
+    assert (hepsi["cift_turu"] != "bozuk").sum() >= 6   # %20
     assert set(eg["kaynak_id"]).isdisjoint(dg["kaynak_id"])
     bozuk = hepsi[hepsi["cift_turu"] == "bozuk"]
     assert (bozuk["bozuk"] != bozuk["temiz"]).all()
