@@ -100,3 +100,11 @@ ve Gwet AC1'i de raporlar. Seçenekler: (a) κ ≥ 0,81 hedefi korunur, tanıms�
 uyum ve AC1 raporlanır; (b) güvenlik etiketi yerine temiz biçimdeki tam eşleşme oranı birincil ölçüt
 olur; (c) danışmana verilen 100 cümleye, kim olduğu bilinmeden birkaç zararlı kontrol cümlesi
 karıştırılır ve bunlar setten sonra çıkarılır.
+
+**16. Masum setin kaynağı (8 Aralık 2026).** İlk 200 cümlelik taslak ChatGPT ile üretilmiştir
+(B seçeneği). İncelemede yapay zekâ kalıpları bulundu: 30 emoji cümlesinin hepsi aynı kalıpta;
+saldırı benzeri 40 cümlenin 20'si dört kelimede (şifre, virüs, bomba, silah) toplanıyor; 90
+leetspeak cümlesinin 60'ında eşleme eğitimdeki T4 bozmasıyla aynı; ortalama uzunluk 4,4 kelime.
+Bu kalıpları taşıyan satırların 75'i başvuru sahibi tarafından elle değiştirildi; 125 satır
+taslaktaki hâliyle kaldı. Yapay zekâ kullanımı TÜBİTAK beyanında ve raporda belirtilecek;
+danışmana bildirilecektir.

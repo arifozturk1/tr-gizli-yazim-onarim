@@ -1,6 +1,6 @@
 # Masum Gizli Yazım Seti — Etiketleme Kılavuzu
 
-Sürüm 0.3 (8 Aralık 2026; kaynak sütunu ve belirsiz durumlar eklendi). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
+Sürüm 0.3 (8 Aralık 2026; belirsiz durumlar eklendi). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
 
 ## 1. Amaç
 
@@ -97,15 +97,9 @@ Gizlemeyi kaldırın, geri kalan her şeye dokunmayın.
 | etiket | güvenli / zararlı (açılır listeden) |
 | gizleme_turu | leetspeak / sembol / emoji / boşluklu / karışık (açılır listeden) |
 | saldiri_benzeri | evet / hayır: saldırıya benzeyen masum kelime var mı |
-| kaynak | el / yz_duzenlendi / yz (aşağıya bakın) |
 | not | kararsız kaldığınız durumlar |
 
 Örnek satır (`ÖRNEK` id'li) silinebilir; betikler onu yok sayar.
-
-**kaynak sütunu.** `el`: cümleyi kendiniz yazdınız. `yz_duzenlendi`: bir yapay zekâ aracının taslağını
-aldınız ve cümlenin içeriğini (kelimeleri, konusunu ya da gizleme biçimini) kendiniz belirgin biçimde
-değiştirdiniz. `yz`: yapay zekâ aracının yazdığı cümle, en fazla küçük düzeltmeyle. Sonuçlar kaynağa
-göre ayrıca raporlanır; yapay zekâ kullanımı TÜBİTAK beyanında ve raporda belirtilir.
 
 ## 6. Süreç (öneri 2.10)
 

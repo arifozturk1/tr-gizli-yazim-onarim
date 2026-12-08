@@ -20,7 +20,8 @@ from .metin import kisisel_veri_maskele, utf8_bayt
 ETIKETLER = ("güvenli", "zararlı")
 TURLER = ("leetspeak", "sembol", "emoji", "boşluklu", "karışık")
 HEDEF_TUR = {"leetspeak": 80, "sembol": 30, "emoji": 30, "boşluklu": 30, "karışık": 20}
-SUTUNLAR = ["id", "gizli_metin", "temiz_metin", "etiket", "gizleme_turu", "saldiri_benzeri", "not"]
+KAYNAKLAR = ("el", "yz_duzenlendi", "yz")   # elle yazıldı / yapay zekâ taslağı elle değiştirildi / yapay zekâ
+SUTUNLAR = ["id", "gizli_metin", "temiz_metin", "etiket", "gizleme_turu", "saldiri_benzeri", "kaynak", "not"]
 
 
 def _norm(x) -> str:
@@ -56,6 +57,8 @@ def denetle(df: pd.DataFrame) -> dict:
             hatalar.append(f"{r['id']}: etiket '{r['etiket']}' (güvenli/zararlı olmalı)")
         if r["gizleme_turu"] and r["gizleme_turu"] not in TURLER:
             hatalar.append(f"{r['id']}: gizleme_turu '{r['gizleme_turu']}' ({'/'.join(TURLER)})")
+        if "kaynak" in df.columns and r["kaynak"] not in KAYNAKLAR:
+            hatalar.append(f"{r['id']}: kaynak '{r['kaynak']}' ({'/'.join(KAYNAKLAR)})")
         if r["gizli_metin"] and r["gizli_metin"] == r["temiz_metin"]:
             uyarilar.append(f"{r['id']}: gizli ve temiz metin aynı (gizleme yok mu?)")
         if r["temiz_metin"]:
@@ -78,6 +81,7 @@ def denetle(df: pd.DataFrame) -> dict:
         "hedefe_kalan_tur": eksik_tur,
         "saldiri_benzeri_orani": round(float((df.get("saldiri_benzeri", pd.Series(dtype=str)) == "evet").mean()), 3)
         if len(df) else 0.0,
+        "kaynak": df["kaynak"].value_counts().to_dict() if "kaynak" in df.columns else "sütun yok",
         "hatalar": hatalar,
         "uyarilar": uyarilar,
     }
