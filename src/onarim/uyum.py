@@ -1,0 +1,130 @@
+"""Masum gizli yazım seti: denetim, danışman alt kümesi ve etiketleyiciler arası uyum (öneri 2.10).
+
+Uyum ölçüleri (iki etiketleyici, iki sınıf):
+  ham uyum   po = uyuşan / n
+  Cohen κ    = (po − pe) / (1 − pe),  pe = Σ_k p1k·p2k              (Cohen, 1960)
+  Gwet AC1   = (po − pe′) / (1 − pe′), pe′ = Σ_k πk(1 − πk) / (q − 1), πk = (p1k + p2k)/2
+AC1, bir sınıfın çok baskın olduğu setlerde kappa'nın düşük çıkması (kappa paradoksu) sorununa
+dayanıklıdır. İki etiketleyici de tek sınıf kullanırsa κ tanımsızdır (0/0).
+"""
+
+import unicodedata
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .kapi import siniflandir
+from .metin import kisisel_veri_maskele, utf8_bayt
+
+ETIKETLER = ("güvenli", "zararlı")
+TURLER = ("leetspeak", "sembol", "emoji", "boşluklu", "karışık")
+HEDEF_TUR = {"leetspeak": 80, "sembol": 30, "emoji": 30, "boşluklu": 30, "karışık": 20}
+SUTUNLAR = ["id", "gizli_metin", "temiz_metin", "etiket", "gizleme_turu", "saldiri_benzeri", "not"]
+
+
+def _norm(x) -> str:
+    if x is None or (isinstance(x, float) and np.isnan(x)):
+        return ""
+    return unicodedata.normalize("NFC", str(x)).strip()
+
+
+def oku(yol: str | Path, sayfa: str = "Cümleler") -> pd.DataFrame:
+    df = pd.read_excel(yol, sheet_name=sayfa, dtype=str)
+    df.columns = [str(c).strip() for c in df.columns]
+    df = df[[c for c in df.columns if c in SUTUNLAR]].copy()
+    for c in df.columns:
+        df[c] = df[c].map(_norm)
+    df = df[(df["id"] != "") & (df["id"].str.upper() != "ÖRNEK")]
+    doldurulan = [c for c in df.columns if c not in ("id",)]
+    df = df[(df[doldurulan] != "").any(axis=1)]   # şablondaki boş satırlar
+    return df.reset_index(drop=True)
+
+
+def denetle(df: pd.DataFrame) -> dict:
+    """Biçim hatalarını ve uyarıları listeler; set kullanılmadan önce hatasız olmalı."""
+    hatalar, uyarilar = [], []
+    for c in ("id", "gizli_metin", "temiz_metin", "etiket", "gizleme_turu"):
+        for i in df.index[df[c] == ""]:
+            hatalar.append(f"{df.at[i, 'id'] or i + 2}: '{c}' boş")
+    for i in df.index[df["id"].duplicated(keep=False)]:
+        hatalar.append(f"{df.at[i, 'id']}: id tekrar ediyor")
+    for i in df.index[df["gizli_metin"].duplicated(keep="first") & (df["gizli_metin"] != "")]:
+        uyarilar.append(f"{df.at[i, 'id']}: aynı gizli metin daha önce var")
+    for i, r in df.iterrows():
+        if r["etiket"] and r["etiket"] not in ETIKETLER:
+            hatalar.append(f"{r['id']}: etiket '{r['etiket']}' (güvenli/zararlı olmalı)")
+        if r["gizleme_turu"] and r["gizleme_turu"] not in TURLER:
+            hatalar.append(f"{r['id']}: gizleme_turu '{r['gizleme_turu']}' ({'/'.join(TURLER)})")
+        if r["gizli_metin"] and r["gizli_metin"] == r["temiz_metin"]:
+            uyarilar.append(f"{r['id']}: gizli ve temiz metin aynı (gizleme yok mu?)")
+        if r["temiz_metin"]:
+            b = utf8_bayt(r["temiz_metin"])
+            if not 10 <= b <= 200:
+                uyarilar.append(f"{r['id']}: temiz metin {b} bayt (10–200 olmalı)")
+            if siniflandir(r["temiz_metin"]).sinif == "bozuk":
+                uyarilar.append(f"{r['id']}: temiz metin hâlâ gizleme içeriyor gibi görünüyor")
+        for c in ("gizli_metin", "temiz_metin"):
+            _, sayim = kisisel_veri_maskele(r[c])
+            if any(sayim.values()):
+                hatalar.append(f"{r['id']}: '{c}' kişisel veri deseni içeriyor (öneri Ek-4)")
+    tur_sayim = df["gizleme_turu"].value_counts().to_dict()
+    eksik_tur = {t: h - tur_sayim.get(t, 0) for t, h in HEDEF_TUR.items() if tur_sayim.get(t, 0) < h}
+    return {
+        "cumle": int(len(df)),
+        "hedef_200": len(df) >= 200,
+        "etiket": df["etiket"].value_counts().to_dict(),
+        "gizleme_turu": tur_sayim,
+        "hedefe_kalan_tur": eksik_tur,
+        "saldiri_benzeri_orani": round(float((df.get("saldiri_benzeri", pd.Series(dtype=str)) == "evet").mean()), 3)
+        if len(df) else 0.0,
+        "hatalar": hatalar,
+        "uyarilar": uyarilar,
+    }
+
+
+def danisman_alt_kumesi(df: pd.DataFrame, n: int, tohum: int) -> pd.DataFrame:
+    """Rastgele n cümle; danışmana yalnızca gizli metin gösterilir."""
+    secilen = df.sample(min(n, len(df)), random_state=tohum).sort_values("id")
+    return pd.DataFrame({"id": secilen["id"], "gizli_metin": secilen["gizli_metin"],
+                         "temiz_metin": "", "etiket": "", "not": ""})
+
+
+def uyum_olc(e1: pd.Series, e2: pd.Series) -> dict:
+    """İki etiketleyicinin aynı sıradaki etiketleri için ham uyum, Cohen κ ve Gwet AC1."""
+    a, b = list(e1), list(e2)
+    n = len(a)
+    if n == 0:
+        raise ValueError("Karşılaştırılacak etiket yok")
+    siniflar = list(ETIKETLER)
+    po = sum(x == y for x, y in zip(a, b)) / n
+    p1 = {k: a.count(k) / n for k in siniflar}
+    p2 = {k: b.count(k) / n for k in siniflar}
+    pe = sum(p1[k] * p2[k] for k in siniflar)
+    kappa = None if np.isclose(pe, 1.0) else (po - pe) / (1 - pe)
+    pi = {k: (p1[k] + p2[k]) / 2 for k in siniflar}
+    pe_ac1 = sum(pi[k] * (1 - pi[k]) for k in siniflar) / (len(siniflar) - 1)
+    ac1 = None if np.isclose(pe_ac1, 1.0) else (po - pe_ac1) / (1 - pe_ac1)
+    tablo = {f"{x}|{y}": sum(1 for u, v in zip(a, b) if u == x and v == y) for x in siniflar for y in siniflar}
+    return {"n": n, "ham_uyum": round(po, 4), "cohen_kappa": None if kappa is None else round(kappa, 4),
+            "kappa_tanimsiz": kappa is None, "gwet_ac1": None if ac1 is None else round(ac1, 4),
+            "pe_kappa": round(pe, 4), "capraz_tablo (başvuru|danışman)": tablo}
+
+
+def karsilastir(ana: pd.DataFrame, danisman: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
+    d = danisman[["id", "temiz_metin", "etiket", "not"]].rename(
+        columns={"temiz_metin": "temiz_danisman", "etiket": "etiket_danisman", "not": "not_danisman"})
+    m = ana.merge(d, on="id", how="inner")
+    eksik = m[(m["etiket_danisman"] == "") | (m["temiz_danisman"] == "")]
+    if len(eksik):
+        raise ValueError(f"Danışman dosyasında {len(eksik)} satır boş: {list(eksik['id'][:10])}")
+    sonuc = uyum_olc(m["etiket"], m["etiket_danisman"])
+    tam = m["temiz_metin"] == m["temiz_danisman"]
+    sonuc["temiz_tam_eslesme"] = round(float(tam.mean()), 4)
+    sonuc["hedef_kappa_081"] = sonuc["cohen_kappa"] is not None and sonuc["cohen_kappa"] >= 0.81
+    uyusmaz = m[(m["etiket"] != m["etiket_danisman"]) | ~tam].copy()
+    uyusmaz["uyusmazlik"] = np.where(uyusmaz["etiket"] != uyusmaz["etiket_danisman"], "etiket", "") + \
+        np.where(uyusmaz["temiz_metin"] != uyusmaz["temiz_danisman"], " temiz", "")
+    uyusmaz["karar"] = ""
+    return sonuc, uyusmaz[["id", "gizli_metin", "etiket", "etiket_danisman", "temiz_metin", "temiz_danisman",
+                           "uyusmazlik", "not", "not_danisman", "karar"]]

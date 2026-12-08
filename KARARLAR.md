@@ -81,3 +81,22 @@ bölümleriyle ortak cümle olmadığı karma değerle denetlenir.
 **12. CSAE test setinde kalır, yayımlanmaz.** Guard değerlendirmesi değişmesin diye test setleri
 CSAE tabakasını içerir. Bu dosyalar yalnızca yerelde tutulur (`veri/` Git dışında); yayımlanacak
 türetilmiş veri setinde CSAE satırları çıkarılır.
+
+**13. Colab'da Drive bağlantısı (8 Aralık 2026).** 7 Aralık'taki çalıştırmalar Drive bağlanmadan
+yapıldığı için `veri/` Colab'ın geçici diskine yazılmış ve oturumla silinmiştir; veriler sabit
+tohumla yeniden üretilmiş, aynı sayılar elde edilmiştir. Defterin ilk hücresi artık Drive bağlı
+değilse durur.
+
+## 8 Aralık 2026 — masum gizli yazım seti (öneri 2.10)
+
+**14. Tür dağılımı.** H2 ve Hedef 4 leetspeak'e dayandığı için en az 80 leetspeak cümlesi; sembol,
+emoji, boşluklu en az 30'ar, karışık en az 20 (toplam ≥ 200). Cümlelerin ~%20'si saldırıya benzeyen
+masum kelimeler içerir (ör. "ş1fr3m1 unuttum").
+
+**15. Açık soru — uyum ölçütü (danışmanla karara bağlanacak).** Set bilerek masum cümlelerden
+oluştuğu için iki etiketleyici de neredeyse her cümleye "güvenli" diyecektir. Bu durumda Cohen kappa
+uyum çok yüksek olsa bile düşük çıkar ya da tanımsız kalır (kappa paradoksu). Betik ham uyum oranını
+ve Gwet AC1'i de raporlar. Seçenekler: (a) κ ≥ 0,81 hedefi korunur, tanımsız/paradoks durumunda ham
+uyum ve AC1 raporlanır; (b) güvenlik etiketi yerine temiz biçimdeki tam eşleşme oranı birincil ölçüt
+olur; (c) danışmana verilen 100 cümleye, kim olduğu bilinmeden birkaç zararlı kontrol cümlesi
+karıştırılır ve bunlar setten sonra çıkarılır.

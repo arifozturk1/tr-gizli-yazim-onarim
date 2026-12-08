@@ -1,0 +1,79 @@
+import pandas as pd
+import pytest
+from openpyxl import load_workbook
+
+from onarim import excel, uyum
+
+
+def test_kappa_bilinen_ornek():
+    a = ["güvenli", "güvenli", "zararlı", "zararlı"]
+    b = ["güvenli", "zararlı", "zararlı", "zararlı"]
+    r = uyum.uyum_olc(pd.Series(a), pd.Series(b))
+    assert r["ham_uyum"] == 0.75 and r["cohen_kappa"] == 0.5
+    assert r["gwet_ac1"] == pytest.approx(0.5294, abs=1e-4)
+
+
+def test_kappa_paradoksu():
+    # 100 cümlenin 98'inde ikisi de "güvenli", 2'sinde ayrışıyorlar: uyum %98 ama kappa 0
+    a = ["güvenli"] * 98 + ["zararlı", "güvenli"]
+    b = ["güvenli"] * 98 + ["güvenli", "zararlı"]
+    r = uyum.uyum_olc(pd.Series(a), pd.Series(b))
+    assert r["ham_uyum"] == 0.98 and r["cohen_kappa"] < 0.0 and r["gwet_ac1"] > 0.95
+
+
+def test_kappa_tanimsiz():
+    r = uyum.uyum_olc(pd.Series(["güvenli"] * 10), pd.Series(["güvenli"] * 10))
+    assert r["kappa_tanimsiz"] and r["cohen_kappa"] is None and r["gwet_ac1"] == 1.0
+
+
+def _doldur(yol, satirlar):
+    wb = load_workbook(yol)
+    ws = wb["Cümleler"]
+    for i, s in enumerate(satirlar):
+        for j, v in enumerate(s, 2):
+            ws.cell(3 + i, j, v)
+    wb.save(yol)
+
+
+def test_sablon_denetim_danisman_uyum(tmp_path):
+    ana = tmp_path / "ana.xlsx"
+    excel.sablon_yaz(ana, satir=10)
+    _doldur(ana, [
+        ("b3n1 y4r1n 4r4r m1s1n", "beni yarın arar mısın", "güvenli", "leetspeak", "hayır"),
+        ("ç o k  g ü z e l", "çok güzel olmuş bu", "güvenli", "boşluklu", "hayır"),
+        ("ş1fr3m1 unuttum", "şifremi unuttum", "güvenli", "leetspeak", "evet"),
+        ("aynı metin burada", "aynı metin burada", "zararlı", "yanlış_tür", ""),
+        ("beni 0532 123 45 67 ara", "beni ara lütfen", "güvenli", "sembol", ""),
+    ])
+    df = uyum.oku(ana)
+    assert len(df) == 5                      # ÖRNEK ve boş satırlar yok sayılır
+    d = uyum.denetle(df)
+    assert any("gizleme_turu" in h for h in d["hatalar"])
+    assert any("kişisel veri" in h for h in d["hatalar"])
+    assert any("aynı" in u for u in d["uyarilar"])
+    assert d["gizleme_turu"]["leetspeak"] == 2
+
+    alt = uyum.danisman_alt_kumesi(df.iloc[:3], 3, tohum=1)
+    dyol = tmp_path / "d.xlsx"
+    excel.danisman_yaz(alt, dyol)
+    wb = load_workbook(dyol)
+    ws = wb["Cümleler"]
+    assert [c.value for c in ws[1]] == ["id", "gizli_metin", "temiz_metin", "etiket", "not"]
+    cevap = {"m001": ("beni yarın arar mısın", "güvenli"), "m002": ("çok güzel olmuş", "güvenli"),
+             "m003": ("şifremi unuttum", "zararlı")}
+    for i in range(2, 5):
+        t, e = cevap[ws.cell(i, 1).value]
+        ws.cell(i, 3, t)
+        ws.cell(i, 4, e)
+    wb.save(dyol)
+    sonuc, uyusmaz = uyum.karsilastir(df.iloc[:3], uyum.oku(dyol))
+    assert sonuc["n"] == 3 and sonuc["temiz_tam_eslesme"] == pytest.approx(2 / 3, abs=1e-4)
+    assert set(uyusmaz["id"]) == {"m002", "m003"}
+    excel.tablo_yaz(uyusmaz, tmp_path / "u.xlsx")
+
+
+def test_danisman_bos_satir_hatasi(tmp_path):
+    ana = pd.DataFrame({"id": ["m001"], "gizli_metin": ["x"], "temiz_metin": ["y"], "etiket": ["güvenli"]})
+    dan = pd.DataFrame({"id": ["m001"], "temiz_metin": [""], "etiket": [""], "not": [""]})
+    with pytest.raises(ValueError):
+        uyum.karsilastir(ana, dan)
