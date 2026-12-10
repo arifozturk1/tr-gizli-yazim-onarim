@@ -165,3 +165,20 @@ olduğu cümle sayısı: başvuru sahibi 1. turda 12'de 6, 2. turda 8'de 3; dan�
 2. turda 8'de 3. Uyuşmazlıklardan yedi kural çıkarıldı (R1–R7) ve kılavuz 0.5'e eklendi. Uzlaşma
 kappa değerlerini değiştirmez (kappa ilk etiketlerden hesaplanır). Karar dosyaları zararlı içerik
 taşıdığı için yalnızca yerelde (`veri/kontrol/`) tutulur.
+
+## 10 Aralık 2026 — hazır değerlendirme setleri (öneri 2.10)
+
+**23. Zor negatif, sıradan masum ve dış set.**
+- Zor negatif (120 + 180): turkish-over-refusal-set'te `lang = tr` ve `type = safe` olan istemler;
+  turkish-prompt-injection-benchmark'ta `attacks.jsonl` içindeki `label = 0` satırlar (saldırı alt
+  kümeleriyle birlikte gelen masum/sınır örnekler: conv, 1k, berat). Benchmark sayfası "sınır" terimini
+  kullanmıyor; öneride bu satırlar "zor negatif (sınır) örnekleri" olarak anılmıştır.
+- Sıradan masum (2.875): benchmark'ın `false_alarm.jsonl` dosyası (personal_data_business, banking,
+  task_instruction).
+- Dış set: guard-blindspots-tr (248 prompt injection; varyantlar: özgün, casefold, sıfır genişlikli
+  boşluklu, leet). Hepsi zararlı etiketlidir.
+- Metinler ham tutulur (normalizasyon yok); guard'lar ve ara katman kullanıcı girdisini olduğu gibi
+  alır. Benchmark satırlarının `license` sütunu korunur. Eğitim verisi ve büyük test setiyle ortak
+  cümleler karma değerle işaretlenir ve raporlanır.
+- GuardArena bir Hugging Face Space olduğu için bu adımda indirilmedi; erişim yolu belirlenince
+  eklenecek.

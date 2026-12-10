@@ -61,3 +61,11 @@ kontrol:                    # Karar 18: Cohen kappa için kontrol cümleleri (gu
     2:                      # Karar 20: okuma zorluğunu ölçümden ayırmak için
       kelime_orani: [0.3, 0.6]   # kelimelerin %30–60'ı leetspeak (tur 1: %30–100)
       okunus_goster: true        # dosyada gizlenmemiş hâli de gösterilir
+
+dis_setler:                 # öneri 2.10: hazır setler kendi etiketleriyle kullanılır
+  ham_klasor: veri/ham
+  beklenen:                 # önerideki sayılar; farklıysa raporda uyarı çıkar
+    zor_negatif_over_refusal: 120
+    zor_negatif_benchmark: 180
+    siradan_masum: 2875
+    dis_guard_blindspots: 248
