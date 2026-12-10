@@ -6,5 +6,7 @@ pyyaml>=6
 wordfreq>=3.0
 numpy>=1.24
 pytest>=8
-# İP2-İP5'te eklenecek: torch, transformers, datasets, onnxruntime, gradio
 openpyxl>=3.1
+# İP2: değerlendirme (torch ve transformers Colab'da kurulu gelir)
+rapidfuzz>=3.0
+# İP3-İP5'te eklenecek: datasets, onnxruntime, gradio
