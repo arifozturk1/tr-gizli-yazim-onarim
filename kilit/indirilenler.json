@@ -3,7 +3,7 @@
     "repo": "thealper2/guardrail-tr-berturk",
     "tur": "model",
     "commit": "69add9524a8f9aedaef83c172877797c4f390b4e",
-    "indirme_utc": "2026-12-07T14:58:45+00:00",
+    "indirme_utc": "2026-12-08T10:06:20+00:00",
     "klasor": "modeller/guardrail_tr_berturk",
     "dosyalar": {
       ".gitattributes": 1519,
@@ -25,7 +25,7 @@
     "repo": "ytu-ce-cosmos/modernbert-tr-guardrail",
     "tur": "model",
     "commit": "b19585c4ae526f9539f7e3213f56624222c0526e",
-    "indirme_utc": "2026-12-07T14:58:56+00:00",
+    "indirme_utc": "2026-12-08T10:06:38+00:00",
     "klasor": "modeller/modernbert_tr_guardrail",
     "dosyalar": {
       ".gitattributes": 1519,
@@ -44,7 +44,7 @@
     "repo": "ufal/byt5-small-multilexnorm2021-tr",
     "tur": "model",
     "commit": "2ba20643a0875b07f0681d2d8ef5eedd8c6e5eb8",
-    "indirme_utc": "2026-12-07T14:59:13+00:00",
+    "indirme_utc": "2026-12-08T10:07:31+00:00",
     "klasor": "modeller/ufal_byt5_tr",
     "dosyalar": {
       ".gitattributes": 1229,
@@ -60,7 +60,7 @@
     "repo": "google/byt5-small",
     "tur": "model",
     "commit": "68377bdc18a2ffec8a0533fef03b1c513a4dd49d",
-    "indirme_utc": "2026-12-07T14:59:20+00:00",
+    "indirme_utc": "2026-12-08T10:07:41+00:00",
     "klasor": "modeller/byt5_small",
     "dosyalar": {
       "README.md": 4233,
@@ -75,7 +75,7 @@
     "repo": "ytu-ce-cosmos/guardrail-tr",
     "tur": "dataset",
     "commit": "10cbf36ce0e3b5dbebccc7c907bc4a932aebf929",
-    "indirme_utc": "2026-12-07T14:59:24+00:00",
+    "indirme_utc": "2026-12-08T10:07:50+00:00",
     "klasor": "veri/ham/guardrail_tr",
     "dosyalar": {
       ".gitattributes": 2504,
@@ -90,7 +90,7 @@
     "repo": "fevziegeyurtsevenler/guard-blindspots-tr",
     "tur": "dataset",
     "commit": "7a331118f8c9a8e23020f9aa492a6b7e45b39446",
-    "indirme_utc": "2026-12-07T14:59:27+00:00",
+    "indirme_utc": "2026-12-08T10:07:53+00:00",
     "klasor": "veri/ham/guard_blindspots_tr",
     "dosyalar": {
       ".gitattributes": 2504,
@@ -103,7 +103,7 @@
     "repo": "fevziegeyurtsevenler/turkish-over-refusal-set",
     "tur": "dataset",
     "commit": "305625a4cc25d0ff0d15de7ef2fe30915d196f00",
-    "indirme_utc": "2026-12-07T14:59:29+00:00",
+    "indirme_utc": "2026-12-08T10:07:57+00:00",
     "klasor": "veri/ham/turkish_over_refusal_set",
     "dosyalar": {
       ".gitattributes": 2504,
@@ -116,7 +116,7 @@
     "repo": "halilneed/turkish-prompt-injection-benchmark",
     "tur": "dataset",
     "commit": "bf31d065f96a82a8d615863b8ae8da532651f7f2",
-    "indirme_utc": "2026-12-07T14:59:31+00:00",
+    "indirme_utc": "2026-12-08T10:07:59+00:00",
     "klasor": "veri/ham/turkish_prompt_injection_benchmark",
     "dosyalar": {
       ".gitattributes": 2504,
