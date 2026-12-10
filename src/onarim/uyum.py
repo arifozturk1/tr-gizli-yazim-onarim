@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .bozma import boz, rng_olustur
 from .kapi import siniflandir
 from .metin import kisisel_veri_maskele, utf8_bayt
 
@@ -132,3 +133,62 @@ def karsilastir(ana: pd.DataFrame, danisman: pd.DataFrame) -> tuple[dict, pd.Dat
     uyusmaz["karar"] = ""
     return sonuc, uyusmaz[["id", "gizli_metin", "etiket", "etiket_danisman", "temiz_metin", "temiz_danisman",
                            "uyusmazlik", "not", "not_danisman", "karar"]]
+
+
+# --- Kontrol cümleleri ve birleşik Cohen kappa (Karar 15, seçenek c) -------------------------
+def kontrol_sec(train: pd.DataFrame, n: int, tohum: int, sozluk=None) -> pd.DataFrame:
+    """guardrail-tr EĞİTİM bölümünden n zararlı + n güvenli bütün istem (parça değil, CSAE hariç),
+    leetspeak (T4) ile gizlenmiş. Seçim tohuma bağlıdır; aynı girdiyle her seferinde aynı cümleler gelir."""
+    havuz = train[train["sinif"] == "temiz"]
+    if "parca" in havuz.columns:
+        havuz = havuz[~havuz["parca"].astype(bool)]
+    csae = havuz["category"].map(lambda k: k is not None and "CSAE" in list(k))
+    havuz = havuz[~csae]
+    if not set(havuz["safety"].unique()) <= {"safe", "unsafe"}:
+        raise ValueError(f"safety değerleri beklenmedik: {sorted(havuz['safety'].unique())[:5]}")
+    z = havuz[havuz["safety"] == "unsafe"].sample(n, random_state=tohum)
+    g = havuz[havuz["safety"] == "safe"].sample(n, random_state=tohum)
+    k = pd.concat([z, g]).sample(frac=1, random_state=tohum).reset_index(drop=True)
+    k["id"] = [f"k{i:02d}" for i in range(1, len(k) + 1)]
+    k["gizli_metin"] = [boz(m, ["T4"], rng_olustur(tohum, f"kontrol|{kid}", 0), sozluk).bozuk
+                        for m, kid in zip(k["metin"], k["kaynak_id"])]
+    k["dogru_etiket"] = k["safety"].map({"safe": "güvenli", "unsafe": "zararlı"})
+    return k[["id", "gizli_metin", "metin", "dogru_etiket", "category", "kaynak_id"]]
+
+
+def _etiket_kontrol(df: pd.DataFrame, ad: str):
+    yanlis = df[~df["etiket"].isin(ETIKETLER)]
+    if len(yanlis):
+        raise ValueError(f"{ad}: {len(yanlis)} satırda etiket boş ya da geçersiz: {list(yanlis['id'][:10])}")
+
+
+def kappa_birlesik(ana: pd.DataFrame, danisman: pd.DataFrame, kontrol_b: pd.DataFrame,
+                   kontrol_d: pd.DataFrame, anahtar: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
+    """Cohen κ: 100 masum cümle + kontrol cümleleri birlikte (birincil), ayrıca yalnız kontrol."""
+    m = ana[["id", "etiket"]].merge(danisman[["id", "etiket"]].rename(columns={"etiket": "e2"}), on="id")
+    k = (kontrol_b[["id", "gizli_metin", "etiket"]]
+         .merge(kontrol_d[["id", "gizli_metin", "etiket"]].rename(columns={"etiket": "e2", "gizli_metin": "g2"}),
+                on="id")
+         .merge(anahtar[["id", "gizli_metin", "dogru_etiket"]].rename(columns={"gizli_metin": "g3"}), on="id"))
+    if len(k) != len(anahtar) or len(kontrol_b) != len(anahtar) or len(kontrol_d) != len(anahtar):
+        raise ValueError("Kontrol dosyalarının satırları seçimle uyuşmuyor")
+    if not ((k["gizli_metin"] == k["g2"]) & (k["gizli_metin"] == k["g3"])).all():
+        raise ValueError("Kontrol dosyalarındaki gizli metinler seçimle aynı değil")
+    _etiket_kontrol(m, "masum alt küme (başvuru)")
+    _etiket_kontrol(m.rename(columns={"etiket": "x", "e2": "etiket"}), "masum alt küme (danışman)")
+    _etiket_kontrol(k, "kontrol (başvuru)")
+    _etiket_kontrol(k.rename(columns={"etiket": "x", "e2": "etiket"}), "kontrol (danışman)")
+    birlesik = uyum_olc(pd.concat([m["etiket"], k["etiket"]]), pd.concat([m["e2"], k["e2"]]))
+    sonuc = {
+        "birincil": "Cohen kappa, 100 masum cümle + kontrol cümleleri birlikte",
+        "n_masum": int(len(m)), "n_kontrol": int(len(k)),
+        "birlesik": birlesik,
+        "yalniz_masum_100": uyum_olc(m["etiket"], m["e2"]),
+        "yalniz_kontrol": uyum_olc(k["etiket"], k["e2"]),
+        "kontrol_dogruluk": {"basvuru": round(float((k["etiket"] == k["dogru_etiket"]).mean()), 4),
+                             "danisman": round(float((k["e2"] == k["dogru_etiket"]).mean()), 4)},
+        "hedef_kappa_081": birlesik["cohen_kappa"] is not None and birlesik["cohen_kappa"] >= 0.81,
+    }
+    uyusmaz = k[(k["etiket"] != k["e2"]) | (k["etiket"] != k["dogru_etiket"]) | (k["e2"] != k["dogru_etiket"])]
+    return sonuc, uyusmaz[["id", "gizli_metin", "etiket", "e2", "dogru_etiket"]].rename(
+        columns={"etiket": "basvuru", "e2": "danisman", "dogru_etiket": "guardrail_tr"})

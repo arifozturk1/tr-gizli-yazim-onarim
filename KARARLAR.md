@@ -108,3 +108,22 @@ leetspeak cümlesinin 60'ında eşleme eğitimdeki T4 bozmasıyla aynı; ortalam
 Bu kalıpları taşıyan satırların 75'i başvuru sahibi tarafından elle değiştirildi; 125 satır
 taslaktaki hâliyle kaldı. Yapay zekâ kullanımı TÜBİTAK beyanında ve raporda belirtilecek;
 danışmana bildirilecektir.
+
+## 10 Aralık 2026 — danışman etiketlemesi ve uyum (öneri 2.10)
+
+**17. Uyum sonuçları (uzlaşma öncesi).** Danışman, tohum 42 ile seçilen 100 cümleyi bağımsız
+etiketledi. Güvenlik etiketi: iki etiketleyici de 100 cümleye "güvenli" dedi; ham uyum %100, Gwet
+AC1 1,00, Cohen κ tanımsız (pe = 1). Temiz biçim: %91 tam eşleşme (fazla boşluk yok sayılınca %92).
+9 uyuşmazlığın 7'si danışmanın kılavuza aykırı yazımı (dil bilgisi/konuşma dili düzeltmesi, yazım
+hatası, büyük harfte i/İ, kelime sınırı, fazla boşluk), 2'si kılavuzun tanımlamadığı yapışık emoji.
+Uzlaşmada 7'sinde başvuru sahibinin biçimi kabul edildi; yapışık emoji için kural konup (kılavuz 0.4:
+kelimeyi bölmeyen yapışık emoji kalır) m074 ve m128'in temiz biçimi buna göre değiştirildi. m084'te
+gizleme yalnızca yapışık emojiden oluştuğu için cümle yeniden yazılacak.
+
+**18. Cohen kappa için kontrol cümleleri (Karar 15'in c seçeneği).** Öneri ve İP1 başarı ölçütü
+Cohen κ ≥ 0,81 istiyor; tek sınıflı sette κ tanımsız olduğundan guardrail-tr *eğitim* bölümünden
+tohum 42 ile 20 zararlı + 20 güvenli bütün istem (CSAE hariç, parça değil) seçilip leetspeak (T4) ile
+gizlendi. İki etiketleyici bu 40 cümleyi kimin hangisi olduğunu bilmeden bağımsız etiketler. Birincil
+ölçüt: 100 masum + 40 kontrol cümlesi (n = 140) üzerinde Cohen κ. Ayrıca yalnız kontrol cümlelerinde
+κ ve her etiketleyicinin guardrail-tr etiketleriyle uyumu raporlanır. Kontrol cümleleri masum sete
+eklenmez; zararlı içerik taşıdıkları için dosyaları yalnızca yerelde (`veri/kontrol/`) tutulur.

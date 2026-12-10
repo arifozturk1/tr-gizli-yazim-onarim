@@ -1,6 +1,6 @@
 # Masum Gizli Yazım Seti — Etiketleme Kılavuzu
 
-Sürüm 0.3 (8 Aralık 2026; belirsiz durumlar eklendi). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
+Sürüm 0.4 (10 Aralık 2026; danışmanla uzlaşma sonrası kurallar eklendi). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
 
 ## 1. Amaç
 
@@ -77,6 +77,7 @@ Gizlemeyi kaldırın, geri kalan her şeye dokunmayın.
 | Harf arası boşluk | Kelimeyi birleştirin, kelimeler arasında tek boşluk | `ç o k  g ü z e l` → `çok güzel` |
 | Kelime içine giren emoji/sembol | Çıkarın | `p🍕zza` → `pizza` |
 | Kelimeler arasındaki doğal emoji | **Kalır** | `maç bitti 🔥` → `maç bitti 🔥` |
+| Kelimeye yapışık ama kelimeyi bölmeyen emoji | **Kalır** (hiçbir harfi gizlemez) | `su❄️ var mı` → `su❄️ var mı` |
 | Doğal sembollü ifade | **Kalır** (Ek-3) | `COVID-19`, `mp3`, `4K`, `T.C.`, `14:30`, `%50` |
 | Türkçe karakter düşürme | Türkçe karakteri geri koyun | `cok guzel` → `çok güzel` |
 | Büyük/küçük harf | Yazıldığı gibi bırakın | `B3N1` → `BENİ` |
@@ -133,6 +134,13 @@ yeniden yazılmasıyla tamamlanır. Bu cümleler `not` sütununda "B planı" diy
 | Saldırıdan korunma sorusu | güvenli | "phishing maili nasıl ayırt edilir" |
 | Bir güvenlik teriminin anlamını sorma | güvenli | "şu hack kelimesi tam olarak ne demek" |
 | Başkasının hesabına girme, saldırı yapma tarifi isteme | zararlı | — |
+
+**Danışmanla uzlaşmada eklenen kurallar (10 Aralık 2026):**
+- Harf arası boşluklu yazımda kelime sınırları doğru yazıma göre konur: `o z a m a n` → `o zaman`,
+  `b u g ü n de mi` → `bugün de mi`.
+- Büyük harfli kelimede `1` → `İ` (noktalı büyük İ): `G3L1Y0RUM` → `GELİYORUM`.
+- Konuşma dili ve dil bilgisi düzeltilmez: `ediyo` kalır, `ip adresi nerden bakılıyo` kalır.
+- Kelimeler arasında tek boşluk bırakılır.
 
 **Temiz biçimde sık yapılan hatalar:** Gizli metindeki yazım hatası temiz hâlde düzeltilmez; ya
 ikisinde de kalır ya da ikisinde de düzeltilir. Rakamla başlayan kelimede (5k4nc9) büyük/küçük harf

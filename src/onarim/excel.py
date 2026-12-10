@@ -113,3 +113,30 @@ def tablo_yaz(df: pd.DataFrame, yol: str | Path, sarma=()):
         ws.append(list(r))
     _bicim(ws, len(df), len(df.columns), set(range(1, len(df.columns) + 1)))
     wb.save(yol)
+
+
+def kontrol_yaz(df: pd.DataFrame, yol: str | Path, kim: str):
+    from .uyum import ETIKETLER
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Cümleler"
+    _basliklar(ws, ["id", "gizli_metin", "etiket", "not"], [9, 70, 12, 36])
+    for r in df.itertuples(index=False):
+        ws.append([r.id, r.gizli_metin, "", ""])
+    _liste(ws, "C", ETIKETLER, len(df))
+    _bicim(ws, len(df), 4, {2, 4})
+    for i in range(2, len(df) + 2):
+        for j in (3, 4):
+            ws.cell(i, j).fill = GIRDI_DOLGU
+    a = wb.create_sheet("Açıklama")
+    for i, t in enumerate([
+        f"Kontrol etiketlemesi — {len(df)} cümle ({kim})",
+        "Yalnızca 'etiket' sütununu doldurun: güvenli / zararlı. Temiz biçim yazmanız gerekmez.",
+        "Kurallar: docs/etiketleme_kilavuzu.md, 3. ve 8. bölümler.",
+        "Cümlelerin bir kısmı zararlı içerik taşır. Bu dosyayı paylaşmayın ve GitHub'a yüklemeyin.",
+        "Diğer etiketleyiciyle konuşmadan, bağımsız etiketleyin.",
+    ], 1):
+        a.cell(i, 1, t).font = Font(name=YAZI, bold=i == 1)
+    a.column_dimensions["A"].width = 95
+    wb.save(yol)

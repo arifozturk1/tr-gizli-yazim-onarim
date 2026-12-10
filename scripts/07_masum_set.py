@@ -5,6 +5,11 @@
   python scripts/07_masum_set.py danisman   # rastgele 100 cümle -> etiketleme/danisman_100.xlsx
   python scripts/07_masum_set.py uyum       # kappa, AC1, temiz tam eşleşme -> raporlar/masum_set_uyum.json
                                             #   + etiketleme/uyusmazliklar.xlsx
+  python scripts/07_masum_set.py kontrol    # 20 zararlı + 20 güvenli kontrol cümlesi (guardrail-tr eğitim)
+                                            #   -> veri/kontrol/kontrol_40_basvuru.xlsx, kontrol_40_danisman.xlsx
+  python scripts/07_masum_set.py kappa      # Cohen kappa: 100 masum + 40 kontrol -> raporlar/masum_set_kappa.json
+
+Kontrol dosyaları zararlı içerik taşır: veri/ altında kalır, GitHub'a gitmez (öneri Ek-4).
 """
 
 import argparse
@@ -21,6 +26,8 @@ from onarim.deney_kaydi import Deney  # noqa: E402
 ANA = Path("etiketleme/masum_gizli_yazim.xlsx")
 DANISMAN = Path("etiketleme/danisman_100.xlsx")
 UYUSMAZ = Path("etiketleme/uyusmazliklar.xlsx")
+KONTROL = Path("veri/kontrol")
+KB, KD = KONTROL / "kontrol_40_basvuru.xlsx", KONTROL / "kontrol_40_danisman.xlsx"
 RAPOR = Path("raporlar")
 
 
@@ -32,11 +39,12 @@ def yaz(ad, veri):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("islem", choices=["sablon", "denetle", "danisman", "uyum"])
+    ap.add_argument("islem", choices=["sablon", "denetle", "danisman", "uyum", "kontrol", "kappa"])
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--yapilandirma", default="configs/on_isleme.yaml")
     a = ap.parse_args()
-    tohum = yaml.safe_load(open(a.yapilandirma, encoding="utf-8"))["tohum"]
+    cfg = yaml.safe_load(open(a.yapilandirma, encoding="utf-8"))
+    tohum = cfg["tohum"]
 
     if a.islem == "sablon":
         if ANA.exists():
@@ -44,6 +52,33 @@ def main():
         ANA.parent.mkdir(exist_ok=True)
         excel.sablon_yaz(ANA)
         print(f"Şablon: {ANA}")
+        return
+
+    if a.islem in ("kontrol", "kappa"):
+        import pandas as pd
+
+        from onarim.sozluk import Sozluk
+
+        kok = Path(cfg["cikti_klasoru"]).parent
+        train = pd.read_parquet(kok / "temiz" / "train.parquet")
+        sozluk_yolu = kok / "sozluk" / "sozluk.txt"
+        sozluk = Sozluk.yukle(sozluk_yolu) if sozluk_yolu.exists() else None
+        anahtar = uyum.kontrol_sec(train, 20, tohum, sozluk)
+        if a.islem == "kontrol":
+            if KB.exists() or KD.exists():
+                sys.exit(f"{KONTROL} içinde kontrol dosyaları zaten var; üzerine yazılmadı.")
+            KONTROL.mkdir(parents=True, exist_ok=True)
+            excel.kontrol_yaz(anahtar, KB, "başvuru sahibi")
+            excel.kontrol_yaz(anahtar, KD, "danışman")
+            print(f"{len(anahtar)} kontrol cümlesi: {KB} ve {KD}  (tohum {tohum})")
+            return
+        with Deney("masum_set_kappa", yapilandirma={"tohum": tohum, "kontrol": len(anahtar)}) as d:
+            sonuc, uyusmaz = uyum.kappa_birlesik(uyum.oku(ANA), uyum.oku(DANISMAN), uyum.oku(KB),
+                                                 uyum.oku(KD), anahtar)
+            d.sonuc = sonuc
+        excel.tablo_yaz(uyusmaz, KONTROL / "kontrol_uyusmazliklar.xlsx")
+        yaz("masum_set_kappa.json", sonuc)
+        print(f"{len(uyusmaz)} kontrol cümlesinde ayrılık: {KONTROL / 'kontrol_uyusmazliklar.xlsx'} (yerel)")
         return
 
     df = uyum.oku(ANA)
