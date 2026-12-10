@@ -182,3 +182,28 @@ taşıdığı için yalnızca yerelde (`veri/kontrol/`) tutulur.
   cümleler karma değerle işaretlenir ve raporlanır.
 - GuardArena bir Hugging Face Space olduğu için bu adımda indirilmedi; erişim yolu belirlenince
   eklenecek.
+
+## 10 Aralık 2026 — İP2 başlangıcı: ön çalışma ve guard'lar (öneri 2.4, 2.11, 2.12)
+
+**24. B1'in ön çalışmadaki hâli ve Ek-5'in kaynağı.** Ön çalışmadaki kural katmanı
+(`ara_katman_v1.ipynb`) `src/onarim/kural_v1.py` olarak, bozma fonksiyonları `src/onarim/pilot_bozma.py`
+olarak değiştirilmeden alındı; testler dosyaların özetini (sha256) denetler. Not defterinin kayıtlı
+çıktısı (kelime listesi 175.033: wordfreq + guardrail-tr eğitim bölümü) Ek-5 Şekil 3'teki sayılardan
+farklıdır. Aynı kod yalnızca wordfreq listesiyle (61.122 kelime; not defterinde guardrail-tr
+yüklenemediğinde izlenen yol) çalıştırıldığında Ek-5'teki sayıların tamamı çıkmaktadır: önek 60/70,
+boşluklu 50/70 (kelimelerin %94,7'si), kısmi leet 64/70, noktalı ve tireli 57/70, karışık 53/70, Yunan
+homoglif 70/70 (U1–U4 toplamı 244/280). Ek-5'teki değerler bu nedenle "yalnızca wordfreq" koşuludur.
+`scripts/09_on_calisma.py` her iki sözlük koşulunu sabit model commit'leriyle yeniden ölçer ve
+`raporlar/on_calisma.json`'a yazar. Ayrıntı: `docs/on_calisma.md`.
+
+**25. B1'in sözlüğü.** ÖNERİDE AYRINTI YOK. B1 temel çizgisi için not defterinin tasarladığı
+"wordfreq + guardrail-tr eğitim bölümü" sözlüğü varsayılan alınacak (öneri 2.4: "sözlük ve kelime
+sıklığına dayalı"; eğitim bölümü dışında veri kullanılmaz). Bu, ByT5 için daha güçlü ve dolayısıyla
+daha zorlu bir karşılaştırmadır. Ek-5 ile bağlantı için "yalnızca wordfreq" sonuçları da raporlanır.
+
+**26. Guard'larda uzun girdi.** Öneri 2.12 ve İP2 risk satırı uygulanır: berturk'te sınır
+`config.json`'daki `max_length` (192 token, özel token'lar dahil). Sınırı aşan girdiler işaretlenir
+(oran bozma türüne göre raporlanır), cümlelere bölünür, ardışık cümleler sınırı aşmayacak parçalara
+toplanır; herhangi bir parça engellenirse girdi engellenir, skor parçaların en büyüğüdür. Tek cümlesi
+sınırı aşan girdiler o parçada kesilir ve ayrıca gösterilir. ÖNERİDE YOK: modernbert'te pilottaki 512
+token sınırı korunur ve aynı bölme kuralı tutarlılık için ona da uygulanır.

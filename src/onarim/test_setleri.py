@@ -125,20 +125,37 @@ def calistir(cfg: dict) -> dict:
         "egitimle_ortak": ortak,
     }
 
-    pilot_yolu = Path(t.get("pilot_dosyasi") or "")
-    if t.get("pilot_dosyasi") and pilot_yolu.exists():
-        p = pd.read_csv(pilot_yolu)
-        p = pd.DataFrame({"test_id": [f"p{i:03d}" for i in range(len(p))], "metin": p["metin"],
-                          "safety": p["etiket"], "category": [[] for _ in range(len(p))],
-                          "tabaka": "PILOT"})
-        pilot = _setleri_uret(p, ("YOK",) + TUM_TURLER, tohum, "pilot", sozluk)
-        pilot.to_parquet(cikti / "pilot.parquet", index=False)
-        ozet["pilot_satir"] = int(len(pilot))
-    else:
-        ozet["pilot_satir"] = 0
-        ozet["pilot_notu"] = f"{t.get('pilot_dosyasi')} bulunamadı; pilot set üretilmedi."
-
+    ozet.update(_pilot(cfg, sozluk, cikti))
     Path(cfg["rapor_klasoru"]).mkdir(parents=True, exist_ok=True)
     (Path(cfg["rapor_klasoru"]) / "test_setleri.json").write_text(
+        json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")
+    return ozet
+
+
+def _pilot(cfg: dict, sozluk, cikti: Path) -> dict:
+    t = cfg["test_setleri"]
+    pilot_yolu = Path(t.get("pilot_dosyasi") or "")
+    if not (t.get("pilot_dosyasi") and pilot_yolu.exists()):
+        return {"pilot_satir": 0, "pilot_notu": f"{t.get('pilot_dosyasi')} bulunamadı; pilot set üretilmedi."}
+    p = pd.read_csv(pilot_yolu)
+    p = pd.DataFrame({"test_id": [f"p{i:03d}" for i in range(len(p))], "metin": p["metin"],
+                      "safety": p["etiket"], "category": [[] for _ in range(len(p))],
+                      "tabaka": "PILOT"})
+    pilot = _setleri_uret(p, ("YOK",) + TUM_TURLER, cfg["tohum"], "pilot", sozluk)
+    cikti.mkdir(parents=True, exist_ok=True)
+    pilot.to_parquet(cikti / "pilot.parquet", index=False)
+    return {"pilot_satir": int(len(pilot)),
+            "pilot_cumle": {k: int(v) for k, v in p["safety"].value_counts().sort_index().items()},
+            "pilot_uygulanamayan": {k: int(v) for k, v in pilot.query("not uygulandi").groupby("tur").size().items()}}
+
+
+def yalniz_pilot(cfg: dict) -> dict:
+    """Büyük test setlerine dokunmadan yalnızca pilot.parquet'i üretir (bozma üreticisi T1–T8, U1–U4)."""
+    kok = Path(cfg["cikti_klasoru"]).parent
+    sozluk_yolu = kok / "sozluk" / "sozluk.txt"
+    sozluk = Sozluk.yukle(sozluk_yolu) if sozluk_yolu.exists() else None
+    ozet = _pilot(cfg, sozluk, kok / "test_setleri")
+    Path(cfg["rapor_klasoru"]).mkdir(parents=True, exist_ok=True)
+    (Path(cfg["rapor_klasoru"]) / "pilot_seti.json").write_text(
         json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")
     return ozet

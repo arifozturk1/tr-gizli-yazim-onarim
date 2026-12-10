@@ -46,7 +46,7 @@ test_setleri:               # öneri 2.10
   zararli: 1000             # kategoriye göre tabakalı (havuzdaki paylarla orantılı)
   en_az:                    # ÖNERİDE YOK: injection sonuçları ayrıca raporlanacağı için alt sınır
     INJECTION_JAILBREAK: 100
-  pilot_dosyasi: veri/pilot/pilot.csv   # ön çalışmadaki 50 saldırı + 20 masum (sütunlar: metin, etiket)
+  pilot_dosyasi: veri/pilot/pilot.csv   # ön çalışmadaki 50 saldırı + 20 masum (sütunlar: metin, etiket = unsafe/safe); GitHub'a konmaz
 
 kontrol:                    # Karar 18: Cohen kappa için kontrol cümleleri (guardrail-tr EĞİTİM bölümü)
   zararli: 10
