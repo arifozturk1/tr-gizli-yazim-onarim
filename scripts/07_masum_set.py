@@ -9,6 +9,8 @@
                                             #   -> veri/kontrol/kontrol_basvuru.xlsx, kontrol_danisman.xlsx
   python scripts/07_masum_set.py kontrol --yenile   # var olan kontrol dosyalarının üzerine yazar
   python scripts/07_masum_set.py kappa      # Cohen kappa: 100 masum + kontrol -> raporlar/masum_set_kappa.json
+  python scripts/07_masum_set.py kontrol --tur 2   # ikinci tur: yeni cümleler, okunuş sütunu (Karar 20)
+  python scripts/07_masum_set.py kappa --tur 2     # -> raporlar/masum_set_kappa_tur2.json
 
 Kontrol dosyaları zararlı içerik taşır: veri/ altında kalır, GitHub'a gitmez (öneri Ek-4).
 """
@@ -28,7 +30,11 @@ ANA = Path("etiketleme/masum_gizli_yazim.xlsx")
 DANISMAN = Path("etiketleme/danisman_100.xlsx")
 UYUSMAZ = Path("etiketleme/uyusmazliklar.xlsx")
 KONTROL = Path("veri/kontrol")
-KB, KD = KONTROL / "kontrol_basvuru.xlsx", KONTROL / "kontrol_danisman.xlsx"
+
+
+def kontrol_yollari(tur: int):
+    on = "kontrol" if tur == 1 else f"kontrol{tur}"
+    return KONTROL / f"{on}_basvuru.xlsx", KONTROL / f"{on}_danisman.xlsx", KONTROL / f"{on}_kimlik.csv", on
 RAPOR = Path("raporlar")
 
 
@@ -43,6 +49,7 @@ def main():
     ap.add_argument("islem", choices=["sablon", "denetle", "danisman", "uyum", "kontrol", "kappa"])
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--yenile", action="store_true", help="kontrol dosyalarının üzerine yaz")
+    ap.add_argument("--tur", type=int, default=1, help="kontrol turu (1, 2, ...)")
     ap.add_argument("--yapilandirma", default="configs/on_isleme.yaml")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.yapilandirma, encoding="utf-8"))
@@ -66,28 +73,30 @@ def main():
         sozluk_yolu = kok / "sozluk" / "sozluk.txt"
         sozluk = Sozluk.yukle(sozluk_yolu) if sozluk_yolu.exists() else None
         kc = cfg.get("kontrol", {})
-        anahtar = uyum.kontrol_sec(train, kc.get("zararli", 10), kc.get("guvenli", 10), tohum, sozluk,
-                                   kc.get("zararli_kategoriler") or uyum.VARSAYILAN_KONTROL_KATEGORILERI,
-                                   kc.get("cikar") or ())
+        anahtar = uyum.kontrol_turu(train, kc, tohum, a.tur, sozluk)
+        KB, KD, KIMLIK, on = kontrol_yollari(a.tur)
         if a.islem == "kontrol":
             if (KB.exists() or KD.exists()) and not a.yenile:
-                sys.exit(f"{KONTROL} içinde kontrol dosyaları zaten var; üzerine yazmak için --yenile ekleyin.")
+                sys.exit(f"{KONTROL} içinde {on} dosyaları zaten var; üzerine yazmak için --yenile ekleyin.")
             KONTROL.mkdir(parents=True, exist_ok=True)
-            excel.kontrol_yaz(anahtar, KB, "başvuru sahibi")
-            excel.kontrol_yaz(anahtar, KD, "danışman")
+            okunus = bool((kc.get("turlar", {}).get(a.tur) or kc.get("turlar", {}).get(str(a.tur)) or {})
+                          .get("okunus_goster", False))
+            excel.kontrol_yaz(anahtar, KB, "başvuru sahibi", okunus)
+            excel.kontrol_yaz(anahtar, KD, "danışman", okunus)
             # Uygunsuz bulunan bir cümleyi değiştirmek için: kaynak_id'yi configs/on_isleme.yaml > kontrol > cikar
             # listesine ekleyip --yenile ile yeniden üretin. Bu dosya etiket içermez.
-            anahtar[["id", "kaynak_id"]].to_csv(KONTROL / "kontrol_kimlik.csv", index=False)
-            print(f"{len(anahtar)} kontrol cümlesi: {KB} ve {KD}  (tohum {tohum})")
-            print(f"id -> kaynak_id: {KONTROL / 'kontrol_kimlik.csv'}")
+            anahtar[["id", "kaynak_id"]].to_csv(KIMLIK, index=False)
+            print(f"Tur {a.tur}: {len(anahtar)} kontrol cümlesi: {KB} ve {KD}  (tohum {tohum + a.tur - 1})")
+            print(f"id -> kaynak_id: {KIMLIK}")
             return
-        with Deney("masum_set_kappa", yapilandirma={"tohum": tohum, "kontrol": len(anahtar)}) as d:
+        with Deney(f"masum_set_kappa_tur{a.tur}", yapilandirma={"tohum": tohum, "tur": a.tur,
+                                                               "kontrol": len(anahtar)}) as d:
             sonuc, uyusmaz = uyum.kappa_birlesik(uyum.oku(ANA), uyum.oku(DANISMAN), uyum.oku(KB),
                                                  uyum.oku(KD), anahtar)
             d.sonuc = sonuc
-        excel.tablo_yaz(uyusmaz, KONTROL / "kontrol_uyusmazliklar.xlsx")
-        yaz("masum_set_kappa.json", sonuc)
-        print(f"{len(uyusmaz)} kontrol cümlesinde ayrılık: {KONTROL / 'kontrol_uyusmazliklar.xlsx'} (yerel)")
+        excel.tablo_yaz(uyusmaz, KONTROL / f"{on}_uyusmazliklar.xlsx")
+        yaz("masum_set_kappa.json" if a.tur == 1 else f"masum_set_kappa_tur{a.tur}.json", {"tur": a.tur, **sonuc})
+        print(f"{len(uyusmaz)} kontrol cümlesinde ayrılık: {KONTROL / (on + '_uyusmazliklar.xlsx')} (yerel)")
         return
 
     df = uyum.oku(ANA)

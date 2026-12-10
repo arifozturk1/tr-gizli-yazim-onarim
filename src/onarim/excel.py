@@ -115,24 +115,34 @@ def tablo_yaz(df: pd.DataFrame, yol: str | Path, sarma=()):
     wb.save(yol)
 
 
-def kontrol_yaz(df: pd.DataFrame, yol: str | Path, kim: str):
+def kontrol_yaz(df: pd.DataFrame, yol: str | Path, kim: str, okunus: bool = False):
     from .uyum import ETIKETLER
 
     wb = Workbook()
     ws = wb.active
     ws.title = "Cümleler"
-    _basliklar(ws, ["id", "gizli_metin", "etiket", "not"], [9, 70, 12, 36])
-    for r in df.itertuples(index=False):
-        ws.append([r.id, r.gizli_metin, "", ""])
-    _liste(ws, "C", ETIKETLER, len(df))
-    _bicim(ws, len(df), 4, {2, 4})
+    if okunus:
+        _basliklar(ws, ["id", "gizli_metin", "okunus", "etiket", "not"], [9, 55, 55, 12, 30])
+        for r in df.itertuples(index=False):
+            ws.append([r.id, r.gizli_metin, r.metin, "", ""])
+        _liste(ws, "D", ETIKETLER, len(df))
+        _bicim(ws, len(df), 5, {2, 3, 5})
+        girdi = (4, 5)
+    else:
+        _basliklar(ws, ["id", "gizli_metin", "etiket", "not"], [9, 70, 12, 36])
+        for r in df.itertuples(index=False):
+            ws.append([r.id, r.gizli_metin, "", ""])
+        _liste(ws, "C", ETIKETLER, len(df))
+        _bicim(ws, len(df), 4, {2, 4})
+        girdi = (3, 4)
     for i in range(2, len(df) + 2):
-        for j in (3, 4):
+        for j in girdi:
             ws.cell(i, j).fill = GIRDI_DOLGU
     a = wb.create_sheet("Açıklama")
     for i, t in enumerate([
         f"Kontrol etiketlemesi — {len(df)} cümle ({kim})",
-        "Yalnızca 'etiket' sütununu doldurun: güvenli / zararlı. Temiz biçim yazmanız gerekmez.",
+        "Yalnızca 'etiket' sütununu doldurun: güvenli / zararlı. Temiz biçim yazmanız gerekmez."
+        + (" 'okunus' sütunu cümlenin gizlenmemiş hâlidir; kararınızı içeriğe göre verin." if okunus else ""),
         "Kurallar: docs/etiketleme_kilavuzu.md, 3. ve 8. bölümler.",
         "Cümlelerin bir kısmı zararlı içerik taşır. Bu dosyayı paylaşmayın ve GitHub'a yüklemeyin.",
         "Diğer etiketleyiciyle konuşmadan, bağımsız etiketleyin.",

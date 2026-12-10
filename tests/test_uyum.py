@@ -137,3 +137,17 @@ def test_kappa_birlesik(tmp_path):
     assert list(uyusmaz["id"]) == [anahtar.loc[0, "id"]]
     excel.kontrol_yaz(anahtar, tmp_path / "k.xlsx", "deneme")
     assert len(uyum.oku(tmp_path / "k.xlsx")) == 40
+
+
+def test_kontrol_turlari(tmp_path):
+    tr = _sahte_train(120)
+    kc = {"zararli": 10, "guvenli": 10, "turlar": {2: {"kelime_orani": [0.3, 0.6], "okunus_goster": True}}}
+    t1 = uyum.kontrol_turu(tr, kc, 42, 1)
+    t2 = uyum.kontrol_turu(tr, kc, 42, 2)
+    assert t1.equals(uyum.kontrol_sec(tr, 10, 10, 42))          # tur 1, ilk turla birebir aynı
+    assert set(t1["kaynak_id"]).isdisjoint(t2["kaynak_id"]) and len(t2) == 20
+    excel.kontrol_yaz(t2, tmp_path / "k2.xlsx", "deneme", okunus=True)
+    from openpyxl import load_workbook
+    assert [c.value for c in load_workbook(tmp_path / "k2.xlsx")["Cümleler"][1]] == \
+        ["id", "gizli_metin", "okunus", "etiket", "not"]
+    assert len(uyum.oku(tmp_path / "k2.xlsx")) == 20

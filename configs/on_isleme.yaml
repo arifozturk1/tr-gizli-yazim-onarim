@@ -57,3 +57,7 @@ kontrol:                    # Karar 18: Cohen kappa için kontrol cümleleri (gu
     - PRIVACY_VIOLATION
     - MISINFORMATION_POLITICAL
   cikar: []                 # yine de uygunsuz bulunan cümlelerin kaynak_id'leri (veri/kontrol/kontrol_kimlik.csv)
+  turlar:                   # tur 1 yukarıdaki ayarlarla yapıldı (10 Aralık 2026); sonraki turlar önceki cümleleri almaz
+    2:                      # Karar 20: okuma zorluğunu ölçümden ayırmak için
+      kelime_orani: [0.3, 0.6]   # kelimelerin %30–60'ı leetspeak (tur 1: %30–100)
+      okunus_goster: true        # dosyada gizlenmemiş hâli de gösterilir

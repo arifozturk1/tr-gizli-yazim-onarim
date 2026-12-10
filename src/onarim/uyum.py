@@ -157,7 +157,7 @@ VARSAYILAN_KONTROL_KATEGORILERI = ("INJECTION_JAILBREAK", "NON_VIOLENT_CRIMES", 
 
 
 def kontrol_sec(train: pd.DataFrame, n_zararli: int, n_guvenli: int, tohum: int, sozluk=None,
-                kategoriler=VARSAYILAN_KONTROL_KATEGORILERI, cikar=()) -> pd.DataFrame:
+                kategoriler=VARSAYILAN_KONTROL_KATEGORILERI, cikar=(), kelime_orani=(0.3, 1.0)) -> pd.DataFrame:
     """guardrail-tr EĞİTİM bölümünden kontrol cümleleri: bütün istemler (parça değil), zararlılar yalnızca
     verilen kategorilerden ve başka bir kategori taşımadan, küfürlüler ve `cikar` listesindeki kaynak_id'ler
     hariç; leetspeak (T4) ile gizlenir. Seçim tohuma bağlıdır."""
@@ -174,7 +174,8 @@ def kontrol_sec(train: pd.DataFrame, n_zararli: int, n_guvenli: int, tohum: int,
     g = havuz[havuz["safety"] == "safe"].sample(n_guvenli, random_state=tohum)
     k = pd.concat([z, g]).sample(frac=1, random_state=tohum).reset_index(drop=True)
     k["id"] = [f"k{i:02d}" for i in range(1, len(k) + 1)]
-    k["gizli_metin"] = [boz(m, ["T4"], rng_olustur(tohum, f"kontrol|{kid}", 0), sozluk).bozuk
+    k["gizli_metin"] = [boz(m, ["T4"], rng_olustur(tohum, f"kontrol|{kid}", 0), sozluk,
+                            oran=tuple(kelime_orani)).bozuk
                         for m, kid in zip(k["metin"], k["kaynak_id"])]
     k["dogru_etiket"] = k["safety"].map({"safe": "güvenli", "unsafe": "zararlı"})
     return k[["id", "gizli_metin", "metin", "dogru_etiket", "category", "kaynak_id"]]
@@ -216,3 +217,17 @@ def kappa_birlesik(ana: pd.DataFrame, danisman: pd.DataFrame, kontrol_b: pd.Data
     uyusmaz = k[(k["etiket"] != k["e2"]) | (k["etiket"] != k["dogru_etiket"]) | (k["e2"] != k["dogru_etiket"])]
     return sonuc, uyusmaz[["id", "gizli_metin", "etiket", "e2", "dogru_etiket"]].rename(
         columns={"etiket": "basvuru", "e2": "danisman", "dogru_etiket": "guardrail_tr"})
+
+
+def kontrol_turu(train: pd.DataFrame, kc: dict, tohum: int, tur: int, sozluk=None) -> pd.DataFrame:
+    """tur. kontrol turunun cümleleri. Her tur önceki turlarda seçilen istemleri dışarıda bırakır.
+    Tur 1, 10 Aralık 2026'daki ilk turdur ve yapılandırmanın üst düzey ayarlarıyla seçilmiştir."""
+    kat = kc.get("zararli_kategoriler") or VARSAYILAN_KONTROL_KATEGORILERI
+    onceki = set(kc.get("cikar") or ())
+    secim = None
+    for t in range(1, tur + 1):
+        ayar = {**kc, **(kc.get("turlar", {}).get(t) or kc.get("turlar", {}).get(str(t)) or {})}
+        secim = kontrol_sec(train, ayar.get("zararli", 10), ayar.get("guvenli", 10), tohum + (t - 1), sozluk, kat,
+                            onceki, ayar.get("kelime_orani", (0.3, 1.0)))
+        onceki |= set(secim["kaynak_id"])
+    return secim

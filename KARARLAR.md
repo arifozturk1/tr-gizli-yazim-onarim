@@ -136,3 +136,18 @@ kategorilerinden (başka kategori taşımayan) seçilir, küfür süzgecinden ge
 Birincil ölçüt: 100 masum + 20 kontrol cümlesi (n = 120) üzerinde Cohen κ. Kontrol yalnızca bu dört
 kategoride olduğu için κ, kılavuzun ağır içerikli kategorilerdeki güvenilirliğini ölçmez; bu bir
 sınırlılık olarak raporlanır.
+
+**19. Kontrol turu 1 sonucu (10 Aralık 2026).** 100 masum + 20 kontrol cümlesi (n = 120): ham uyum
+%94, **Cohen κ = 0,56**, Gwet AC1 0,93; yalnız kontrol (n = 20): ham uyum %65, κ = 0,33.
+guardrail-tr etiketleriyle uyum: başvuru sahibi %70, danışman %45. Başvuru sahibi k16'yı danışmanın
+etiketlerini görmeden doldurdu (ilk teslimde boş kalmıştı). Hedef (κ ≥ 0,81) tutmadı. Ayrılıklar `veri/kontrol/kontrol_uyusmazliklar.xlsx`
+dosyasında (yerel). Olası etkenler: kontrol cümlelerindeki yoğun leetspeak (kelimelerin %30–100'ü,
+harflerin %50–100'ü) uzun cümlelerin okunmasını zorlaştırdı; kılavuzda model çıktısını yönlendiren
+talimatlar, kişisel bilginin kullanımı ve yüzeyde masum görünen istemler için kural yoktu.
+Aynı 20 cümle yeniden etiketletilmedi (bağımsızlık bozulacağı için).
+
+**20. Kontrol turu 2 tasarımı.** Başvuru sahibi, ayrılıkların temel nedeninin kılavuz değil okuma
+zorluğu olduğunu değerlendirdi; kılavuz değiştirilmedi (sürüm 0.4). Tur 1'de seçilenler hariç yeni 10 + 10 cümle
+(aynı kategoriler, küfür süzgeci, tohum 43). Gizleme hafifletildi (kelimelerin %30–60'ı) ve dosyada
+her cümlenin gizlenmemiş hâli ("okunuş") da gösterilir; böylece ölçüm okuma becerisinden ayrılır.
+İki etiketleyici aynı dosyayla bağımsız etiketler. Raporda iki tur birlikte verilir.
