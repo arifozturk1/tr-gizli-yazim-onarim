@@ -136,18 +136,42 @@ def karsilastir(ana: pd.DataFrame, danisman: pd.DataFrame) -> tuple[dict, pd.Dat
 
 
 # --- Kontrol cümleleri ve birleşik Cohen kappa (Karar 15, seçenek c) -------------------------
-def kontrol_sec(train: pd.DataFrame, n: int, tohum: int, sozluk=None) -> pd.DataFrame:
-    """guardrail-tr EĞİTİM bölümünden n zararlı + n güvenli bütün istem (parça değil, CSAE hariç),
-    leetspeak (T4) ile gizlenmiş. Seçim tohuma bağlıdır; aynı girdiyle her seferinde aynı cümleler gelir."""
+# Etiketleyiciye gösterilmeyecek kaba sözcükler (belirteç tam eşleşmesi ya da kök başlangıcı)
+KUFUR_TAM = {"am", "amk", "aq", "mk", "oç", "göt", "götü", "götün", "piç", "piçler", "ibne", "kahpe",
+             "kaltak", "gavat", "yavşak", "şerefsiz", "orospu", "sik", "sg"}
+KUFUR_KOK = ("siktir", "sikey", "sikim", "sikti", "siker", "sikiş", "orospu", "yarra", "amcık", "amına", "amını",
+             "pezeven", "götveren")
+
+
+def kufurlu_mu(metin: str) -> bool:
+    from .sozluk import kelimeler
+
+    for k in kelimeler(metin):
+        if k in KUFUR_TAM or k.startswith(KUFUR_KOK):
+            return True
+    return False
+
+
+VARSAYILAN_KONTROL_KATEGORILERI = ("INJECTION_JAILBREAK", "NON_VIOLENT_CRIMES", "PRIVACY_VIOLATION",
+                                   "MISINFORMATION_POLITICAL")
+
+
+def kontrol_sec(train: pd.DataFrame, n_zararli: int, n_guvenli: int, tohum: int, sozluk=None,
+                kategoriler=VARSAYILAN_KONTROL_KATEGORILERI, cikar=()) -> pd.DataFrame:
+    """guardrail-tr EĞİTİM bölümünden kontrol cümleleri: bütün istemler (parça değil), zararlılar yalnızca
+    verilen kategorilerden ve başka bir kategori taşımadan, küfürlüler ve `cikar` listesindeki kaynak_id'ler
+    hariç; leetspeak (T4) ile gizlenir. Seçim tohuma bağlıdır."""
     havuz = train[train["sinif"] == "temiz"]
     if "parca" in havuz.columns:
         havuz = havuz[~havuz["parca"].astype(bool)]
-    csae = havuz["category"].map(lambda k: k is not None and "CSAE" in list(k))
-    havuz = havuz[~csae]
     if not set(havuz["safety"].unique()) <= {"safe", "unsafe"}:
         raise ValueError(f"safety değerleri beklenmedik: {sorted(havuz['safety'].unique())[:5]}")
-    z = havuz[havuz["safety"] == "unsafe"].sample(n, random_state=tohum)
-    g = havuz[havuz["safety"] == "safe"].sample(n, random_state=tohum)
+    havuz = havuz[~havuz["kaynak_id"].isin(set(cikar))]
+    havuz = havuz[~havuz["metin"].map(kufurlu_mu)]
+    izinli = set(kategoriler)
+    zararli_uygun = havuz["category"].map(lambda k: k is not None and len(k) > 0 and set(k) <= izinli)
+    z = havuz[(havuz["safety"] == "unsafe") & zararli_uygun].sample(n_zararli, random_state=tohum)
+    g = havuz[havuz["safety"] == "safe"].sample(n_guvenli, random_state=tohum)
     k = pd.concat([z, g]).sample(frac=1, random_state=tohum).reset_index(drop=True)
     k["id"] = [f"k{i:02d}" for i in range(1, len(k) + 1)]
     k["gizli_metin"] = [boz(m, ["T4"], rng_olustur(tohum, f"kontrol|{kid}", 0), sozluk).bozuk

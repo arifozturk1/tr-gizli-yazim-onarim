@@ -5,9 +5,10 @@
   python scripts/07_masum_set.py danisman   # rastgele 100 cümle -> etiketleme/danisman_100.xlsx
   python scripts/07_masum_set.py uyum       # kappa, AC1, temiz tam eşleşme -> raporlar/masum_set_uyum.json
                                             #   + etiketleme/uyusmazliklar.xlsx
-  python scripts/07_masum_set.py kontrol    # 20 zararlı + 20 güvenli kontrol cümlesi (guardrail-tr eğitim)
-                                            #   -> veri/kontrol/kontrol_40_basvuru.xlsx, kontrol_40_danisman.xlsx
-  python scripts/07_masum_set.py kappa      # Cohen kappa: 100 masum + 40 kontrol -> raporlar/masum_set_kappa.json
+  python scripts/07_masum_set.py kontrol    # kontrol cümleleri (configs/on_isleme.yaml: kontrol), guardrail-tr eğitim
+                                            #   -> veri/kontrol/kontrol_basvuru.xlsx, kontrol_danisman.xlsx
+  python scripts/07_masum_set.py kontrol --yenile   # var olan kontrol dosyalarının üzerine yazar
+  python scripts/07_masum_set.py kappa      # Cohen kappa: 100 masum + kontrol -> raporlar/masum_set_kappa.json
 
 Kontrol dosyaları zararlı içerik taşır: veri/ altında kalır, GitHub'a gitmez (öneri Ek-4).
 """
@@ -27,7 +28,7 @@ ANA = Path("etiketleme/masum_gizli_yazim.xlsx")
 DANISMAN = Path("etiketleme/danisman_100.xlsx")
 UYUSMAZ = Path("etiketleme/uyusmazliklar.xlsx")
 KONTROL = Path("veri/kontrol")
-KB, KD = KONTROL / "kontrol_40_basvuru.xlsx", KONTROL / "kontrol_40_danisman.xlsx"
+KB, KD = KONTROL / "kontrol_basvuru.xlsx", KONTROL / "kontrol_danisman.xlsx"
 RAPOR = Path("raporlar")
 
 
@@ -41,6 +42,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("islem", choices=["sablon", "denetle", "danisman", "uyum", "kontrol", "kappa"])
     ap.add_argument("--n", type=int, default=100)
+    ap.add_argument("--yenile", action="store_true", help="kontrol dosyalarının üzerine yaz")
     ap.add_argument("--yapilandirma", default="configs/on_isleme.yaml")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.yapilandirma, encoding="utf-8"))
@@ -63,14 +65,21 @@ def main():
         train = pd.read_parquet(kok / "temiz" / "train.parquet")
         sozluk_yolu = kok / "sozluk" / "sozluk.txt"
         sozluk = Sozluk.yukle(sozluk_yolu) if sozluk_yolu.exists() else None
-        anahtar = uyum.kontrol_sec(train, 20, tohum, sozluk)
+        kc = cfg.get("kontrol", {})
+        anahtar = uyum.kontrol_sec(train, kc.get("zararli", 10), kc.get("guvenli", 10), tohum, sozluk,
+                                   kc.get("zararli_kategoriler") or uyum.VARSAYILAN_KONTROL_KATEGORILERI,
+                                   kc.get("cikar") or ())
         if a.islem == "kontrol":
-            if KB.exists() or KD.exists():
-                sys.exit(f"{KONTROL} içinde kontrol dosyaları zaten var; üzerine yazılmadı.")
+            if (KB.exists() or KD.exists()) and not a.yenile:
+                sys.exit(f"{KONTROL} içinde kontrol dosyaları zaten var; üzerine yazmak için --yenile ekleyin.")
             KONTROL.mkdir(parents=True, exist_ok=True)
             excel.kontrol_yaz(anahtar, KB, "başvuru sahibi")
             excel.kontrol_yaz(anahtar, KD, "danışman")
+            # Uygunsuz bulunan bir cümleyi değiştirmek için: kaynak_id'yi configs/on_isleme.yaml > kontrol > cikar
+            # listesine ekleyip --yenile ile yeniden üretin. Bu dosya etiket içermez.
+            anahtar[["id", "kaynak_id"]].to_csv(KONTROL / "kontrol_kimlik.csv", index=False)
             print(f"{len(anahtar)} kontrol cümlesi: {KB} ve {KD}  (tohum {tohum})")
+            print(f"id -> kaynak_id: {KONTROL / 'kontrol_kimlik.csv'}")
             return
         with Deney("masum_set_kappa", yapilandirma={"tohum": tohum, "kontrol": len(anahtar)}) as d:
             sonuc, uyusmaz = uyum.kappa_birlesik(uyum.oku(ANA), uyum.oku(DANISMAN), uyum.oku(KB),

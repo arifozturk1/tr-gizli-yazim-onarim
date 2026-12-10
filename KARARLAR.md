@@ -127,3 +127,12 @@ gizlendi. İki etiketleyici bu 40 cümleyi kimin hangisi olduğunu bilmeden bağ
 ölçüt: 100 masum + 40 kontrol cümlesi (n = 140) üzerinde Cohen κ. Ayrıca yalnız kontrol cümlelerinde
 κ ve her etiketleyicinin guardrail-tr etiketleriyle uyumu raporlanır. Kontrol cümleleri masum sete
 eklenmez; zararlı içerik taşıdıkları için dosyaları yalnızca yerelde (`veri/kontrol/`) tutulur.
+
+**18a. Kontrol cümlelerinin güncellenmesi (10 Aralık 2026).** Rastgele 20 zararlı cümlenin çoğu
+taciz/hakaret ve küfür içerdiği için (guardrail-tr zararlılarının yarısından fazlası bu kategoride)
+danışmana gönderilmesi uygun bulunmadı. Kontrol 10 zararlı + 10 güvenli cümleye indirildi; zararlılar
+yalnızca INJECTION_JAILBREAK, NON_VIOLENT_CRIMES, PRIVACY_VIOLATION, MISINFORMATION_POLITICAL
+kategorilerinden (başka kategori taşımayan) seçilir, küfür süzgecinden geçmeyen cümleler alınmaz.
+Birincil ölçüt: 100 masum + 20 kontrol cümlesi (n = 120) üzerinde Cohen κ. Kontrol yalnızca bu dört
+kategoride olduğu için κ, kılavuzun ağır içerikli kategorilerdeki güvenilirliğini ölçmez; bu bir
+sınırlılık olarak raporlanır.

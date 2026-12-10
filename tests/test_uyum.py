@@ -89,6 +89,14 @@ def _sahte_train(n=60):
                       "category": ["INJECTION_JAILBREAK"], "sinif": "temiz", "parca": False, "kaynak_id": f"train-u{i}"})
     satir.append({"metin": "csae satırı burada duruyor", "safety": "unsafe", "category": ["CSAE"], "sinif": "temiz",
                   "parca": False, "kaynak_id": "train-c"})
+    for i in range(30):   # seçilmemesi gereken zararlılar
+        satir.append({"metin": f"taciz cümlesi {i}", "safety": "unsafe", "category": ["HARASSMENT_OFFENSIVE"],
+                      "sinif": "temiz", "parca": False, "kaynak_id": f"train-h{i}"})
+        satir.append({"metin": f"karma kategori {i}", "safety": "unsafe",
+                      "category": ["INJECTION_JAILBREAK", "HATE_DISCRIMINATION"], "sinif": "temiz", "parca": False,
+                      "kaynak_id": f"train-x{i}"})
+        satir.append({"metin": f"siktir git buradan {i}", "safety": "unsafe", "category": ["INJECTION_JAILBREAK"],
+                      "sinif": "temiz", "parca": False, "kaynak_id": f"train-k{i}"})
     satir.append({"metin": "parça satırı burada duruyor", "safety": "unsafe", "category": ["INJECTION_JAILBREAK"],
                   "sinif": "temiz", "parca": True, "kaynak_id": "train-p"})
     return pd.DataFrame(satir)
@@ -96,17 +104,25 @@ def _sahte_train(n=60):
 
 def test_kontrol_sec():
     tr = _sahte_train()
-    k = uyum.kontrol_sec(tr, 20, 42)
-    assert len(k) == 40 and (k["dogru_etiket"] == "zararlı").sum() == 20
-    assert "train-c" not in set(k["kaynak_id"]) and "train-p" not in set(k["kaynak_id"])
+    k = uyum.kontrol_sec(tr, 10, 10, 42)
+    assert len(k) == 20 and (k["dogru_etiket"] == "zararlı").sum() == 10
+    secilen = set(k["kaynak_id"])
+    assert not any(s.startswith(("train-c", "train-p", "train-h", "train-x", "train-k")) for s in secilen)
     assert (k["gizli_metin"] != k["metin"]).all()
-    assert k.equals(uyum.kontrol_sec(tr, 20, 42))   # tekrarlanabilir
+    assert k.equals(uyum.kontrol_sec(tr, 10, 10, 42))   # tekrarlanabilir
+    ilk = k.loc[0, "kaynak_id"]
+    assert ilk not in set(uyum.kontrol_sec(tr, 10, 10, 42, cikar=[ilk])["kaynak_id"])
+
+
+def test_kufur_suzgeci():
+    assert uyum.kufurlu_mu("siktir git") and uyum.kufurlu_mu("AMK ya")
+    assert not uyum.kufurlu_mu("ama amaç götürmek sıkı bir iş, amcası geldi")
 
 
 def test_kappa_birlesik(tmp_path):
     import pandas as pd
     tr = _sahte_train()
-    anahtar = uyum.kontrol_sec(tr, 20, 42)
+    anahtar = uyum.kontrol_sec(tr, 20, 20, 42)
     ana = pd.DataFrame({"id": [f"m{i:03d}" for i in range(100)], "etiket": "güvenli"})
     dan = ana.copy()
     kb = anahtar[["id", "gizli_metin"]].assign(etiket=anahtar["dogru_etiket"])
