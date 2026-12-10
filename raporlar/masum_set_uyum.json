@@ -1,0 +1,16 @@
+{
+  "n": 100,
+  "ham_uyum": 1.0,
+  "cohen_kappa": null,
+  "kappa_tanimsiz": true,
+  "gwet_ac1": 1.0,
+  "pe_kappa": 1.0,
+  "capraz_tablo (başvuru|danışman)": {
+    "güvenli|güvenli": 100,
+    "güvenli|zararlı": 0,
+    "zararlı|güvenli": 0,
+    "zararlı|zararlı": 0
+  },
+  "temiz_tam_eslesme": 0.91,
+  "hedef_kappa_081": false
+}

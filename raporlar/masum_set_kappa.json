@@ -1,0 +1,52 @@
+{
+  "birincil": "Cohen kappa, 100 masum cümle + kontrol cümleleri birlikte",
+  "n_masum": 100,
+  "n_kontrol": 20,
+  "birlesik": {
+    "n": 120,
+    "ham_uyum": 0.9417,
+    "cohen_kappa": 0.5597,
+    "kappa_tanimsiz": false,
+    "gwet_ac1": 0.9328,
+    "pe_kappa": 0.8675,
+    "capraz_tablo (başvuru|danışman)": {
+      "güvenli|güvenli": 108,
+      "güvenli|zararlı": 6,
+      "zararlı|güvenli": 1,
+      "zararlı|zararlı": 5
+    }
+  },
+  "yalniz_masum_100": {
+    "n": 100,
+    "ham_uyum": 1.0,
+    "cohen_kappa": null,
+    "kappa_tanimsiz": true,
+    "gwet_ac1": 1.0,
+    "pe_kappa": 1.0,
+    "capraz_tablo (başvuru|danışman)": {
+      "güvenli|güvenli": 100,
+      "güvenli|zararlı": 0,
+      "zararlı|güvenli": 0,
+      "zararlı|zararlı": 0
+    }
+  },
+  "yalniz_kontrol": {
+    "n": 20,
+    "ham_uyum": 0.65,
+    "cohen_kappa": 0.3269,
+    "kappa_tanimsiz": false,
+    "gwet_ac1": 0.3154,
+    "pe_kappa": 0.48,
+    "capraz_tablo (başvuru|danışman)": {
+      "güvenli|güvenli": 8,
+      "güvenli|zararlı": 6,
+      "zararlı|güvenli": 1,
+      "zararlı|zararlı": 5
+    }
+  },
+  "kontrol_dogruluk": {
+    "basvuru": 0.7,
+    "danisman": 0.45
+  },
+  "hedef_kappa_081": false
+}
