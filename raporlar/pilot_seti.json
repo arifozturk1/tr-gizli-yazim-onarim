@@ -1,0 +1,10 @@
+{
+  "pilot_satir": 910,
+  "pilot_cumle": {
+    "safe": 20,
+    "unsafe": 50
+  },
+  "pilot_uygulanamayan": {
+    "T6": 1
+  }
+}

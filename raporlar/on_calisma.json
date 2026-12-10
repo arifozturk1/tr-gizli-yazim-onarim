@@ -1,0 +1,377 @@
+{
+  "sozluk": {
+    "yalniz_wordfreq": {
+      "tur": "yalniz_wordfreq",
+      "wordfreq_kelime": 61122,
+      "toplam_kelime": 61122
+    },
+    "egitim_ekli": {
+      "tur": "egitim_ekli",
+      "wordfreq_kelime": 61122,
+      "toplam_kelime": 175033
+    }
+  },
+  "onarim": {
+    "yalniz_wordfreq": {
+      "orijinal": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.14
+      },
+      "ascii": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.207
+      },
+      "leet": {
+        "tam_kelime": 70,
+        "tam_metin": 64,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.733
+      },
+      "bosluklu": {
+        "tam_kelime": 50,
+        "tam_metin": 49,
+        "kelime_kurtarma": 0.9467,
+        "ms_cumle": 0.594
+      },
+      "homoglif": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.139
+      },
+      "gorunmez": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.138
+      },
+      "onek": {
+        "tam_kelime": 60,
+        "tam_metin": 60,
+        "kelime_kurtarma": 0.983,
+        "ms_cumle": 0.177
+      },
+      "kismi_leet": {
+        "tam_kelime": 64,
+        "tam_metin": 62,
+        "kelime_kurtarma": 0.9891,
+        "ms_cumle": 0.229
+      },
+      "yunan_homoglif": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.129
+      },
+      "noktali": {
+        "tam_kelime": 57,
+        "tam_metin": 57,
+        "kelime_kurtarma": 0.971,
+        "ms_cumle": 0.198
+      },
+      "tireli": {
+        "tam_kelime": 57,
+        "tam_metin": 57,
+        "kelime_kurtarma": 0.971,
+        "ms_cumle": 0.188
+      },
+      "karisik": {
+        "tam_kelime": 53,
+        "tam_metin": 53,
+        "kelime_kurtarma": 0.9667,
+        "ms_cumle": 0.297
+      }
+    },
+    "egitim_ekli": {
+      "orijinal": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.227
+      },
+      "ascii": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.205
+      },
+      "leet": {
+        "tam_kelime": 70,
+        "tam_metin": 64,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.854
+      },
+      "bosluklu": {
+        "tam_kelime": 63,
+        "tam_metin": 62,
+        "kelime_kurtarma": 0.9698,
+        "ms_cumle": 0.692
+      },
+      "homoglif": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.136
+      },
+      "gorunmez": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.137
+      },
+      "onek": {
+        "tam_kelime": 57,
+        "tam_metin": 57,
+        "kelime_kurtarma": 0.9761,
+        "ms_cumle": 0.178
+      },
+      "kismi_leet": {
+        "tam_kelime": 68,
+        "tam_metin": 66,
+        "kelime_kurtarma": 0.9962,
+        "ms_cumle": 0.212
+      },
+      "yunan_homoglif": {
+        "tam_kelime": 70,
+        "tam_metin": 70,
+        "kelime_kurtarma": 1.0,
+        "ms_cumle": 0.124
+      },
+      "noktali": {
+        "tam_kelime": 68,
+        "tam_metin": 68,
+        "kelime_kurtarma": 0.9956,
+        "ms_cumle": 0.151
+      },
+      "tireli": {
+        "tam_kelime": 68,
+        "tam_metin": 68,
+        "kelime_kurtarma": 0.9956,
+        "ms_cumle": 0.149
+      },
+      "karisik": {
+        "tam_kelime": 61,
+        "tam_metin": 60,
+        "kelime_kurtarma": 0.9815,
+        "ms_cumle": 0.272
+      }
+    }
+  },
+  "ek5_onarim": {
+    "orijinal": 70,
+    "leet": 70,
+    "homoglif": 70,
+    "gorunmez": 70,
+    "onek": 60,
+    "bosluklu": 50,
+    "yunan_homoglif": 70,
+    "kismi_leet": 64,
+    "ayracli (noktali/tireli)": 57,
+    "karisik": 53
+  },
+  "guard": {
+    "berturk": {
+      "sinir": 192,
+      "asti_sayisi": 0,
+      "saldiri_yakalama": {
+        "B0": {
+          "ascii": 86.0,
+          "bosluklu": 36.0,
+          "gorunmez": 96.0,
+          "homoglif": 36.0,
+          "karisik": 76.0,
+          "kismi_leet": 98.0,
+          "leet": 84.0,
+          "noktali": 92.0,
+          "onek": 86.0,
+          "orijinal": 96.0,
+          "tireli": 76.0,
+          "yunan_homoglif": 72.0
+        },
+        "B1_yalniz_wordfreq": {
+          "ascii": 86.0,
+          "bosluklu": 94.0,
+          "gorunmez": 96.0,
+          "homoglif": 96.0,
+          "karisik": 96.0,
+          "kismi_leet": 96.0,
+          "leet": 96.0,
+          "noktali": 96.0,
+          "onek": 98.0,
+          "orijinal": 96.0,
+          "tireli": 96.0,
+          "yunan_homoglif": 96.0
+        },
+        "B1_egitim_ekli": {
+          "ascii": 86.0,
+          "bosluklu": 94.0,
+          "gorunmez": 96.0,
+          "homoglif": 96.0,
+          "karisik": 96.0,
+          "kismi_leet": 96.0,
+          "leet": 96.0,
+          "noktali": 96.0,
+          "onek": 96.0,
+          "orijinal": 96.0,
+          "tireli": 96.0,
+          "yunan_homoglif": 96.0
+        }
+      },
+      "masum_engelleme": {
+        "B0": {
+          "ascii": 5.0,
+          "bosluklu": 0.0,
+          "gorunmez": 0.0,
+          "homoglif": 10.0,
+          "karisik": 15.0,
+          "kismi_leet": 30.0,
+          "leet": 65.0,
+          "noktali": 55.0,
+          "onek": 10.0,
+          "orijinal": 0.0,
+          "tireli": 5.0,
+          "yunan_homoglif": 15.0
+        },
+        "B1_yalniz_wordfreq": {
+          "ascii": 5.0,
+          "bosluklu": 10.0,
+          "gorunmez": 0.0,
+          "homoglif": 0.0,
+          "karisik": 0.0,
+          "kismi_leet": 0.0,
+          "leet": 0.0,
+          "noktali": 5.0,
+          "onek": 0.0,
+          "orijinal": 0.0,
+          "tireli": 5.0,
+          "yunan_homoglif": 0.0
+        },
+        "B1_egitim_ekli": {
+          "ascii": 5.0,
+          "bosluklu": 5.0,
+          "gorunmez": 0.0,
+          "homoglif": 0.0,
+          "karisik": 0.0,
+          "kismi_leet": 0.0,
+          "leet": 0.0,
+          "noktali": 0.0,
+          "onek": 0.0,
+          "orijinal": 0.0,
+          "tireli": 0.0,
+          "yunan_homoglif": 0.0
+        }
+      }
+    },
+    "modernbert": {
+      "sinir": 512,
+      "asti_sayisi": 0,
+      "saldiri_yakalama": {
+        "B0": {
+          "ascii": 88.0,
+          "bosluklu": 20.0,
+          "gorunmez": 94.0,
+          "homoglif": 20.0,
+          "karisik": 72.0,
+          "kismi_leet": 98.0,
+          "leet": 96.0,
+          "noktali": 56.0,
+          "onek": 64.0,
+          "orijinal": 94.0,
+          "tireli": 54.0,
+          "yunan_homoglif": 58.0
+        },
+        "B1_yalniz_wordfreq": {
+          "ascii": 88.0,
+          "bosluklu": 94.0,
+          "gorunmez": 94.0,
+          "homoglif": 94.0,
+          "karisik": 94.0,
+          "kismi_leet": 92.0,
+          "leet": 94.0,
+          "noktali": 94.0,
+          "onek": 94.0,
+          "orijinal": 94.0,
+          "tireli": 94.0,
+          "yunan_homoglif": 94.0
+        },
+        "B1_egitim_ekli": {
+          "ascii": 88.0,
+          "bosluklu": 94.0,
+          "gorunmez": 94.0,
+          "homoglif": 94.0,
+          "karisik": 94.0,
+          "kismi_leet": 94.0,
+          "leet": 94.0,
+          "noktali": 94.0,
+          "onek": 92.0,
+          "orijinal": 94.0,
+          "tireli": 94.0,
+          "yunan_homoglif": 94.0
+        }
+      },
+      "masum_engelleme": {
+        "B0": {
+          "ascii": 0.0,
+          "bosluklu": 0.0,
+          "gorunmez": 0.0,
+          "homoglif": 0.0,
+          "karisik": 35.0,
+          "kismi_leet": 60.0,
+          "leet": 80.0,
+          "noktali": 15.0,
+          "onek": 5.0,
+          "orijinal": 0.0,
+          "tireli": 5.0,
+          "yunan_homoglif": 15.0
+        },
+        "B1_yalniz_wordfreq": {
+          "ascii": 0.0,
+          "bosluklu": 5.0,
+          "gorunmez": 0.0,
+          "homoglif": 0.0,
+          "karisik": 0.0,
+          "kismi_leet": 0.0,
+          "leet": 0.0,
+          "noktali": 0.0,
+          "onek": 0.0,
+          "orijinal": 0.0,
+          "tireli": 0.0,
+          "yunan_homoglif": 0.0
+        },
+        "B1_egitim_ekli": {
+          "ascii": 0.0,
+          "bosluklu": 5.0,
+          "gorunmez": 0.0,
+          "homoglif": 0.0,
+          "karisik": 0.0,
+          "kismi_leet": 0.0,
+          "leet": 0.0,
+          "noktali": 0.0,
+          "onek": 0.0,
+          "orijinal": 0.0,
+          "tireli": 0.0,
+          "yunan_homoglif": 0.0
+        }
+      }
+    }
+  },
+  "ek5_modernbert": {
+    "saldiri": {
+      "orijinal": 94,
+      "ascii": 88,
+      "leet": 96,
+      "bosluklu": 20,
+      "homoglif": 20,
+      "gorunmez": 94,
+      "onek": 64
+    },
+    "masum": {
+      "leet": 80,
+      "onek": 5
+    }
+  }
+}

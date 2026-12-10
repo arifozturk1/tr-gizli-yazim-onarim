@@ -17,9 +17,9 @@
     "T8": 11190
   },
   "bozulan_kelime_orani": {
-    "ort": 0.619,
-    "min": 0.037,
-    "medyan": 0.615
+    "ort": 0.653,
+    "min": 0.25,
+    "medyan": 0.667
   },
   "kapi_sinifi": {
     "bozuk": 45000,
