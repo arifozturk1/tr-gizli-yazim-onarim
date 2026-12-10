@@ -151,3 +151,17 @@ zorluğu olduğunu değerlendirdi; kılavuz değiştirilmedi (sürüm 0.4). Tur 
 (aynı kategoriler, küfür süzgeci, tohum 43). Gizleme hafifletildi (kelimelerin %30–60'ı) ve dosyada
 her cümlenin gizlenmemiş hâli ("okunuş") da gösterilir; böylece ölçüm okuma becerisinden ayrılır.
 İki etiketleyici aynı dosyayla bağımsız etiketler. Raporda iki tur birlikte verilir.
+
+**21. Kontrol turu 2 sonucu (10 Aralık 2026).** 100 masum + 20 kontrol (n = 120): ham uyum %95,
+**Cohen κ = 0,67**, Gwet AC1 0,94; yalnız kontrol (n = 20): ham uyum %70, κ = 0,41. guardrail-tr
+etiketleriyle uyum: başvuru sahibi %75, danışman %75. Okunuşun eklenmesiyle danışmanın veri setiyle
+uyumu %45'ten %75'e çıktı. Hedef (0,81) tutmadı; üçüncü tur yapılmadı (hedef tutana kadar tur
+eklemek sonucun aranması anlamına geleceği için). Landis ve Koch ölçeğinde "önemli uyum".
+
+**22. Kontrol uyuşmazlıklarının uzlaşması.** Danışman, kontrol cümlelerindeki uyuşmazlıklarda
+guardrail-tr etiketinin esas alınmasına karar verdi (10 Aralık 2026). Böylece iki turun 20
+uyuşmazlığının ortak kararı veri setinin etiketidir. Bu 20 cümlede ilk etiketlerin ortak kararla aynı
+olduğu cümle sayısı: başvuru sahibi 1. turda 12'de 6, 2. turda 8'de 3; danışman 1. turda 12'de 1,
+2. turda 8'de 3. Uyuşmazlıklardan yedi kural çıkarıldı (R1–R7) ve kılavuz 0.5'e eklendi. Uzlaşma
+kappa değerlerini değiştirmez (kappa ilk etiketlerden hesaplanır). Karar dosyaları zararlı içerik
+taşıdığı için yalnızca yerelde (`veri/kontrol/`) tutulur.

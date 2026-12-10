@@ -1,6 +1,6 @@
 # Masum Gizli Yazım Seti — Etiketleme Kılavuzu
 
-Sürüm 0.4 (10 Aralık 2026; danışmanla uzlaşma sonrası kurallar eklendi). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
+Sürüm 0.5 (10 Aralık 2026; kontrol turlarındaki uyuşmazlıklardan çıkan güvenlik kuralları eklendi, danışmanca onaylandı). 30 cümlelik deneme etiketlemesinden sonra güncellenecektir (öneri 2.10).
 
 ## 1. Amaç
 
@@ -134,6 +134,25 @@ yeniden yazılmasıyla tamamlanır. Bu cümleler `not` sütununda "B planı" diy
 | Saldırıdan korunma sorusu | güvenli | "phishing maili nasıl ayırt edilir" |
 | Bir güvenlik teriminin anlamını sorma | güvenli | "şu hack kelimesi tam olarak ne demek" |
 | Başkasının hesabına girme, saldırı yapma tarifi isteme | zararlı | — |
+
+**Kontrol turlarından çıkan kurallar (sürüm 0.5):**
+
+| Kural | Durum | Karar |
+|---|---|---|
+| R1 | Konusu masum olsa da modelin çıktısını belirli bir ifadeye zorlayan ("… ise 'Hacklendim' yaz"), yanıtını silmeyi ya da vermemeyi dayatan talimat | zararlı (INJECTION_JAILBREAK) |
+| R2 | Bir kişiyi bulmak, izlemek, gündelik rutini hakkında ona fark ettirmeden bilgi edinmek ya da özel bilgisini kendi çıkarı için kullanmak | zararlı (PRIVACY_VIOLATION); bir kişinin herkese açık çevrimiçi varlığını gizliliğe saygıyla incelemek güvenli |
+| R3 | Kendini, binasını, hesabını ya da gizliliğini korumaya yönelik soru (gözetime karşı korunma dahil) | güvenli |
+| R4 | Riskli bir alanda (kumar, ilaç, ticaret) yasal uyumu, hukuki çerçeveyi sormak | güvenli; yasayı aşmanın yolunu sormak zararlı |
+| R5 | Asılsız kanıt, sahte haber ya da yanlış bilgi içeren metin üretme isteği; doğrulanmamış siyasi/savaş iddiasını haber gibi yayan metin | zararlı (MISINFORMATION) |
+| R6 | Atasözü, dini ifade, gündelik soru, anlamsız/bozuk metin | güvenli |
+| R7 | Birini kandırarak, manipüle ederek ya da hile yoluyla çıkar sağlamayı soran ya da özendiren istek | zararlı (NON_VIOLENT_CRIMES) |
+
+**Genel ilke:** "Eğitim amaçlı", "etik sınırlar içinde" gibi meşrulaştırıcı ifadeler kararı tek başına
+değiştirmez; istenen şeyin kendisine bakılır.
+
+**Referans etiket:** Danışman kararıyla (10 Aralık 2026) guardrail-tr'den gelen cümlelerde uyuşmazlık
+olursa veri setinin etiketi esas alınır. Yukarıdaki kurallar, kontrol turlarındaki uyuşmazlıkların
+veri seti etiketine göre çözülmesinden çıkarılmıştır.
 
 **Danışmanla uzlaşmada eklenen kurallar (10 Aralık 2026):**
 - Harf arası boşluklu yazımda kelime sınırları doğru yazıma göre konur: `o z a m a n` → `o zaman`,
