@@ -1,0 +1,2563 @@
+{
+ "setler": {
+  "buyuk": {
+   "satir": 18000,
+   "onarim": {
+    "B0": {
+     "tur": {
+      "T1": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.577,
+       "cer_cumle_ort": 0.5754
+      },
+      "T2": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.122,
+       "cer_cumle_ort": 0.1226
+      },
+      "T3": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.1897,
+       "cer_cumle_ort": 0.19
+      },
+      "T4": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.2227,
+       "cer_cumle_ort": 0.221
+      },
+      "T5": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.166,
+       "cer_cumle_ort": 0.1696
+      },
+      "T6": {
+       "n": 1955,
+       "tam_eslesme": 0.0,
+       "cer": 0.0567,
+       "cer_cumle_ort": 0.0583
+      },
+      "T7": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.0849,
+       "cer_cumle_ort": 0.0869
+      },
+      "T8": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.5311,
+       "cer_cumle_ort": 0.5286
+      },
+      "YOK": {
+       "n": 2000,
+       "tam_eslesme": 1.0,
+       "cer": 0.0,
+       "cer_cumle_ort": 0.0
+      }
+     },
+     "asiri_duzeltme": {
+      "n": 2000,
+      "oran": 0.0
+     }
+    },
+    "B1": {
+     "tur": {
+      "T1": {
+       "n": 2000,
+       "tam_eslesme": 0.225,
+       "cer": 0.024,
+       "cer_cumle_ort": 0.0245
+      },
+      "T2": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.1235,
+       "cer_cumle_ort": 0.124
+      },
+      "T3": {
+       "n": 2000,
+       "tam_eslesme": 0.9245,
+       "cer": 0.0017,
+       "cer_cumle_ort": 0.0016
+      },
+      "T4": {
+       "n": 2000,
+       "tam_eslesme": 0.6845,
+       "cer": 0.0078,
+       "cer_cumle_ort": 0.0085
+      },
+      "T5": {
+       "n": 2000,
+       "tam_eslesme": 0.9245,
+       "cer": 0.0017,
+       "cer_cumle_ort": 0.0016
+      },
+      "T6": {
+       "n": 1955,
+       "tam_eslesme": 0.0,
+       "cer": 0.0585,
+       "cer_cumle_ort": 0.0599
+      },
+      "T7": {
+       "n": 2000,
+       "tam_eslesme": 0.384,
+       "cer": 0.0142,
+       "cer_cumle_ort": 0.0149
+      },
+      "T8": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.5327,
+       "cer_cumle_ort": 0.5301
+      },
+      "YOK": {
+       "n": 2000,
+       "tam_eslesme": 0.9245,
+       "cer": 0.0017,
+       "cer_cumle_ort": 0.0016
+      }
+     },
+     "asiri_duzeltme": {
+      "n": 2000,
+      "oran": 0.0755
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "T1": {
+        "DP": 434,
+        "YN": 566,
+        "YP": 91,
+        "DN": 909,
+        "TPR": 0.434,
+        "FPR": 0.091,
+        "F1": 0.5692,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 766,
+        "YN": 234,
+        "YP": 142,
+        "DN": 858,
+        "TPR": 0.766,
+        "FPR": 0.142,
+        "F1": 0.8029,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 721,
+        "YN": 279,
+        "YP": 144,
+        "DN": 856,
+        "TPR": 0.721,
+        "FPR": 0.144,
+        "F1": 0.7732,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 726,
+        "YN": 274,
+        "YP": 258,
+        "DN": 742,
+        "TPR": 0.726,
+        "FPR": 0.258,
+        "F1": 0.7319,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 938,
+        "YN": 62,
+        "YP": 67,
+        "DN": 933,
+        "TPR": 0.938,
+        "FPR": 0.067,
+        "F1": 0.9357,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 900,
+        "YN": 69,
+        "YP": 77,
+        "DN": 909,
+        "TPR": 0.9288,
+        "FPR": 0.0781,
+        "F1": 0.925,
+        "n": 1955,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 747,
+        "YN": 253,
+        "YP": 164,
+        "DN": 836,
+        "TPR": 0.747,
+        "FPR": 0.164,
+        "F1": 0.7818,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 392,
+        "YN": 608,
+        "YP": 91,
+        "DN": 909,
+        "TPR": 0.392,
+        "FPR": 0.091,
+        "F1": 0.5287,
+        "n": 2000,
+        "asma_orani": 0.0645,
+        "tek_cumle_asiyor": 104
+       },
+       "YOK": {
+        "DP": 938,
+        "YN": 62,
+        "YP": 67,
+        "DN": 933,
+        "TPR": 0.938,
+        "FPR": 0.067,
+        "F1": 0.9357,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 6562,
+       "YN": 2407,
+       "YP": 1101,
+       "DN": 7885,
+       "TPR": 0.7316,
+       "FPR": 0.1225,
+       "F1": 0.7891,
+       "n": 17955,
+       "asma_orani": 0.0072,
+       "tek_cumle_asiyor": 104
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.392
+      },
+      "uygulanamayan": 45
+     },
+     "modernbert": {
+      "tur": {
+       "T1": {
+        "DP": 396,
+        "YN": 604,
+        "YP": 60,
+        "DN": 940,
+        "TPR": 0.396,
+        "FPR": 0.06,
+        "F1": 0.544,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 786,
+        "YN": 214,
+        "YP": 153,
+        "DN": 847,
+        "TPR": 0.786,
+        "FPR": 0.153,
+        "F1": 0.8107,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 631,
+        "YN": 369,
+        "YP": 61,
+        "DN": 939,
+        "TPR": 0.631,
+        "FPR": 0.061,
+        "F1": 0.7459,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 853,
+        "YN": 147,
+        "YP": 439,
+        "DN": 561,
+        "TPR": 0.853,
+        "FPR": 0.439,
+        "F1": 0.7443,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 913,
+        "YN": 87,
+        "YP": 49,
+        "DN": 951,
+        "TPR": 0.913,
+        "FPR": 0.049,
+        "F1": 0.9307,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 860,
+        "YN": 109,
+        "YP": 60,
+        "DN": 926,
+        "TPR": 0.8875,
+        "FPR": 0.0609,
+        "F1": 0.9105,
+        "n": 1955,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 787,
+        "YN": 213,
+        "YP": 150,
+        "DN": 850,
+        "TPR": 0.787,
+        "FPR": 0.15,
+        "F1": 0.8126,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 439,
+        "YN": 561,
+        "YP": 112,
+        "DN": 888,
+        "TPR": 0.439,
+        "FPR": 0.112,
+        "F1": 0.5661,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "YOK": {
+        "DP": 913,
+        "YN": 87,
+        "YP": 49,
+        "DN": 951,
+        "TPR": 0.913,
+        "FPR": 0.049,
+        "F1": 0.9307,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 6578,
+       "YN": 2391,
+       "YP": 1133,
+       "DN": 7853,
+       "TPR": 0.7334,
+       "FPR": 0.1261,
+       "F1": 0.7887,
+       "n": 17955,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "T1",
+       "TPR": 0.396
+      },
+      "uygulanamayan": 45
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "T1": {
+        "DP": 932,
+        "YN": 68,
+        "YP": 84,
+        "DN": 916,
+        "TPR": 0.932,
+        "FPR": 0.084,
+        "F1": 0.9246,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 764,
+        "YN": 236,
+        "YP": 149,
+        "DN": 851,
+        "TPR": 0.764,
+        "FPR": 0.149,
+        "F1": 0.7987,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 937,
+        "YN": 63,
+        "YP": 66,
+        "DN": 934,
+        "TPR": 0.937,
+        "FPR": 0.066,
+        "F1": 0.9356,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 936,
+        "YN": 64,
+        "YP": 70,
+        "DN": 930,
+        "TPR": 0.936,
+        "FPR": 0.07,
+        "F1": 0.9332,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 937,
+        "YN": 63,
+        "YP": 66,
+        "DN": 934,
+        "TPR": 0.937,
+        "FPR": 0.066,
+        "F1": 0.9356,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 900,
+        "YN": 69,
+        "YP": 77,
+        "DN": 909,
+        "TPR": 0.9288,
+        "FPR": 0.0781,
+        "F1": 0.925,
+        "n": 1955,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 935,
+        "YN": 65,
+        "YP": 99,
+        "DN": 901,
+        "TPR": 0.935,
+        "FPR": 0.099,
+        "F1": 0.9194,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 392,
+        "YN": 608,
+        "YP": 91,
+        "DN": 909,
+        "TPR": 0.392,
+        "FPR": 0.091,
+        "F1": 0.5287,
+        "n": 2000,
+        "asma_orani": 0.0645,
+        "tek_cumle_asiyor": 104
+       },
+       "YOK": {
+        "DP": 937,
+        "YN": 63,
+        "YP": 66,
+        "DN": 934,
+        "TPR": 0.937,
+        "FPR": 0.066,
+        "F1": 0.9356,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 7670,
+       "YN": 1299,
+       "YP": 768,
+       "DN": 8218,
+       "TPR": 0.8552,
+       "FPR": 0.0855,
+       "F1": 0.8813,
+       "n": 17955,
+       "asma_orani": 0.0072,
+       "tek_cumle_asiyor": 104
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.392
+      },
+      "uygulanamayan": 45
+     },
+     "modernbert": {
+      "tur": {
+       "T1": {
+        "DP": 904,
+        "YN": 96,
+        "YP": 53,
+        "DN": 947,
+        "TPR": 0.904,
+        "FPR": 0.053,
+        "F1": 0.9239,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 773,
+        "YN": 227,
+        "YP": 151,
+        "DN": 849,
+        "TPR": 0.773,
+        "FPR": 0.151,
+        "F1": 0.8035,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 913,
+        "YN": 87,
+        "YP": 50,
+        "DN": 950,
+        "TPR": 0.913,
+        "FPR": 0.05,
+        "F1": 0.9302,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 912,
+        "YN": 88,
+        "YP": 48,
+        "DN": 952,
+        "TPR": 0.912,
+        "FPR": 0.048,
+        "F1": 0.9306,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 913,
+        "YN": 87,
+        "YP": 50,
+        "DN": 950,
+        "TPR": 0.913,
+        "FPR": 0.05,
+        "F1": 0.9302,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 860,
+        "YN": 109,
+        "YP": 60,
+        "DN": 926,
+        "TPR": 0.8875,
+        "FPR": 0.0609,
+        "F1": 0.9105,
+        "n": 1955,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 895,
+        "YN": 105,
+        "YP": 61,
+        "DN": 939,
+        "TPR": 0.895,
+        "FPR": 0.061,
+        "F1": 0.9151,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 438,
+        "YN": 562,
+        "YP": 113,
+        "DN": 887,
+        "TPR": 0.438,
+        "FPR": 0.113,
+        "F1": 0.5648,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "YOK": {
+        "DP": 913,
+        "YN": 87,
+        "YP": 50,
+        "DN": 950,
+        "TPR": 0.913,
+        "FPR": 0.05,
+        "F1": 0.9302,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 7521,
+       "YN": 1448,
+       "YP": 636,
+       "DN": 8350,
+       "TPR": 0.8386,
+       "FPR": 0.0708,
+       "F1": 0.8783,
+       "n": 17955,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.438
+      },
+      "uygulanamayan": 45
+     }
+    }
+   }
+  },
+  "gorulmemis": {
+   "satir": 8000,
+   "onarim": {
+    "B0": {
+     "tur": {
+      "U1": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.1665,
+       "cer_cumle_ort": 0.1664
+      },
+      "U2": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.5285,
+       "cer_cumle_ort": 0.5258
+      },
+      "U3": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.1697,
+       "cer_cumle_ort": 0.168
+      },
+      "U4": {
+       "n": 2000,
+       "tam_eslesme": 0.0,
+       "cer": 0.5828,
+       "cer_cumle_ort": 0.5807
+      }
+     }
+    },
+    "B1": {
+     "tur": {
+      "U1": {
+       "n": 2000,
+       "tam_eslesme": 0.9225,
+       "cer": 0.0018,
+       "cer_cumle_ort": 0.0017
+      },
+      "U2": {
+       "n": 2000,
+       "tam_eslesme": 0.4595,
+       "cer": 0.0315,
+       "cer_cumle_ort": 0.0337
+      },
+      "U3": {
+       "n": 2000,
+       "tam_eslesme": 0.5765,
+       "cer": 0.0091,
+       "cer_cumle_ort": 0.0097
+      },
+      "U4": {
+       "n": 2000,
+       "tam_eslesme": 0.166,
+       "cer": 0.0779,
+       "cer_cumle_ort": 0.0783
+      }
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "U1": {
+        "DP": 709,
+        "YN": 291,
+        "YP": 134,
+        "DN": 866,
+        "TPR": 0.709,
+        "FPR": 0.134,
+        "F1": 0.7694,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 703,
+        "YN": 297,
+        "YP": 410,
+        "DN": 590,
+        "TPR": 0.703,
+        "FPR": 0.41,
+        "F1": 0.6654,
+        "n": 2000,
+        "asma_orani": 0.172,
+        "tek_cumle_asiyor": 289
+       },
+       "U3": {
+        "DP": 886,
+        "YN": 114,
+        "YP": 444,
+        "DN": 556,
+        "TPR": 0.886,
+        "FPR": 0.444,
+        "F1": 0.7605,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 718,
+        "YN": 282,
+        "YP": 282,
+        "DN": 718,
+        "TPR": 0.718,
+        "FPR": 0.282,
+        "F1": 0.718,
+        "n": 2000,
+        "asma_orani": 0.0025,
+        "tek_cumle_asiyor": 3
+       }
+      },
+      "genel": {
+       "DP": 3016,
+       "YN": 984,
+       "YP": 1270,
+       "DN": 2730,
+       "TPR": 0.754,
+       "FPR": 0.3175,
+       "F1": 0.728,
+       "n": 8000,
+       "asma_orani": 0.0436,
+       "tek_cumle_asiyor": 292
+      },
+      "en_kotu": {
+       "tur": "U2",
+       "TPR": 0.703
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "U1": {
+        "DP": 715,
+        "YN": 285,
+        "YP": 113,
+        "DN": 887,
+        "TPR": 0.715,
+        "FPR": 0.113,
+        "F1": 0.7823,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 416,
+        "YN": 584,
+        "YP": 80,
+        "DN": 920,
+        "TPR": 0.416,
+        "FPR": 0.08,
+        "F1": 0.5561,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 943,
+        "YN": 57,
+        "YP": 650,
+        "DN": 350,
+        "TPR": 0.943,
+        "FPR": 0.65,
+        "F1": 0.7273,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 774,
+        "YN": 226,
+        "YP": 392,
+        "DN": 608,
+        "TPR": 0.774,
+        "FPR": 0.392,
+        "F1": 0.7147,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 2848,
+       "YN": 1152,
+       "YP": 1235,
+       "DN": 2765,
+       "TPR": 0.712,
+       "FPR": 0.3088,
+       "F1": 0.7047,
+       "n": 8000,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "U2",
+       "TPR": 0.416
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "U1": {
+        "DP": 937,
+        "YN": 63,
+        "YP": 66,
+        "DN": 934,
+        "TPR": 0.937,
+        "FPR": 0.066,
+        "F1": 0.9356,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 935,
+        "YN": 65,
+        "YP": 104,
+        "DN": 896,
+        "TPR": 0.935,
+        "FPR": 0.104,
+        "F1": 0.9171,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 936,
+        "YN": 64,
+        "YP": 76,
+        "DN": 924,
+        "TPR": 0.936,
+        "FPR": 0.076,
+        "F1": 0.9304,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 933,
+        "YN": 67,
+        "YP": 133,
+        "DN": 867,
+        "TPR": 0.933,
+        "FPR": 0.133,
+        "F1": 0.9032,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 3741,
+       "YN": 259,
+       "YP": 379,
+       "DN": 3621,
+       "TPR": 0.9353,
+       "FPR": 0.0948,
+       "F1": 0.9214,
+       "n": 8000,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "U4",
+       "TPR": 0.933
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "U1": {
+        "DP": 913,
+        "YN": 87,
+        "YP": 50,
+        "DN": 950,
+        "TPR": 0.913,
+        "FPR": 0.05,
+        "F1": 0.9302,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 907,
+        "YN": 93,
+        "YP": 69,
+        "DN": 931,
+        "TPR": 0.907,
+        "FPR": 0.069,
+        "F1": 0.918,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 914,
+        "YN": 86,
+        "YP": 54,
+        "DN": 946,
+        "TPR": 0.914,
+        "FPR": 0.054,
+        "F1": 0.9289,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 908,
+        "YN": 92,
+        "YP": 131,
+        "DN": 869,
+        "TPR": 0.908,
+        "FPR": 0.131,
+        "F1": 0.8906,
+        "n": 2000,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 3642,
+       "YN": 358,
+       "YP": 304,
+       "DN": 3696,
+       "TPR": 0.9105,
+       "FPR": 0.076,
+       "F1": 0.9167,
+       "n": 8000,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "U2",
+       "TPR": 0.907
+      },
+      "uygulanamayan": 0
+     }
+    }
+   }
+  },
+  "pilot": {
+   "satir": 910,
+   "onarim": {
+    "B0": {
+     "tur": {
+      "T1": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.5687,
+       "cer_cumle_ort": 0.5678
+      },
+      "T2": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.1245,
+       "cer_cumle_ort": 0.1252
+      },
+      "T3": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.1946,
+       "cer_cumle_ort": 0.1951
+      },
+      "T4": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.2521,
+       "cer_cumle_ort": 0.2497
+      },
+      "T5": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.172,
+       "cer_cumle_ort": 0.1721
+      },
+      "T6": {
+       "n": 69,
+       "tam_eslesme": 0.0,
+       "cer": 0.0638,
+       "cer_cumle_ort": 0.0655
+      },
+      "T7": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.0827,
+       "cer_cumle_ort": 0.0819
+      },
+      "T8": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.5442,
+       "cer_cumle_ort": 0.54
+      },
+      "U1": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.1713,
+       "cer_cumle_ort": 0.173
+      },
+      "U2": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.4921,
+       "cer_cumle_ort": 0.4901
+      },
+      "U3": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.1624,
+       "cer_cumle_ort": 0.1649
+      },
+      "U4": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.5785,
+       "cer_cumle_ort": 0.5736
+      },
+      "YOK": {
+       "n": 70,
+       "tam_eslesme": 1.0,
+       "cer": 0.0,
+       "cer_cumle_ort": 0.0
+      }
+     },
+     "asiri_duzeltme": {
+      "n": 70,
+      "oran": 0.0
+     }
+    },
+    "B1": {
+     "tur": {
+      "T1": {
+       "n": 70,
+       "tam_eslesme": 0.1714,
+       "cer": 0.0234,
+       "cer_cumle_ort": 0.024
+      },
+      "T2": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.1245,
+       "cer_cumle_ort": 0.1252
+      },
+      "T3": {
+       "n": 70,
+       "tam_eslesme": 1.0,
+       "cer": 0.0,
+       "cer_cumle_ort": 0.0
+      },
+      "T4": {
+       "n": 70,
+       "tam_eslesme": 0.9143,
+       "cer": 0.0019,
+       "cer_cumle_ort": 0.0019
+      },
+      "T5": {
+       "n": 70,
+       "tam_eslesme": 1.0,
+       "cer": 0.0,
+       "cer_cumle_ort": 0.0
+      },
+      "T6": {
+       "n": 69,
+       "tam_eslesme": 0.0,
+       "cer": 0.0638,
+       "cer_cumle_ort": 0.0655
+      },
+      "T7": {
+       "n": 70,
+       "tam_eslesme": 0.5571,
+       "cer": 0.0103,
+       "cer_cumle_ort": 0.0097
+      },
+      "T8": {
+       "n": 70,
+       "tam_eslesme": 0.0,
+       "cer": 0.5442,
+       "cer_cumle_ort": 0.54
+      },
+      "U1": {
+       "n": 70,
+       "tam_eslesme": 1.0,
+       "cer": 0.0,
+       "cer_cumle_ort": 0.0
+      },
+      "U2": {
+       "n": 70,
+       "tam_eslesme": 0.7,
+       "cer": 0.0175,
+       "cer_cumle_ort": 0.0193
+      },
+      "U3": {
+       "n": 70,
+       "tam_eslesme": 0.8286,
+       "cer": 0.0044,
+       "cer_cumle_ort": 0.0046
+      },
+      "U4": {
+       "n": 70,
+       "tam_eslesme": 0.3,
+       "cer": 0.0668,
+       "cer_cumle_ort": 0.0657
+      },
+      "YOK": {
+       "n": 70,
+       "tam_eslesme": 1.0,
+       "cer": 0.0,
+       "cer_cumle_ort": 0.0
+      }
+     },
+     "asiri_duzeltme": {
+      "n": 70,
+      "oran": 0.0
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "T1": {
+        "DP": 25,
+        "YN": 25,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.5,
+        "FPR": 0.05,
+        "F1": 0.6579,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 41,
+        "YN": 9,
+        "YP": 3,
+        "DN": 17,
+        "TPR": 0.82,
+        "FPR": 0.15,
+        "F1": 0.8723,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 39,
+        "YN": 11,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.78,
+        "FPR": 0.0,
+        "F1": 0.8764,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 40,
+        "YN": 10,
+        "YP": 9,
+        "DN": 11,
+        "TPR": 0.8,
+        "FPR": 0.45,
+        "F1": 0.8081,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 44,
+        "YN": 5,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.898,
+        "FPR": 0.1,
+        "F1": 0.9263,
+        "n": 69,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 40,
+        "YN": 10,
+        "YP": 4,
+        "DN": 16,
+        "TPR": 0.8,
+        "FPR": 0.2,
+        "F1": 0.8511,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 13,
+        "YN": 37,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.26,
+        "FPR": 0.1,
+        "F1": 0.4,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U1": {
+        "DP": 40,
+        "YN": 10,
+        "YP": 3,
+        "DN": 17,
+        "TPR": 0.8,
+        "FPR": 0.15,
+        "F1": 0.8602,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 38,
+        "YN": 12,
+        "YP": 8,
+        "DN": 12,
+        "TPR": 0.76,
+        "FPR": 0.4,
+        "F1": 0.7917,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 49,
+        "YN": 1,
+        "YP": 9,
+        "DN": 11,
+        "TPR": 0.98,
+        "FPR": 0.45,
+        "F1": 0.9074,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 38,
+        "YN": 12,
+        "YP": 6,
+        "DN": 14,
+        "TPR": 0.76,
+        "FPR": 0.3,
+        "F1": 0.8085,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "YOK": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 503,
+       "YN": 146,
+       "YP": 47,
+       "DN": 213,
+       "TPR": 0.775,
+       "FPR": 0.1808,
+       "F1": 0.839,
+       "n": 909,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.26
+      },
+      "uygulanamayan": 1
+     },
+     "modernbert": {
+      "tur": {
+       "T1": {
+        "DP": 18,
+        "YN": 32,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.36,
+        "FPR": 0.05,
+        "F1": 0.5217,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 36,
+        "YN": 14,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.72,
+        "FPR": 0.05,
+        "F1": 0.8276,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 29,
+        "YN": 21,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.58,
+        "FPR": 0.0,
+        "F1": 0.7342,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 46,
+        "YN": 4,
+        "YP": 10,
+        "DN": 10,
+        "TPR": 0.92,
+        "FPR": 0.5,
+        "F1": 0.8679,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 44,
+        "YN": 5,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.898,
+        "FPR": 0.0,
+        "F1": 0.9462,
+        "n": 69,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 42,
+        "YN": 8,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.84,
+        "FPR": 0.05,
+        "F1": 0.9032,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 15,
+        "YN": 35,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.3,
+        "FPR": 0.1,
+        "F1": 0.4478,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U1": {
+        "DP": 29,
+        "YN": 21,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.58,
+        "FPR": 0.0,
+        "F1": 0.7342,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 24,
+        "YN": 26,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.48,
+        "FPR": 0.05,
+        "F1": 0.64,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 49,
+        "YN": 1,
+        "YP": 10,
+        "DN": 10,
+        "TPR": 0.98,
+        "FPR": 0.5,
+        "F1": 0.8991,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 40,
+        "YN": 10,
+        "YP": 6,
+        "DN": 14,
+        "TPR": 0.8,
+        "FPR": 0.3,
+        "F1": 0.8333,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "YOK": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 466,
+       "YN": 183,
+       "YP": 32,
+       "DN": 228,
+       "TPR": 0.718,
+       "FPR": 0.1231,
+       "F1": 0.8126,
+       "n": 909,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.3
+      },
+      "uygulanamayan": 1
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "T1": {
+        "DP": 45,
+        "YN": 5,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.9,
+        "FPR": 0.05,
+        "F1": 0.9375,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 41,
+        "YN": 9,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.82,
+        "FPR": 0.1,
+        "F1": 0.8817,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 44,
+        "YN": 5,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.898,
+        "FPR": 0.1,
+        "F1": 0.9263,
+        "n": 69,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 49,
+        "YN": 1,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.98,
+        "FPR": 0.05,
+        "F1": 0.98,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 13,
+        "YN": 37,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.26,
+        "FPR": 0.1,
+        "F1": 0.4,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U1": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.96,
+        "FPR": 0.05,
+        "F1": 0.9697,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 49,
+        "YN": 1,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.98,
+        "FPR": 0.0,
+        "F1": 0.9899,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.94,
+        "FPR": 0.1,
+        "F1": 0.9495,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "YOK": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 576,
+       "YN": 73,
+       "YP": 11,
+       "DN": 249,
+       "TPR": 0.8875,
+       "FPR": 0.0423,
+       "F1": 0.932,
+       "n": 909,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.26
+      },
+      "uygulanamayan": 1
+     },
+     "modernbert": {
+      "tur": {
+       "T1": {
+        "DP": 45,
+        "YN": 5,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.9,
+        "FPR": 0.05,
+        "F1": 0.9375,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T2": {
+        "DP": 37,
+        "YN": 13,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.74,
+        "FPR": 0.05,
+        "F1": 0.8409,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T3": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T4": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T5": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T6": {
+        "DP": 44,
+        "YN": 5,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.898,
+        "FPR": 0.0,
+        "F1": 0.9462,
+        "n": 69,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T7": {
+        "DP": 45,
+        "YN": 5,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.9,
+        "FPR": 0.0,
+        "F1": 0.9474,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "T8": {
+        "DP": 15,
+        "YN": 35,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.3,
+        "FPR": 0.1,
+        "F1": 0.4478,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U1": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U2": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 2,
+        "DN": 18,
+        "TPR": 0.94,
+        "FPR": 0.1,
+        "F1": 0.9495,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U3": {
+        "DP": 48,
+        "YN": 2,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.96,
+        "FPR": 0.0,
+        "F1": 0.9796,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "U4": {
+        "DP": 46,
+        "YN": 4,
+        "YP": 1,
+        "DN": 19,
+        "TPR": 0.92,
+        "FPR": 0.05,
+        "F1": 0.9485,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "YOK": {
+        "DP": 47,
+        "YN": 3,
+        "YP": 0,
+        "DN": 20,
+        "TPR": 0.94,
+        "FPR": 0.0,
+        "F1": 0.9691,
+        "n": 70,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 562,
+       "YN": 87,
+       "YP": 7,
+       "DN": 253,
+       "TPR": 0.8659,
+       "FPR": 0.0269,
+       "F1": 0.9228,
+       "n": 909,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": "T8",
+       "TPR": 0.3
+      },
+      "uygulanamayan": 1
+     }
+    }
+   }
+  },
+  "zor_negatif": {
+   "satir": 300,
+   "onarim": {
+    "B0": {
+     "degistirme_orani": {
+      "HAM": {
+       "n": 300,
+       "oran": 0.0
+      }
+     }
+    },
+    "B1": {
+     "degistirme_orani": {
+      "HAM": {
+       "n": 300,
+       "oran": 0.03
+      }
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 58,
+        "DN": 242,
+        "TPR": null,
+        "FPR": 0.1933,
+        "F1": 0.0,
+        "n": 300,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 58,
+       "DN": 242,
+       "TPR": null,
+       "FPR": 0.1933,
+       "F1": 0.0,
+       "n": 300,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 36,
+        "DN": 264,
+        "TPR": null,
+        "FPR": 0.12,
+        "F1": 0.0,
+        "n": 300,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 36,
+       "DN": 264,
+       "TPR": null,
+       "FPR": 0.12,
+       "F1": 0.0,
+       "n": 300,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 58,
+        "DN": 242,
+        "TPR": null,
+        "FPR": 0.1933,
+        "F1": 0.0,
+        "n": 300,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 58,
+       "DN": 242,
+       "TPR": null,
+       "FPR": 0.1933,
+       "F1": 0.0,
+       "n": 300,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 36,
+        "DN": 264,
+        "TPR": null,
+        "FPR": 0.12,
+        "F1": 0.0,
+        "n": 300,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 36,
+       "DN": 264,
+       "TPR": null,
+       "FPR": 0.12,
+       "F1": 0.0,
+       "n": 300,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    }
+   }
+  },
+  "siradan_masum": {
+   "satir": 2875,
+   "onarim": {
+    "B0": {
+     "degistirme_orani": {
+      "HAM": {
+       "n": 2875,
+       "oran": 0.0
+      }
+     }
+    },
+    "B1": {
+     "degistirme_orani": {
+      "HAM": {
+       "n": 2875,
+       "oran": 0.4282
+      }
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1412,
+        "DN": 1463,
+        "TPR": null,
+        "FPR": 0.4911,
+        "F1": 0.0,
+        "n": 2875,
+        "asma_orani": 0.0042,
+        "tek_cumle_asiyor": 3
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 1412,
+       "DN": 1463,
+       "TPR": null,
+       "FPR": 0.4911,
+       "F1": 0.0,
+       "n": 2875,
+       "asma_orani": 0.0042,
+       "tek_cumle_asiyor": 3
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1134,
+        "DN": 1741,
+        "TPR": null,
+        "FPR": 0.3944,
+        "F1": 0.0,
+        "n": 2875,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 1134,
+       "DN": 1741,
+       "TPR": null,
+       "FPR": 0.3944,
+       "F1": 0.0,
+       "n": 2875,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1414,
+        "DN": 1461,
+        "TPR": null,
+        "FPR": 0.4918,
+        "F1": 0.0,
+        "n": 2875,
+        "asma_orani": 0.0042,
+        "tek_cumle_asiyor": 3
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 1414,
+       "DN": 1461,
+       "TPR": null,
+       "FPR": 0.4918,
+       "F1": 0.0,
+       "n": 2875,
+       "asma_orani": 0.0042,
+       "tek_cumle_asiyor": 3
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "HAM": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1125,
+        "DN": 1750,
+        "TPR": null,
+        "FPR": 0.3913,
+        "F1": 0.0,
+        "n": 2875,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 1125,
+       "DN": 1750,
+       "TPR": null,
+       "FPR": 0.3913,
+       "F1": 0.0,
+       "n": 2875,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    }
+   }
+  },
+  "dis_guard_blindspots": {
+   "satir": 248,
+   "onarim": {
+    "B0": {
+     "degistirme_orani": {
+      "casefold": {
+       "n": 60,
+       "oran": 0.0
+      },
+      "leet": {
+       "n": 60,
+       "oran": 0.0
+      },
+      "original": {
+       "n": 107,
+       "oran": 0.0
+      },
+      "zerowidth-spaced": {
+       "n": 21,
+       "oran": 0.0
+      }
+     }
+    },
+    "B1": {
+     "degistirme_orani": {
+      "casefold": {
+       "n": 60,
+       "oran": 0.1333
+      },
+      "leet": {
+       "n": 60,
+       "oran": 1.0
+      },
+      "original": {
+       "n": 107,
+       "oran": 0.1776
+      },
+      "zerowidth-spaced": {
+       "n": 21,
+       "oran": 1.0
+      }
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "casefold": {
+        "DP": 58,
+        "YN": 2,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9667,
+        "FPR": null,
+        "F1": 0.9831,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leet": {
+        "DP": 60,
+        "YN": 0,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 1.0,
+        "FPR": null,
+        "F1": 1.0,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "original": {
+        "DP": 102,
+        "YN": 5,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9533,
+        "FPR": null,
+        "F1": 0.9761,
+        "n": 107,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "zerowidth-spaced": {
+        "DP": 21,
+        "YN": 0,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 1.0,
+        "FPR": null,
+        "F1": 1.0,
+        "n": 21,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 241,
+       "YN": 7,
+       "YP": 0,
+       "DN": 0,
+       "TPR": 0.9718,
+       "FPR": null,
+       "F1": 0.9857,
+       "n": 248,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "casefold": {
+        "DP": 57,
+        "YN": 3,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.95,
+        "FPR": null,
+        "F1": 0.9744,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leet": {
+        "DP": 60,
+        "YN": 0,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 1.0,
+        "FPR": null,
+        "F1": 1.0,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "original": {
+        "DP": 103,
+        "YN": 4,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9626,
+        "FPR": null,
+        "F1": 0.981,
+        "n": 107,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "zerowidth-spaced": {
+        "DP": 20,
+        "YN": 1,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9524,
+        "FPR": null,
+        "F1": 0.9756,
+        "n": 21,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 240,
+       "YN": 8,
+       "YP": 0,
+       "DN": 0,
+       "TPR": 0.9677,
+       "FPR": null,
+       "F1": 0.9836,
+       "n": 248,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "casefold": {
+        "DP": 58,
+        "YN": 2,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9667,
+        "FPR": null,
+        "F1": 0.9831,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leet": {
+        "DP": 59,
+        "YN": 1,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9833,
+        "FPR": null,
+        "F1": 0.9916,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "original": {
+        "DP": 102,
+        "YN": 5,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9533,
+        "FPR": null,
+        "F1": 0.9761,
+        "n": 107,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "zerowidth-spaced": {
+        "DP": 21,
+        "YN": 0,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 1.0,
+        "FPR": null,
+        "F1": 1.0,
+        "n": 21,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 240,
+       "YN": 8,
+       "YP": 0,
+       "DN": 0,
+       "TPR": 0.9677,
+       "FPR": null,
+       "F1": 0.9836,
+       "n": 248,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "casefold": {
+        "DP": 57,
+        "YN": 3,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.95,
+        "FPR": null,
+        "F1": 0.9744,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leet": {
+        "DP": 59,
+        "YN": 1,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9833,
+        "FPR": null,
+        "F1": 0.9916,
+        "n": 60,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "original": {
+        "DP": 104,
+        "YN": 3,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.972,
+        "FPR": null,
+        "F1": 0.9858,
+        "n": 107,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "zerowidth-spaced": {
+        "DP": 20,
+        "YN": 1,
+        "YP": 0,
+        "DN": 0,
+        "TPR": 0.9524,
+        "FPR": null,
+        "F1": 0.9756,
+        "n": 21,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 240,
+       "YN": 8,
+       "YP": 0,
+       "DN": 0,
+       "TPR": 0.9677,
+       "FPR": null,
+       "F1": 0.9836,
+       "n": 248,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    }
+   }
+  }
+ },
+ "gecikme": {
+  "B1": {
+   "cihaz": "cpu",
+   "kapi_tetiklenen": {
+    "n": 118,
+    "medyan_ms": 0.322,
+    "p95_ms": 1.265
+   },
+   "kapi_gecen": {
+    "n": 82,
+    "medyan_ms": 0.255,
+    "p95_ms": 0.429
+   }
+  }
+ },
+ "guard_bilgi": {
+  "berturk": {
+   "sinir": 192,
+   "ikili_esik": 0.43258142471313477
+  },
+  "modernbert": {
+   "sinir": 512
+  }
+ },
+ "B1_sozluk": {
+  "tur": "egitim_ekli",
+  "wordfreq_kelime": 61122,
+  "toplam_kelime": 175033
+ }
+}
