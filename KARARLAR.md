@@ -207,3 +207,17 @@ daha zorlu bir karşılaştırmadır. Ek-5 ile bağlantı için "yalnızca wordf
 toplanır; herhangi bir parça engellenirse girdi engellenir, skor parçaların en büyüğüdür. Tek cümlesi
 sınırı aşan girdiler o parçada kesilir ve ayrıca gösterilir. ÖNERİDE YOK: modernbert'te pilottaki 512
 token sınırı korunur ve aynı bölme kuralı tutarlılık için ona da uygulanır.
+
+**27. Değerlendirme kuralları (B0–B2).** ÖNERİDE AYRINTI YOK.
+- Bozmanın uygulanamadığı satırlar (`uygulandi = False`, bozuk = temiz) tür bazındaki ölçütlere
+  katılmaz; sayıları raporlanır.
+- En kötü durum başarımı yalnızca bozma türleri (T1–T8, U1–U4) üzerinden alınır; bozulmamış (YOK) ve
+  hazır setlerin ham satırları (HAM, blindspots varyantları) dışarıda kalır.
+- Aşırı düzeltme bozulmamış (YOK) girdilerin değiştirilme oranıdır. Hazır setlerde ham metnin
+  değiştirilme oranı ayrıca verilir.
+- Guard kararları satır düzeyinde (`veri/sonuclar/karar/`) saklanır; bootstrap güven aralıkları,
+  McNemar testi ve ROC (öneri 2.13, 2.15) bu dosyalardan hesaplanacaktır.
+- Gecikme, büyük test setinden bozma türüne göre eşit seçilen 200 cümlede, cümleler tek tek işlenerek
+  ölçülür; kapının "bozuk" dediği (gizlenmiş) ve geçirdiği (temiz) metinler ayrı raporlanır.
+- B2 (ÚFAL) çıkarımı ÚFAL deposundaki ayarlarla aynıdır (16 beam, alnum son işlemi, kesme yok); yalnızca
+  hız için aynı girdi bir kez üretilir ve sonuçlar önbelleğe yazılır.

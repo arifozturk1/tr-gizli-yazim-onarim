@@ -1,0 +1,294 @@
+"""B0–B2 değerlendirmesi: ara katman × guard × set (öneri 2.10–2.14).
+
+Koşullar  : B0 katmansız, B1 kural tabanlı (kural_v1, sözlük "egitim_ekli"; Karar 25), B2 ÚFAL.
+Guard'lar : berturk (ana), modernbert.
+Setler    : buyuk, gorulmemis, pilot, zor_negatif, siradan_masum, dis_guard_blindspots (var olanlar).
+
+Çıktılar
+  raporlar/degerlendirme.json        yalnızca sayılar (GitHub'a konabilir); önceki koşulların sonuçları korunur
+  veri/sonuclar/onarim/<koşul>_<set>.parquet   onarılan metinler (GitHub'a KONMAZ)
+  veri/sonuclar/karar/<set>.parquet            satır düzeyinde guard kararları ve skorları (istatistik ve
+                                               ROC için; GitHub'a KONMAZ)
+  veri/sonuclar/guard_onbellek/<guard>.parquet aynı metin iki kez skorlanmasın diye
+  veri/onbellek/ufal_tr.jsonl                  B2 önbelleği; yarıda kalan çalıştırma kaldığı yerden sürer
+
+Kullanım
+  python scripts/10_degerlendir.py                       # B0 + B1, iki guard, bütün setler
+  python scripts/10_degerlendir.py --b2-sure 100         # B2'nin süresini tahmin et, başka bir şey yapma
+  python scripts/10_degerlendir.py --kosullar B2 --setler pilot buyuk
+"""
+
+import argparse
+import gc
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from onarim import degerlendirme as dg  # noqa: E402
+from onarim import kapi, kural_sozluk, kural_v1  # noqa: E402
+from onarim.deney_kaydi import Deney  # noqa: E402
+from onarim.tohum import tohum_sabitle  # noqa: E402
+
+SONUC = Path("veri/sonuclar")
+UFAL_ONBELLEK = "veri/onbellek/ufal_tr.jsonl"
+
+
+def _bos_gpu():
+    gc.collect()
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
+
+
+def _kural_onarici(cfg):
+    def egitim():
+        dosyalar = sorted(Path(cfg["girdi_klasoru"]).glob("train-*.parquet"))
+        return pd.concat([pd.read_parquet(d, columns=["prompt"]) for d in dosyalar])["prompt"].tolist()
+
+    sayilar, bilgi = kural_sozluk.yukle_veya_olustur("egitim_ekli", Path(cfg["cikti_klasoru"]).parent / "sozluk",
+                                                      egitim)
+    S = kural_v1.Sozluk(sayilar)
+    return (lambda s: kural_v1.ara_katman(s, S)), bilgi
+
+
+def _gecikme_ornegi(setler, n, tohum):
+    if "buyuk" not in setler or n <= 0:
+        return []
+    b = setler["buyuk"]
+    k = max(1, -(-n // b["tur"].nunique()))
+    return b.groupby("tur", group_keys=False).sample(n=k, random_state=tohum)["bozuk"].tolist()[:n]
+
+
+def _gecikme_olc(fonk, metinler, isinma=3):
+    for m in metinler[:isinma]:
+        fonk(m)
+    tetik, gecen = [], []
+    for m in metinler:
+        t0 = time.perf_counter()
+        fonk(m)
+        ms = (time.perf_counter() - t0) * 1000
+        (tetik if kapi.siniflandir(m).sinif == "bozuk" else gecen).append(ms)
+    return {"kapi_tetiklenen": dg.gecikme_ozeti(tetik), "kapi_gecen": dg.gecikme_ozeti(gecen)}
+
+
+def b2_sure(setler, n, tohum):
+    from onarim.ufal import UfalNormalizer, anahtar, is_listesi
+
+    u = UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK)
+    tum = sorted({m for df in setler.values() for m in df["bozuk"]})
+    isler = {g for _, _, _, g in is_listesi(tum)}
+    kalan = [g for g in isler if anahtar(g) not in u._onbellek]
+    ornek = random.Random(tohum).sample(tum, min(n, len(tum)))
+    ornek_is = len(is_listesi(ornek))
+    t0 = time.time()
+    u.normalle(ornek, onbellek=False)
+    sn = time.time() - t0
+    hiz = ornek_is / sn
+    print(f"Örnek: {len(ornek)} cümle, {ornek_is} kelime girdisi, {sn:.1f} sn  ->  {hiz:.1f} girdi/sn ({u.cihaz})")
+    print(f"Bütün seçili setler: {len(tum)} tekil cümle, {len(isler)} tekil kelime girdisi; "
+          f"önbellekte olmayan {len(kalan)}")
+    print(f"Tahmini süre: ~{len(kalan) / hiz / 3600:.1f} saat (örneğe göre; uzun cümleler ortalamadan yavaştır)")
+    for ad, df in setler.items():
+        k = len({g for _, _, _, g in is_listesi(sorted(set(df['bozuk'])))})
+        print(f"  {ad:22s} {k:>9} kelime girdisi  ~{k / hiz / 3600:.2f} saat")
+    return {"ornek_cumle": len(ornek), "girdi_sn": round(hiz, 2), "kalan_girdi": len(kalan),
+            "tahmini_saat": round(len(kalan) / hiz / 3600, 2), "cihaz": u.cihaz}
+
+
+def onar(setler, kosullar, cfg, yenile, gecikme_metin):
+    onarim, gecikme, bilgi = {}, {}, {}
+    (SONUC / "onarim").mkdir(parents=True, exist_ok=True)
+    for kosul in kosullar:
+        fonk = None
+        for ad, df in setler.items():
+            yol = SONUC / "onarim" / f"{kosul}_{ad}.parquet"
+            if kosul == "B0":
+                onarim[(kosul, ad)] = df["bozuk"].tolist()
+                continue
+            if yol.exists() and not yenile:
+                eski = pd.read_parquet(yol)
+                if eski["kimlik"].tolist() == df["kimlik"].tolist() and eski["tur"].tolist() == df["tur"].tolist():
+                    onarim[(kosul, ad)] = eski["onarilan"].tolist()
+                    print(f"{kosul} {ad}: kayıtlı onarım kullanıldı")
+                    continue
+            tekil = sorted(set(df["bozuk"]))
+            t0 = time.time()
+            if kosul == "B1":
+                if fonk is None:
+                    fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg)
+                harita = {m: fonk(m) for m in tekil}
+            elif kosul == "B2":
+                if fonk is None:
+                    from onarim.ufal import UfalNormalizer
+
+                    fonk = UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK)
+                print(f"B2 {ad}: {len(tekil)} tekil cümle", flush=True)
+                harita = dict(zip(tekil, fonk.normalle(tekil, ilerleme=True)))
+            else:
+                raise ValueError(kosul)
+            print(f"{kosul} {ad}: {len(tekil)} tekil cümle, {time.time() - t0:.0f} sn", flush=True)
+            onarim[(kosul, ad)] = [harita[m] for m in df["bozuk"]]
+            pd.DataFrame({"kimlik": df["kimlik"], "tur": df["tur"],
+                          "onarilan": onarim[(kosul, ad)]}).to_parquet(yol, index=False)
+        if kosul in ("B1", "B2") and gecikme_metin:
+            if fonk is None:
+                if kosul == "B1":
+                    fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg)
+                else:
+                    from onarim.ufal import UfalNormalizer
+
+                    fonk = UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK)
+            if kosul == "B1":
+                gecikme["B1"] = {"cihaz": "cpu", **_gecikme_olc(fonk, gecikme_metin)}
+            else:
+                gecikme["B2"] = {"cihaz": fonk.cihaz,
+                                 **_gecikme_olc(lambda s: fonk.normalle([s], onbellek=False), gecikme_metin)}
+            print(f"{kosul} gecikme: {gecikme[kosul]}", flush=True)
+        del fonk
+        _bos_gpu()
+    return onarim, gecikme, bilgi
+
+
+def guard_calistir(gad, metinler):
+    from onarim.guard import GUARDLAR
+
+    yol = SONUC / "guard_onbellek" / f"{gad}.parquet"
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    onbellek = pd.read_parquet(yol) if yol.exists() else pd.DataFrame()
+    bilinen = set(onbellek["metin"]) if len(onbellek) else set()
+    eksik = sorted(set(metinler) - bilinen)
+    g = None
+    if eksik:
+        g = GUARDLAR[gad]()
+        print(f"{gad}: {len(eksik)} yeni metin skorlanacak", flush=True)
+        for b in range(0, len(eksik), 5000):
+            parca = eksik[b:b + 5000]
+            r = g.degerlendir(parca)
+            r.insert(0, "metin", parca)
+            onbellek = pd.concat([onbellek, r], ignore_index=True)
+            onbellek.to_parquet(yol, index=False)
+            print(f"  {gad}: {min(b + 5000, len(eksik))}/{len(eksik)}", flush=True)
+    bilgi = {"sinir": g.sinir} if g is not None else {}
+    if gad == "berturk" and g is not None:
+        bilgi.update(ikili_esik=g.ikili_esik)
+    del g
+    _bos_gpu()
+    return onbellek.drop_duplicates("metin", keep="last").set_index("metin"), bilgi
+
+
+def _birlestir(eski: dict, yeni: dict) -> dict:
+    for k, v in yeni.items():
+        eski[k] = _birlestir(eski.get(k, {}), v) if isinstance(v, dict) and isinstance(eski.get(k), dict) else v
+    return eski
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--yapilandirma", default="configs/on_isleme.yaml")
+    ap.add_argument("--setler", nargs="*", default=None)
+    ap.add_argument("--kosullar", nargs="*", default=["B0", "B1"], choices=["B0", "B1", "B2"])
+    ap.add_argument("--guardlar", nargs="*", default=["berturk", "modernbert"], choices=["berturk", "modernbert"])
+    ap.add_argument("--gecikme", type=int, default=200, help="gecikme ölçülecek cümle sayısı (0: ölçme)")
+    ap.add_argument("--b2-sure", type=int, default=0, help="B2 süresini bu kadar cümleyle tahmin et ve çık")
+    ap.add_argument("--yenile", action="store_true", help="kayıtlı onarımları yok say")
+    args = ap.parse_args()
+    cfg = yaml.safe_load(open(args.yapilandirma, encoding="utf-8"))
+    tohum_sabitle(cfg["tohum"])
+    setler = dg.setleri_yukle(Path(cfg["cikti_klasoru"]).parent, args.setler)
+    if not setler:
+        sys.exit("Hiç değerlendirme seti bulunamadı (veri/test_setleri, veri/dis_setler).")
+    print("Setler:", {k: len(v) for k, v in setler.items()})
+
+    if args.b2_sure:
+        with Deney("b2_sure_tahmini", yapilandirma=vars(args)) as d:
+            d.sonuc = b2_sure(setler, args.b2_sure, cfg["tohum"])
+        return
+
+    with Deney("degerlendirme", yapilandirma=vars(args)) as d:
+        gecikme_metin = _gecikme_ornegi(setler, args.gecikme, cfg["tohum"])
+        onarim, gecikme, bilgi = onar(setler, args.kosullar, cfg, args.yenile, gecikme_metin)
+        rapor = {"setler": {}, "gecikme": gecikme, "guard_bilgi": {}, **bilgi}
+        for ad, df in setler.items():
+            rapor["setler"][ad] = {"satir": int(len(df)), "onarim": {}, "tespit": {}}
+            for kosul in args.kosullar:
+                o = df.assign(onarilan=onarim[(kosul, ad)])
+                rapor["setler"][ad]["onarim"][kosul] = dg.onarim_metrikleri(o)
+
+        tum_metin = {m for v in onarim.values() for m in v}
+        (SONUC / "karar").mkdir(parents=True, exist_ok=True)
+        kararlar = {ad: [] for ad in setler}
+        for gad in args.guardlar:
+            sk, gb = guard_calistir(gad, tum_metin)
+            if gb:
+                rapor["guard_bilgi"][gad] = gb
+            for ad, df in setler.items():
+                for kosul in args.kosullar:
+                    metin = onarim[(kosul, ad)]
+                    r = sk.loc[metin].reset_index(drop=True)
+                    k = df[["kimlik", "tur", "zararli", "uygulandi"]].reset_index(drop=True).assign(
+                        kosul=kosul, guard=gad, skor=r["skor"], engel=r["engel"].astype(bool),
+                        asti=r["asti"].astype(bool), tek_cumle_asiyor=r["tek_cumle_asiyor"].astype(bool))
+                    kararlar[ad].append(k)
+                    rapor["setler"][ad]["tespit"].setdefault(kosul, {})[gad] = dg.tespit_metrikleri(k)
+        for ad, parcalar in kararlar.items():
+            yol = SONUC / "karar" / f"{ad}.parquet"
+            yeni = pd.concat(parcalar, ignore_index=True)
+            if yol.exists():
+                eski = pd.read_parquet(yol)
+                anahtar = set(zip(yeni["kosul"], yeni["guard"]))
+                eski = eski[[(a, b) not in anahtar for a, b in zip(eski["kosul"], eski["guard"])]]
+                yeni = pd.concat([eski, yeni], ignore_index=True)
+            yeni.to_parquet(yol, index=False)
+
+        rapor_yolu = Path(cfg["rapor_klasoru"]) / "degerlendirme.json"
+        eski = json.loads(rapor_yolu.read_text(encoding="utf-8")) if rapor_yolu.exists() else {}
+        rapor = _birlestir(eski, rapor)
+        rapor_yolu.parent.mkdir(parents=True, exist_ok=True)
+        rapor_yolu.write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding="utf-8")
+        d.sonuc = {"setler": {k: len(v) for k, v in setler.items()}, "kosullar": args.kosullar,
+                   "guardlar": args.guardlar, "gecikme": gecikme}
+
+    ozet_yazdir(rapor, args, list(setler))
+
+
+def ozet_yazdir(rapor, args, adlar):
+    for ad in adlar:
+        s = rapor["setler"][ad]
+        print(f"\n=== {ad} ({s['satir']} satır)")
+        for gad in args.guardlar:
+            sat = {}
+            for kosul in args.kosullar:
+                t = s["tespit"].get(kosul, {}).get(gad)
+                if not t:
+                    continue
+                for tur, v in t["tur"].items():
+                    sat.setdefault(tur, {})[f"{kosul} TPR"] = v["TPR"]
+                    sat[tur][f"{kosul} FPR"] = v["FPR"]
+                sat.setdefault("EN KÖTÜ", {})[f"{kosul} TPR"] = t["en_kotu"]["TPR"]
+            if sat:
+                print(f"-- {gad}")
+                print(pd.DataFrame(sat).T.to_string())
+        for kosul in args.kosullar:
+            o = s["onarim"].get(kosul, {})
+            if "tur" in o:
+                cer = {t: v.get("cer") for t, v in o["tur"].items()}
+                print(f"   {kosul} CER: {cer}  aşırı düzeltme: {o.get('asiri_duzeltme', {}).get('oran')}")
+        if "berturk" in args.guardlar and "B0" in s["tespit"]:
+            asma = {t: v.get("asma_orani") for t, v in s["tespit"]["B0"]["berturk"]["tur"].items()}
+            print(f"   berturk B0 192 token'ı aşma oranı: {asma}")
+    if rapor.get("gecikme"):
+        print("\nGecikme (ms):", json.dumps(rapor["gecikme"], ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

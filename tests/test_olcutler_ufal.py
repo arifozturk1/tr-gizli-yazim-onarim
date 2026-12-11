@@ -47,3 +47,43 @@ def test_alnum_sonislem():
     assert alnum_sonislem("s1k", aday) == "sık"
     assert alnum_sonislem("2024", [("iki bin", -0.1)]) == "2024"   # rakam, ≥ 2 karakter
     assert alnum_sonislem("@ali", [("ali", -0.1)]) == "@ali"        # alfasayısal değil
+
+
+def _sahte_ufal(tmp_path):
+    from onarim.ufal import UfalNormalizer
+
+    u = object.__new__(UfalNormalizer)
+    u.yigin, u.bayt_butcesi, u.kaydet_her, u.cihaz = 3, 10_000, 1, "cpu"
+    u.onbellek_yolu = str(tmp_path / "ufal.jsonl")
+    u._onbellek, u._yeni = {}, {}
+    u.cagri = 0
+
+    def uret(metinler):
+        u.cagri += len(metinler)
+        cikti = []
+        for m in metinler:
+            k = m.split("<extra_id_0> ")[1].split(" <extra_id_1>")[0]
+            cikti.append([(k.replace("1", "ı"), -0.1), (k, -0.5)])
+        return cikti
+
+    u._uret = uret
+    return u
+
+
+def test_ufal_normalle_ve_onbellek(tmp_path):
+    from onarim.ufal import UfalNormalizer, yiginlar
+
+    u = _sahte_ufal(tmp_path)
+    assert u.normalle(["s1k s1k", "2024 @ali s1k"]) == ["sık sık", "2024 @ali sık"]
+    assert u.cagri == 5
+    assert u.normalle(["s1k s1k"]) == ["sık sık"] and u.cagri == 5          # bellekteki önbellek
+    assert u.normalle(["s1k s1k"], onbellek=False) == ["sık sık"] and u.cagri == 7
+    v = _sahte_ufal(tmp_path)                                               # diskteki önbellek
+    import json
+    for satir in open(v.onbellek_yolu, encoding="utf-8"):
+        d = json.loads(satir)
+        v._onbellek[d["a"]] = d["c"]
+    assert v.normalle(["2024 @ali s1k"]) == ["2024 @ali sık"] and v.cagri == 0
+    y = yiginlar(["a" * 10, "b" * 2, "c" * 5, "d" * 10], en_cok=3, bayt_butcesi=20)
+    assert y == [["bb", "ccccc"], ["aaaaaaaaaa", "dddddddddd"]]
+    assert UfalNormalizer.__dataclass_fields__["n_beam"].default == 16
