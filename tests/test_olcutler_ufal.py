@@ -75,9 +75,9 @@ def test_ufal_normalle_ve_onbellek(tmp_path):
 
     u = _sahte_ufal(tmp_path)
     assert u.normalle(["s1k s1k", "2024 @ali s1k"]) == ["sık sık", "2024 @ali sık"]
-    assert u.cagri == 5
-    assert u.normalle(["s1k s1k"]) == ["sık sık"] and u.cagri == 5          # bellekteki önbellek
-    assert u.normalle(["s1k s1k"], onbellek=False) == ["sık sık"] and u.cagri == 7
+    assert u.cagri == 3                                                     # 2024 ve @ali modele gitmez
+    assert u.normalle(["s1k s1k"]) == ["sık sık"] and u.cagri == 3          # bellekteki önbellek
+    assert u.normalle(["s1k s1k"], onbellek=False) == ["sık sık"] and u.cagri == 5
     v = _sahte_ufal(tmp_path)                                               # diskteki önbellek
     import json
     for satir in open(v.onbellek_yolu, encoding="utf-8"):
@@ -87,3 +87,11 @@ def test_ufal_normalle_ve_onbellek(tmp_path):
     y = yiginlar(["a" * 10, "b" * 2, "c" * 5, "d" * 10], en_cok=3, bayt_butcesi=20)
     assert y == [["bb", "ccccc"], ["aaaaaaaaaa", "dddddddddd"]]
     assert UfalNormalizer.__dataclass_fields__["n_beam"].default == 16
+
+
+def test_degismez_alnum_ile_tutarli():
+    from onarim.ufal import degismez
+
+    for w in ["2024", "@ali", "söyle.", "t.a.l", "t\u200ba", "a", "s1k", "Ali'nin", "7"]:
+        sabit = alnum_sonislem(w, [("BAŞKA", 0.0)]) == w
+        assert degismez(w) == sabit, w

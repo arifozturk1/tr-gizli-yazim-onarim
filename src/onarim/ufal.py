@@ -12,7 +12,9 @@ deposundaki kodla aynı yapılır (github.com/ufal/multilexnorm2021):
                                 diğerlerinde en yüksek puanlı aday seçilir.
 Kelimeler boşluk karakterlerine göre ayrılır; çıktı tek boşlukla birleştirilir.
 
-Hız için (sonucu değiştirmez): aynı girdi bir kez üretilir; girdiler uzunluğa göre sıralanıp bayt bütçesine
+Hız için (sonucu değiştirmez): alnum son işleminin her durumda olduğu gibi bırakacağı kelimeler (yalnızca
+rakamdan oluşan ≥ 2 karakterli ya da alfasayısal olmayan kelimeler) modele hiç verilmez; aynı girdi bir kez
+üretilir; bellek yetmezse yığın ikiye bölünür; girdiler uzunluğa göre sıralanıp bayt bütçesine
 göre yığınlanır; seçilen çıktılar diskteki önbelleğe yazılır, böylece yarıda kalan çalıştırma kaldığı yerden
 sürer.
 """
@@ -42,17 +44,23 @@ def alnum_sonislem(ham: str, adaylar: list[tuple[str, float]], bias: float = 1.0
     return adaylar[0][0]
 
 
+def degismez(ham: str) -> bool:
+    """alnum_sonislem bu kelimeyi aday listesine bakmadan olduğu gibi döndürür mü?"""
+    return (ham.isdigit() and len(ham) > 1) or not ham.replace("'", "").isalnum()
+
+
 def anahtar(girdi: str) -> str:
     return hashlib.sha1(girdi.encode("utf-8")).hexdigest()
 
 
 def is_listesi(cumleler: list[str]) -> list[tuple[int, int, str, str]]:
-    """(cümle no, kelime no, ham kelime, model girdisi)"""
+    """(cümle no, kelime no, ham kelime, model girdisi); modele gitmesi gereken kelimeler."""
     isler = []
     for i, c in enumerate(cumleler):
         ks = c.split()
         for j, g in enumerate(girdiler(ks)):
-            isler.append((i, j, ks[j], g))
+            if not degismez(ks[j]):
+                isler.append((i, j, ks[j], g))
     return isler
 
 
@@ -102,6 +110,16 @@ class UfalNormalizer:
                     self._onbellek[d["a"]] = d["c"]
 
     def _uret(self, metinler: list[str]) -> list[list[tuple[str, float]]]:
+        try:
+            return self._uret1(metinler)
+        except self.torch.cuda.OutOfMemoryError:
+            if len(metinler) == 1:
+                raise
+            self.torch.cuda.empty_cache()
+            y = len(metinler) // 2
+            return self._uret(metinler[:y]) + self._uret(metinler[y:])
+
+    def _uret1(self, metinler: list[str]) -> list[list[tuple[str, float]]]:
         n = self.n_beam
         g = self.tok(metinler, padding=True, truncation=False, pad_to_multiple_of=8,
                      return_tensors="pt").to(self.cihaz)
