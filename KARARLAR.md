@@ -236,3 +236,16 @@ yüklendiğinde iki doğrulanmış cümleyle öz denetim yapar ve tutmazsa çal�
 onarım dosyaları sürüm ekiyle (`ufal_tr_v2.jsonl`, `B2v2_<set>.parquet`) kaydedilir.
 Not: ÚFAL cümle başındaki harfi büyütür (MultiLexNorm Türkçe verisindeki yazım); bu davranış korunur ve
 aşırı düzeltme oranına yansır.
+
+## 12 Aralık 2026 — B2 Kaggle'da
+
+**29. B2 onarımlarının üretildiği ortam.** Ücretsiz Colab'ın GPU kotası B2'nin tamamına (tek GPU'da
+yaklaşık 14 saat tahmini) yetmediği ve yenilenme zamanı yayımlanmadığı için ÚFAL onarımları Kaggle'da
+(GPU T4 ×2, haftalık kota) üretilir: `notebooks/kaggle_b2.ipynb` → `scripts/11_ufal_onbellek.py`.
+Model girdileri iki GPU'ya kararlı biçimde bölünür; çalıştırma süre sınırından önce kendini durdurur,
+eksik kalanlar sonraki çalıştırmada tamamlanır. Sonuç yalnızca bir önbellektir (girdi → seçilen kelime);
+B2'nin metinleri ve guard değerlendirmesi B0 ve B1 ile aynı Colab ortamında
+`10_degerlendir.py --kosullar B2 --b2-yalniz-onbellek` ile üretilir, böylece üç koşulun guard'ları aynı
+sürümlerle çalışır. Onarım sonucu ortamdan bağımsızdır (aynı model revision'ı, aynı çıkarım ayarları);
+ortam bilgisi (GPU, torch, transformers, repo commit'i) her parçanın özet dosyasına yazılır. B2'nin
+gecikmesi Kaggle'da tek T4 üzerinde ölçülür (`b2_gecikme.json`); B1'in gecikmesi CPU'da ölçülmüştü.

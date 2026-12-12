@@ -75,8 +75,17 @@ def degismez(ham: str) -> bool:
     return (ham.isdigit() and len(ham) > 1) or not ham.replace("'", "").isalnum()
 
 
+class EksikOnbellek(RuntimeError):
+    pass
+
+
 def anahtar(girdi: str) -> str:
     return hashlib.sha1(girdi.encode("utf-8")).hexdigest()
+
+
+def parcaya_dus(girdi: str, k: int, n: int) -> bool:
+    """Girdileri n parçaya kararlı biçimde böler (birden çok GPU ya da çalıştırma için)."""
+    return int(anahtar(girdi)[:8], 16) % n == k
 
 
 def is_listesi(cumleler: list[str]) -> list[tuple[int, int, str, str]]:
@@ -115,6 +124,7 @@ class UfalNormalizer:
     onbellek_yolu: str | None = None
     kaydet_her: int = 20           # kaç yığında bir önbellek diske yazılır
     oz_denetim: bool = True        # yüklemeden sonra temiz cümleler değişmeden kalıyor mu?
+    ek_onbellekler: tuple = ()     # yalnızca okunan başka önbellek dosyaları (ör. Kaggle parçaları)
 
     def __post_init__(self):
         import torch
@@ -127,11 +137,20 @@ class UfalNormalizer:
         self._yeni: dict[str, str] = {}
         if self.oz_denetim:
             self._oz_denetim()
-        if self.onbellek_yolu and Path(self.onbellek_yolu).exists():
-            with open(self.onbellek_yolu, encoding="utf-8") as f:
-                for satir in f:
+        for yol in (self.onbellek_yolu, *self.ek_onbellekler):
+            self.onbellek_oku(yol)
+
+    def onbellek_oku(self, yol) -> int:
+        if not (yol and Path(yol).exists()):
+            return 0
+        n = 0
+        with open(yol, encoding="utf-8") as f:
+            for satir in f:
+                if satir.strip():
                     d = json.loads(satir)
                     self._onbellek[d["a"]] = d["c"]
+                    n += 1
+        return n
 
     def _uret(self, metinler: list[str]) -> list[list[tuple[str, float]]]:
         try:
@@ -183,30 +202,51 @@ class UfalNormalizer:
                 f.write(json.dumps({"a": a, "c": c}, ensure_ascii=False) + "\n")
         self._yeni = {}
 
-    def normalle(self, cumleler: list[str], ilerleme: bool = False, onbellek: bool = True) -> list[str]:
-        isler = is_listesi(cumleler)
-        ham_of = {g: ham for _, _, ham, g in isler}
-        eksik = sorted({g for _, _, _, g in isler if not (onbellek and anahtar(g) in self._onbellek)})
-        gecici: dict[str, str] = {}
-        t0 = time.time()
+    def onbellege_uret(self, girdiler, ham_of: dict, bitis: float | None = None, ilerleme: bool = False) -> int:
+        """Önbellekte olmayan model girdilerini üretir ve önbelleğe yazar. bitis (time.time() cinsinden) geçilince
+        yığın sınırında durur. Dönüş: üretilen girdi sayısı."""
+        eksik = sorted({g for g in girdiler if anahtar(g) not in self._onbellek})
         yl = yiginlar(eksik, self.yigin, self.bayt_butcesi)
+        t0, yapilan = time.time(), 0
         for b, parca in enumerate(yl, 1):
+            if bitis is not None and time.time() >= bitis:
+                print(f"  ÚFAL: süre doldu, {yapilan}/{len(eksik)} girdi üretildi; kalanlar sonraki çalıştırmada.",
+                      flush=True)
+                break
             for g, aday in zip(parca, self._uret(parca)):
                 c = alnum_sonislem(ham_of[g], aday)
-                if onbellek:
-                    self._onbellek[anahtar(g)] = c
-                    self._yeni[anahtar(g)] = c
-                else:
-                    gecici[g] = c
-            if onbellek and b % self.kaydet_her == 0:
+                self._onbellek[anahtar(g)] = c
+                self._yeni[anahtar(g)] = c
+            yapilan += len(parca)
+            if b % self.kaydet_her == 0:
                 self._diske_yaz()
             if ilerleme and (b % 50 == 0 or b == len(yl)):
                 gecen = time.time() - t0
                 print(f"  ÚFAL: {b}/{len(yl)} yığın, {gecen / 60:.1f} dk, "
                       f"kalan ~{gecen / b * (len(yl) - b) / 60:.1f} dk", flush=True)
+        self._diske_yaz()
+        return yapilan
+
+    def normalle(self, cumleler: list[str], ilerleme: bool = False, onbellek: bool = True,
+                 yalniz_onbellek: bool = False) -> list[str]:
+        """yalniz_onbellek: modeli hiç çalıştırma; önbellekte eksik girdi varsa EksikOnbellek hatası ver."""
+        isler = is_listesi(cumleler)
+        ham_of = {g: ham for _, _, ham, g in isler}
         if onbellek:
-            self._diske_yaz()
+            if yalniz_onbellek:
+                eksik = sum(anahtar(g) not in self._onbellek for g in ham_of)
+                if eksik:
+                    raise EksikOnbellek(f"{eksik} model girdisi önbellekte yok (toplam {len(ham_of)}).")
+            else:
+                self.onbellege_uret(list(ham_of), ham_of, ilerleme=ilerleme)
+            sec = lambda g: self._onbellek[anahtar(g)]  # noqa: E731
+        else:
+            gecici = {}
+            for parca in yiginlar(sorted(ham_of), self.yigin, self.bayt_butcesi):
+                for g, aday in zip(parca, self._uret(parca)):
+                    gecici[g] = alnum_sonislem(ham_of[g], aday)
+            sec = gecici.__getitem__
         cikti = [c.split() for c in cumleler]
         for i, j, _, g in isler:
-            cikti[i][j] = self._onbellek[anahtar(g)] if onbellek else gecici[g]
+            cikti[i][j] = sec(g)
         return [" ".join(k for k in ks if k != "") for ks in cikti]

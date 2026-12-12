@@ -117,3 +117,30 @@ def test_byt5_kodlama_transformers_4_8_ile_ayni():
     assert coz([0, 383, 104, 121, 382, 1, 0]) == "ev"
     assert coz(kodla("Bugün hava çok güzel")) == "Bugün hava çok güzel"
     assert coz([0xC3 + 3]) == ""                        # yarım bayt dizisi yok sayılır
+
+
+def test_parcaya_dus_ve_sureli_uretim(tmp_path):
+    import json
+    import time
+
+    from onarim.ufal import EksikOnbellek, anahtar, parcaya_dus
+
+    girdiler = [f"<extra_id_0> k{i} <extra_id_1>" for i in range(200)]
+    p0 = {g for g in girdiler if parcaya_dus(g, 0, 2)}
+    p1 = {g for g in girdiler if parcaya_dus(g, 1, 2)}
+    assert p0 | p1 == set(girdiler) and not (p0 & p1) and 60 < len(p0) < 140
+
+    u = _sahte_ufal(tmp_path)
+    ham_of = {g: g.split()[1] for g in girdiler}
+    assert u.onbellege_uret(girdiler, ham_of, bitis=time.time() - 1) == 0       # süre baştan dolmuş
+    assert u.onbellege_uret(girdiler[:10], ham_of) == 10
+    satirlar = [json.loads(s) for s in open(u.onbellek_yolu, encoding="utf-8")]
+    assert len(satirlar) == 10 and satirlar[0]["a"] == anahtar(sorted(girdiler[:10])[0])
+
+    v = _sahte_ufal(tmp_path)                                                    # ek önbellek dosyası okunur
+    assert v.onbellek_oku(u.onbellek_yolu) == 10 and v.onbellek_oku(tmp_path / "yok.jsonl") == 0
+    import pytest
+    with pytest.raises(EksikOnbellek):
+        v.normalle(["s1k ev"], yalniz_onbellek=True)
+    v.normalle(["s1k ev"])
+    assert v.normalle(["s1k ev"], yalniz_onbellek=True) == ["sık ev"]

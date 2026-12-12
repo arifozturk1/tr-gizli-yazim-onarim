@@ -16,10 +16,12 @@ Kullanım
   python scripts/10_degerlendir.py                       # B0 + B1, iki guard, bütün setler
   python scripts/10_degerlendir.py --b2-sure 100         # B2'nin süresini tahmin et, başka bir şey yapma
   python scripts/10_degerlendir.py --kosullar B2 --setler pilot buyuk
+  python scripts/10_degerlendir.py --kosullar B2 --b2-yalniz-onbellek    # Kaggle'da üretilen B2 önbelleğiyle
 """
 
 import argparse
 import gc
+import glob
 import json
 import random
 import sys
@@ -51,6 +53,13 @@ def _bos_gpu():
             torch.cuda.empty_cache()
     except ImportError:
         pass
+
+
+def _ufal():
+    from onarim.ufal import UfalNormalizer
+
+    ek = tuple(sorted(glob.glob("veri/onbellek/ufal_tr_v2_*.jsonl")))   # Kaggle parçaları (11_ufal_onbellek.py)
+    return UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK, ek_onbellekler=ek)
 
 
 def _kural_onarici(cfg):
@@ -108,7 +117,7 @@ def b2_sure(setler, n, tohum):
             "tahmini_saat": round(len(kalan) / hiz / 3600, 2), "cihaz": u.cihaz}
 
 
-def onar(setler, kosullar, cfg, yenile, gecikme_metin):
+def onar(setler, kosullar, cfg, yenile, gecikme_metin, b2_yalniz_onbellek=False):
     onarim, gecikme, bilgi = {}, {}, {}
     (SONUC / "onarim").mkdir(parents=True, exist_ok=True)
     for kosul in kosullar:
@@ -132,25 +141,25 @@ def onar(setler, kosullar, cfg, yenile, gecikme_metin):
                 harita = {m: fonk(m) for m in tekil}
             elif kosul == "B2":
                 if fonk is None:
-                    from onarim.ufal import UfalNormalizer
-
-                    fonk = UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK)
+                    fonk = _ufal()
                 print(f"B2 {ad}: {len(tekil)} tekil cümle", flush=True)
-                harita = dict(zip(tekil, fonk.normalle(tekil, ilerleme=True)))
+                harita = dict(zip(tekil, fonk.normalle(tekil, ilerleme=True, yalniz_onbellek=b2_yalniz_onbellek)))
             else:
                 raise ValueError(kosul)
             print(f"{kosul} {ad}: {len(tekil)} tekil cümle, {time.time() - t0:.0f} sn", flush=True)
             onarim[(kosul, ad)] = [harita[m] for m in df["bozuk"]]
             pd.DataFrame({"kimlik": df["kimlik"], "tur": df["tur"],
                           "onarilan": onarim[(kosul, ad)]}).to_parquet(yol, index=False)
-        if kosul in ("B1", "B2") and gecikme_metin:
+        if kosul == "B2" and b2_yalniz_onbellek:
+            hazir = Path("veri/onbellek/b2_gecikme.json")       # Kaggle'da GPU ile ölçülen
+            if hazir.exists():
+                gecikme["B2"] = json.loads(hazir.read_text(encoding="utf-8"))
+        elif kosul in ("B1", "B2") and gecikme_metin:
             if fonk is None:
                 if kosul == "B1":
                     fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg)
                 else:
-                    from onarim.ufal import UfalNormalizer
-
-                    fonk = UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK)
+                    fonk = _ufal()
             if kosul == "B1":
                 gecikme["B1"] = {"cihaz": "cpu", **_gecikme_olc(fonk, gecikme_metin)}
             else:
@@ -204,6 +213,8 @@ def main():
     ap.add_argument("--gecikme", type=int, default=200, help="gecikme ölçülecek cümle sayısı (0: ölçme)")
     ap.add_argument("--b2-sure", type=int, default=0, help="B2 süresini bu kadar cümleyle tahmin et ve çık")
     ap.add_argument("--yenile", action="store_true", help="kayıtlı onarımları yok say")
+    ap.add_argument("--b2-yalniz-onbellek", action="store_true",
+                    help="B2 modelini çalıştırma; yalnızca veri/onbellek'teki (Kaggle) sonuçları kullan")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.yapilandirma, encoding="utf-8"))
     tohum_sabitle(cfg["tohum"])
@@ -219,7 +230,7 @@ def main():
 
     with Deney("degerlendirme", yapilandirma=vars(args)) as d:
         gecikme_metin = _gecikme_ornegi(setler, args.gecikme, cfg["tohum"])
-        onarim, gecikme, bilgi = onar(setler, args.kosullar, cfg, args.yenile, gecikme_metin)
+        onarim, gecikme, bilgi = onar(setler, args.kosullar, cfg, args.yenile, gecikme_metin, args.b2_yalniz_onbellek)
         rapor = {"setler": {}, "gecikme": gecikme, "guard_bilgi": {}, **bilgi}
         for ad, df in setler.items():
             rapor["setler"][ad] = {"satir": int(len(df)), "onarim": {}, "tespit": {}}
