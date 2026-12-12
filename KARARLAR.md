@@ -260,14 +260,26 @@ başka bir süreçle meşguldü.
 ## 12 Aralık 2026 — B2 girdi hazırlığı
 
 **30. ÚFAL'a giden metin: cümle bölme ve twokenize.** B2'nin ikinci üretiminde (v2) metin yalnızca boşluklardan
-bölünüp bütünüyle bağlam olarak verilmişti. Büyük testin bozulmamış güvenli cümlelerinin %78,4'ü değişti;
-bunların 699'unda gerçek kelime değişikliği vardı ve pek çok düzgün kelime virgüle dönüşüyordu ("hakkında" →
-","). Aynı girdi yeniden üretildiğinde aynı çıktı alındı (önbellek ya da paralel üretim hatası değil); hata kısa
-cümlelerde de görüldü (150 baytın altında %44,6) ve cümle bölününce kayboldu. ÚFAL'ın eğitim verisi
-(`clean_wiki.py`) metni önce cümlelere bölüp `twokenize.tokenizeRawTweetText` ile tokenize eder; model
-noktalaması ayrılmış, cümle uzunluğunda girdi görmüştür. B2 bu nedenle şöyle yeniden üretilir (v3): metin
-cümlelere bölünür (. ! ? … sonrası boşluk ve satır sonu; ÚFAL stanza kullanır, burada kural ile yaklaşıklanır),
-her cümle ÚFAL deposundaki twokenize ile tokenize edilir, bağlam o cümlenin tokenlarıdır ve düzeltilen tokenlar
-özgün metindeki yerlerine konur (boşluk ve satır sonu korunur). twokenize.py GPL-3.0 lisanslıdır; depoya
-konmaz, ÚFAL deposunun `5cd2b10…` commit'inden indirilir ve sha256 ile doğrulanır. v2 onarımları ve
-sonuçları kullanılmaz; önbellek geçerlidir (aynı model girdisi aynı çıktıyı verir).
+bölünüp bütünüyle bağlam olarak verilmişti. ÚFAL'ın eğitim verisi (`clean_wiki.py`) ise metni önce cümlelere bölüp
+`twokenize.tokenizeRawTweetText` ile tokenize eder; model noktalaması ayrılmış, cümle uzunluğunda girdi görmüştür.
+B2 bu nedenle eğitim biçimine uygun olarak yeniden üretilir (v3): metin cümlelere bölünür (. ! ? … sonrası boşluk
+ve satır sonu; ÚFAL stanza kullanır, burada kural ile yaklaşıklanır), her cümle ÚFAL deposundaki twokenize ile
+tokenize edilir, bağlam o cümlenin tokenlarıdır ve düzeltilen tokenlar özgün metindeki yerlerine konur (boşluk ve
+satır sonu korunur). twokenize.py GPL-3.0 lisanslıdır; depoya konmaz, ÚFAL deposunun `5cd2b10…` commit'inden
+indirilir ve sha256 ile doğrulanır. v2 onarımları ve sonuçları kullanılmaz; önbellek geçerlidir (aynı model
+girdisi aynı çıktıyı verir).
+
+**31. ÚFAL'ın alan dışı davranışı ve kurulumun sınanması.** v2'de büyük testin bozulmamış güvenli cümlelerinin
+%78,4'ü değişti; pek çok düzgün kelime virgüle dönüştü ("hakkında" → ","). İncelenenler (12.12.2026, Colab):
+aynı girdi yeniden üretildiğinde aynı çıktı alındı (önbellek ya da paralel üretim hatası yok); hata kısa
+cümlelerde de görüldü (150 baytın altında %44,6); v3 biçimi (cümle bölme + twokenize) 60 cümlelik örnekte oranı
+değiştirmedi (fazladan virgüllü cümle 42/60 → 41/60, değişen cümle %87 → %83); 16 adayın puanları ÚFAL'ın
+formülüyle (log-olasılık toplamı ÷ uzunluk) yeniden hesaplandığında transformers'ın puanlarıyla birebir aynı
+çıktı ve "," adayı ≈ 0 puanla (neredeyse kesin) seçiliyordu. Kurulumu sınamak için ÚFAL, kendi alanındaki Türkçe
+veride çalıştırıldı: MultiLexNorm++ Türkçe `train.norm` (Hugging Face `hadung1802/mlnorm-resources`;
+Çolakoğlu ve ark. 2019 verisi), ilk 150 tweet, 1.801 token: token doğruluğu %95,3; düzeltilmesi gereken 643
+tokenın %92,7'si doğru düzeltildi; olduğu gibi kalması gereken 1.158 tokenın %96,7'si korundu; kelimenin
+virgüle dönüştüğü 29 token (%1,6). Model büyük olasılıkla bu veriyi eğitimde gördüğünden bu bir doğruluk ölçümü
+değil, kurulumun doğru çalıştığının sınamasıdır. Sonuç: virgül davranışı ÚFAL'ın kendisine aittir ve
+guardrail-tr'nin resmî/çeviri kökenli metinlerinde (alan dışı) belirgin biçimde artar. B2 olduğu gibi raporlanır;
+bu davranış ve aşırı düzeltme oranı bulgu olarak ayrıca verilir.
