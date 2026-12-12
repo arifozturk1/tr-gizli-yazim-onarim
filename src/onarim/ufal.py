@@ -10,7 +10,12 @@ deposundaki kodla aynı yapılır (github.com/ufal/multilexnorm2021):
   - utility/postprocessor.py  : AlnumPostprocessor — yalnızca rakamdan oluşan (≥ 2 karakter) ya da
                                 kesme işareti dışında alfasayısal olmayan kelime olduğu gibi bırakılır;
                                 diğerlerinde en yüksek puanlı aday seçilir.
-Kelimeler boşluk karakterlerine göre ayrılır; çıktı tek boşlukla birleştirilir.
+Girdinin hazırlanması (KARARLAR 30): ÚFAL'ın eğitim verisi önce cümlelere bölünüp sonra twokenize ile tokenize
+edilmiştir (clean_wiki.py; noktalama ayrı token). Burada da metin cümlelere bölünür (. ! ? … sonrası boşluk ve
+satır sonu), her cümle ÚFAL deposundaki twokenize.py ile tokenize edilir ve model bağlamı o cümlenin tokenlarıdır.
+Düzeltilen tokenlar özgün metindeki yerlerine konur; boşluk, satır sonu ve değişmeyen her şey olduğu gibi kalır.
+twokenize GPL-3.0 lisanslı olduğu için depoya konmaz; ÚFAL deposunun sabit commit'inden indirilir ve sha256 ile
+doğrulanır.
 
 Bayt kodlaması (KARARLAR 28): Model transformers 4.8.2 ile eğitilmiştir (config.json). O sürümün ByT5
 tokenizer'ı <extra_id_0> işaretine 383, <extra_id_1> işaretine 382 verir; güncel sürümler 259 ve 260 verir ve
@@ -27,6 +32,7 @@ sürer.
 
 import hashlib
 import json
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -70,6 +76,98 @@ def coz(ids) -> str:
     return bytes(i - BAYT_KAYMA for i in ids if BAYT_KAYMA <= i < ILK_OZEL).decode("utf-8", errors="ignore")
 
 
+TWOKENIZE_COMMIT = "5cd2b104e31a3439fe251275aea9efbb7b604fc0"
+TWOKENIZE_URL = ("https://raw.githubusercontent.com/ufal/multilexnorm2021/"
+                 f"{TWOKENIZE_COMMIT}/utility/twokenize.py")
+TWOKENIZE_SHA256 = "5bd258ccddcfd28b636ce35d65ff257eb4a0c58d71a57e4e32ac44ce6eac29e0"
+_tokenle = None
+
+
+def twokenize(klasor: str = "modeller/twokenize"):
+    """ÚFAL'ın kullandığı tokenizer (tokenizeRawTweetText). Yoksa sabit commit'ten indirilir."""
+    global _tokenle
+    if _tokenle is None:
+        import importlib.util
+        import urllib.request
+        import warnings
+
+        yol = Path(klasor) / "twokenize.py"
+        if not yol.exists():                       # aynı anda başlayan süreçler için: önce geçici dosya
+            yol.parent.mkdir(parents=True, exist_ok=True)
+            gecici = yol.with_name(f"twokenize.{os.getpid()}.tmp")
+            with urllib.request.urlopen(TWOKENIZE_URL, timeout=60) as r:
+                gecici.write_bytes(r.read())
+            os.replace(gecici, yol)
+        if hashlib.sha256(yol.read_bytes()).hexdigest() != TWOKENIZE_SHA256:
+            raise RuntimeError(f"{yol} beklenen twokenize.py değil (sha256 tutmuyor).")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            spec = importlib.util.spec_from_file_location("ufal_twokenize", yol)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        _tokenle = mod.tokenizeRawTweetText
+    return _tokenle
+
+
+CUMLE_SINIRI = re.compile(r"(?<=[.!?…])\s+|\n\s*")
+
+
+def cumle_araliklari(metin: str) -> list[tuple[int, int]]:
+    araliklar, bas = [], 0
+    for m in CUMLE_SINIRI.finditer(metin):
+        araliklar.append((bas, m.start()))
+        bas = m.end()
+    araliklar.append((bas, len(metin)))
+    sonuc = []
+    for b, e in araliklar:
+        while b < e and metin[b].isspace():
+            b += 1
+        while e > b and metin[e - 1].isspace():
+            e -= 1
+        if b < e:
+            sonuc.append((b, e))
+    return sonuc
+
+
+def cozumle(metin: str, tokenle=None) -> list[tuple[int, int, list[tuple]]]:
+    """[(cümle başı, cümle sonu, [(token başı | None, token sonu | None, token), ...]), ...]"""
+    tokenle = tokenle or twokenize()
+    sonuc = []
+    for cb, ce in cumle_araliklari(metin):
+        tokenlar, imlec = [], cb
+        for t in tokenle(metin[cb:ce]):
+            i = metin.find(t, imlec, ce)
+            if i < 0:
+                tokenlar.append((None, None, t))
+            else:
+                tokenlar.append((i, i + len(t), t))
+                imlec = i + len(t)
+        sonuc.append((cb, ce, tokenlar))
+    return sonuc
+
+
+def yeniden_kur(metin: str, yapi, cikti: dict) -> str:
+    """cikti: {(cümle no, token no): yeni token}. Yalnızca değişen tokenlar özgün metinde değiştirilir; konumu
+    bulunamayan token içeren bir cümlede değişiklik varsa o cümle tokenların boşlukla birleşimiyle yazılır."""
+    degisim = []
+    for s, (cb, ce, toks) in enumerate(yapi):
+        yeni = {j: cikti[(s, j)] for j in range(len(toks)) if (s, j) in cikti and cikti[(s, j)] != toks[j][2]}
+        if not yeni:
+            continue
+        if any(b is None for b, _, _ in toks):
+            parcalar = [yeni.get(j, t) for j, (_, _, t) in enumerate(toks)]
+            degisim.append((cb, ce, " ".join(x for x in parcalar if x)))
+            continue
+        for j, c in yeni.items():
+            b, e, _ = toks[j]
+            if c == "" and b > 0 and metin[b - 1] == " ":
+                b -= 1
+            degisim.append((b, e, c))
+    for b, e, c in sorted(degisim, reverse=True):
+        metin = metin[:b] + c + metin[e:]
+    return metin
+
+
 def degismez(ham: str) -> bool:
     """alnum_sonislem bu kelimeyi aday listesine bakmadan olduğu gibi döndürür mü?"""
     return (ham.isdigit() and len(ham) > 1) or not ham.replace("'", "").isalnum()
@@ -88,14 +186,16 @@ def parcaya_dus(girdi: str, k: int, n: int) -> bool:
     return int(anahtar(girdi)[:8], 16) % n == k
 
 
-def is_listesi(cumleler: list[str]) -> list[tuple[int, int, str, str]]:
-    """(cümle no, kelime no, ham kelime, model girdisi); modele gitmesi gereken kelimeler."""
+def is_listesi(cumleler: list[str], yapilar=None) -> list[tuple[int, tuple, str, str]]:
+    """(metin no, (cümle no, token no), ham token, model girdisi); modele gitmesi gereken tokenlar."""
+    yapilar = yapilar if yapilar is not None else [cozumle(c) for c in cumleler]
     isler = []
-    for i, c in enumerate(cumleler):
-        ks = c.split()
-        for j, g in enumerate(girdiler(ks)):
-            if not degismez(ks[j]):
-                isler.append((i, j, ks[j], g))
+    for i, yapi in enumerate(yapilar):
+        for s, (_, _, toks) in enumerate(yapi):
+            kel = [t for _, _, t in toks]
+            for j, g in enumerate(girdiler(kel)):
+                if not degismez(kel[j]):
+                    isler.append((i, (s, j), kel[j], g))
     return isler
 
 
@@ -230,7 +330,8 @@ class UfalNormalizer:
     def normalle(self, cumleler: list[str], ilerleme: bool = False, onbellek: bool = True,
                  yalniz_onbellek: bool = False) -> list[str]:
         """yalniz_onbellek: modeli hiç çalıştırma; önbellekte eksik girdi varsa EksikOnbellek hatası ver."""
-        isler = is_listesi(cumleler)
+        yapilar = [cozumle(c) for c in cumleler]
+        isler = is_listesi(cumleler, yapilar)
         ham_of = {g: ham for _, _, ham, g in isler}
         if onbellek:
             if yalniz_onbellek:
@@ -246,7 +347,7 @@ class UfalNormalizer:
                 for g, aday in zip(parca, self._uret(parca)):
                     gecici[g] = alnum_sonislem(ham_of[g], aday)
             sec = gecici.__getitem__
-        cikti = [c.split() for c in cumleler]
-        for i, j, _, g in isler:
-            cikti[i][j] = sec(g)
-        return [" ".join(k for k in ks if k != "") for ks in cikti]
+        cikti = [{} for _ in cumleler]
+        for i, sj, _, g in isler:
+            cikti[i][sj] = sec(g)
+        return [yeniden_kur(m, y, c) for m, y, c in zip(cumleler, yapilar, cikti)]

@@ -256,3 +256,18 @@ sabit commit'tir (`2ba2064…`); özet dosyalarında bu alan betikteki bir anaht
 kaldı, hata düzeltildi. B2 gecikmesi (tek T4, 200 cümle, önbelleksiz): kapının gizlenmiş saydığı metinlerde
 medyan 1.142 ms, p95 8.856 ms; geçirdiklerinde medyan 1.244 ms, p95 4.390 ms. Ölçüm sırasında diğer GPU
 başka bir süreçle meşguldü.
+
+## 12 Aralık 2026 — B2 girdi hazırlığı
+
+**30. ÚFAL'a giden metin: cümle bölme ve twokenize.** B2'nin ikinci üretiminde (v2) metin yalnızca boşluklardan
+bölünüp bütünüyle bağlam olarak verilmişti. Büyük testin bozulmamış güvenli cümlelerinin %78,4'ü değişti;
+bunların 699'unda gerçek kelime değişikliği vardı ve pek çok düzgün kelime virgüle dönüşüyordu ("hakkında" →
+","). Aynı girdi yeniden üretildiğinde aynı çıktı alındı (önbellek ya da paralel üretim hatası değil); hata kısa
+cümlelerde de görüldü (150 baytın altında %44,6) ve cümle bölününce kayboldu. ÚFAL'ın eğitim verisi
+(`clean_wiki.py`) metni önce cümlelere bölüp `twokenize.tokenizeRawTweetText` ile tokenize eder; model
+noktalaması ayrılmış, cümle uzunluğunda girdi görmüştür. B2 bu nedenle şöyle yeniden üretilir (v3): metin
+cümlelere bölünür (. ! ? … sonrası boşluk ve satır sonu; ÚFAL stanza kullanır, burada kural ile yaklaşıklanır),
+her cümle ÚFAL deposundaki twokenize ile tokenize edilir, bağlam o cümlenin tokenlarıdır ve düzeltilen tokenlar
+özgün metindeki yerlerine konur (boşluk ve satır sonu korunur). twokenize.py GPL-3.0 lisanslıdır; depoya
+konmaz, ÚFAL deposunun `5cd2b10…` commit'inden indirilir ve sha256 ile doğrulanır. v2 onarımları ve
+sonuçları kullanılmaz; önbellek geçerlidir (aynı model girdisi aynı çıktıyı verir).

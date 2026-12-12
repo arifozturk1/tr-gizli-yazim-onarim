@@ -144,3 +144,31 @@ def test_parcaya_dus_ve_sureli_uretim(tmp_path):
         v.normalle(["s1k ev"], yalniz_onbellek=True)
     v.normalle(["s1k ev"])
     assert v.normalle(["s1k ev"], yalniz_onbellek=True) == ["sık ev"]
+
+
+def test_cumle_ve_yeniden_kurma():
+    from onarim.ufal import cozumle, cumle_araliklari, yeniden_kur
+
+    m = "Bu ne?  Tamam.\nyeni satır"
+    assert [m[b:e] for b, e in cumle_araliklari(m)] == ["Bu ne?", "Tamam.", "yeni satır"]
+    basit = lambda s: s.replace("?", " ?").replace(".", " .").split()  # noqa: E731
+    y = cozumle(m, basit)
+    assert [t for _, _, t in y[0][2]] == ["Bu", "ne", "?"]
+    assert yeniden_kur(m, y, {}) == m                                   # değişiklik yoksa birebir aynı
+    assert yeniden_kur(m, y, {(0, 1): "NE", (2, 0): "Yeni"}) == "Bu NE?  Tamam.\nYeni satır"
+    assert yeniden_kur(m, y, {(1, 0): ""}) == "Bu ne? .\nyeni satır"    # boş çıktı kelimeyi siler
+    y2 = cozumle("a b", lambda s: ["a", "X"])                           # konumu bulunamayan token
+    assert yeniden_kur("a b", y2, {(0, 0): "A"}) == "A X"
+
+
+def test_twokenize_ufal_ile_ayni():
+    import pytest
+
+    from onarim import ufal
+
+    try:
+        tk = ufal.twokenize()
+    except Exception:                                                    # çevrimdışı ve dosya yoksa
+        pytest.skip("twokenize.py indirilemedi")
+    assert tk("Bu konu hakkında misin? Teşekkürler.") == ["Bu", "konu", "hakkında", "misin", "?", "Teşekkürler", "."]
+    assert tk("@Fenerbahce Watford'a :)") == ["@Fenerbahce", "Watford'a", ":)"]

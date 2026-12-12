@@ -39,9 +39,10 @@ from onarim.tohum import tohum_sabitle  # noqa: E402
 
 SONUC = Path("veri/sonuclar")
 UFAL_ONBELLEK = "veri/onbellek/ufal_tr_v2.jsonl"
-# B2'nin ilk çalıştırması yanlış bayt kodlamasıyla yapıldı (KARARLAR 28); eski dosyalar kullanılmasın diye
-# B2 onarımları sürüm ekiyle kaydedilir.
-DOSYA_SURUMU = {"B2": "v2"}
+# B2 onarımları sürüm ekiyle kaydedilir; eski sürümlerin dosyaları kullanılmaz: v1 yanlış bayt kodlaması
+# (KARARLAR 28), v2 cümle bölme ve tokenizasyon olmadan (KARARLAR 30). Önbellek (ufal_tr_v2*) geçerlidir: aynı
+# model girdisi her zaman aynı çıktıyı verir.
+DOSYA_SURUMU = {"B2": "v3"}
 
 
 def _bos_gpu():
