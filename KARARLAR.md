@@ -249,3 +249,10 @@ B2'nin metinleri ve guard değerlendirmesi B0 ve B1 ile aynı Colab ortamında
 sürümlerle çalışır. Onarım sonucu ortamdan bağımsızdır (aynı model revision'ı, aynı çıkarım ayarları);
 ortam bilgisi (GPU, torch, transformers, repo commit'i) her parçanın özet dosyasına yazılır. B2'nin
 gecikmesi Kaggle'da tek T4 üzerinde ölçülür (`b2_gecikme.json`); B1'in gecikmesi CPU'da ölçülmüştü.
+Kaggle çalıştırması (12.12.2026): repo commit'i `1b4b247`, Python 3.13.16, torch 2.11.0+cu130,
+transformers 5.20.2, 2 × Tesla T4. Toplam 461.988 model girdisi (parça 0: 231.294, parça 1: 230.694) iki
+turda üretildi (240 dk + 162–173 dk); iki parçada da kalan 0. Model revision'ı `configs/kaynaklar.yaml`'daki
+sabit commit'tir (`2ba2064…`); özet dosyalarında bu alan betikteki bir anahtar adı hatası yüzünden boş
+kaldı, hata düzeltildi. B2 gecikmesi (tek T4, 200 cümle, önbelleksiz): kapının gizlenmiş saydığı metinlerde
+medyan 1.142 ms, p95 8.856 ms; geçirdiklerinde medyan 1.244 ms, p95 4.390 ms. Ölçüm sırasında diğer GPU
+başka bir süreçle meşguldü.

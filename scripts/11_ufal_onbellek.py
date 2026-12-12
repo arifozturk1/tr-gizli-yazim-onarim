@@ -46,7 +46,7 @@ def ortam_bilgisi():
         pass
     kilit = Path("kilit/indirilenler.json")
     if kilit.exists():
-        bilgi["ufal_revision"] = json.loads(kilit.read_text(encoding="utf-8")).get("ufal_byt5_tr", {}).get("revision")
+        bilgi["ufal_revision"] = json.loads(kilit.read_text(encoding="utf-8")).get("ufal_byt5_tr", {}).get("commit")
     return bilgi
 
 
