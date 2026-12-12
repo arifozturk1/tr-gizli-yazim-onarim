@@ -53,7 +53,7 @@ def _sahte_ufal(tmp_path):
     from onarim.ufal import UfalNormalizer
 
     u = object.__new__(UfalNormalizer)
-    u.yigin, u.bayt_butcesi, u.kaydet_her, u.cihaz = 3, 10_000, 1, "cpu"
+    u.yigin, u.bayt_butcesi, u.kaydet_her, u.cihaz, u.oz_denetim = 3, 10_000, 1, "cpu", True
     u.onbellek_yolu = str(tmp_path / "ufal.jsonl")
     u._onbellek, u._yeni = {}, {}
     u.cagri = 0
@@ -95,3 +95,25 @@ def test_degismez_alnum_ile_tutarli():
     for w in ["2024", "@ali", "söyle.", "t.a.l", "t\u200ba", "a", "s1k", "Ali'nin", "7"]:
         sabit = alnum_sonislem(w, [("BAŞKA", 0.0)]) == w
         assert degismez(w) == sabit, w
+
+
+def test_ufal_oz_denetim(tmp_path):
+    import pytest
+
+    u = _sahte_ufal(tmp_path)
+    u.DENETIM = (("ev okul", "ev okul"), ("Ev", "ev"))  # sahte model kelimeyi aynen döndürür; harf büyüklüğü önemsiz
+    u._oz_denetim()
+    u._uret = lambda metinler: [[("bozuk", -0.1)] for _ in metinler]
+    with pytest.raises(RuntimeError, match="öz denetimi"):
+        u._oz_denetim()
+
+
+def test_byt5_kodlama_transformers_4_8_ile_ayni():
+    from onarim.ufal import coz, kodla
+
+    # ÚFAL'ın eğitildiği transformers 4.8.2'de <extra_id_0> = 383, <extra_id_1> = 382 (Colab'da doğrulandı)
+    assert kodla("<extra_id_0> ev <extra_id_1>") == [383, 35, 104, 121, 35, 382, 1]
+    assert kodla("ç") == [0xC3 + 3, 0xA7 + 3, 1]
+    assert coz([0, 383, 104, 121, 382, 1, 0]) == "ev"
+    assert coz(kodla("Bugün hava çok güzel")) == "Bugün hava çok güzel"
+    assert coz([0xC3 + 3]) == ""                        # yarım bayt dizisi yok sayılır

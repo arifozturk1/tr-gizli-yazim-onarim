@@ -221,3 +221,18 @@ token sınırı korunur ve aynı bölme kuralı tutarlılık için ona da uygula
   ölçülür; kapının "bozuk" dediği (gizlenmiş) ve geçirdiği (temiz) metinler ayrı raporlanır.
 - B2 (ÚFAL) çıkarımı ÚFAL deposundaki ayarlarla aynıdır (16 beam, alnum son işlemi, kesme yok); yalnızca
   hız için aynı girdi bir kez üretilir ve sonuçlar önbelleğe yazılır.
+
+## 11 Aralık 2026 — B2 (ÚFAL) bayt kodlaması
+
+**28. ÚFAL modelinin girdi kodlaması.** ÚFAL Türkçe modeli transformers 4.8.2 ile eğitilmiştir
+(`config.json`: `transformers_version`). O sürümün ByT5 tokenizer'ı kelime işaretlerine
+`<extra_id_0>` = 383 ve `<extra_id_1>` = 382 kimliklerini verir; güncel transformers sürümleri (4.57 ve 5.x
+denendi) aynı işaretlere 259 ve 260 verir. Model 259/260 ile anlamsız çıktı üretir ("bugün hava çok güzel" →
+"yere yere yere kadar"); 383/382 ile beklendiği gibi çalışır ("bugun hava cok guzel" → "Bugün hava çok
+güzel"). Colab'da CPU üzerinde dört düzen denenerek doğrulandı (383/382, 259/260, 382/383, işaretsiz).
+B2'nin ilk çalıştırması (görülmemiş, pilot, zor negatif, blindspots; 11.12.2026) bu yüzden geçersizdir ve
+kullanılmaz. Kodlama artık tokenizer'a bırakılmadan `src/onarim/ufal.py` içinde yapılır; model her
+yüklendiğinde iki doğrulanmış cümleyle öz denetim yapar ve tutmazsa çalıştırma durur. Yeni önbellek ve
+onarım dosyaları sürüm ekiyle (`ufal_tr_v2.jsonl`, `B2v2_<set>.parquet`) kaydedilir.
+Not: ÚFAL cümle başındaki harfi büyütür (MultiLexNorm Türkçe verisindeki yazım); bu davranış korunur ve
+aşırı düzeltme oranına yansır.

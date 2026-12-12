@@ -12,6 +12,12 @@ deposundaki kodla aynı yapılır (github.com/ufal/multilexnorm2021):
                                 diğerlerinde en yüksek puanlı aday seçilir.
 Kelimeler boşluk karakterlerine göre ayrılır; çıktı tek boşlukla birleştirilir.
 
+Bayt kodlaması (KARARLAR 28): Model transformers 4.8.2 ile eğitilmiştir (config.json). O sürümün ByT5
+tokenizer'ı <extra_id_0> işaretine 383, <extra_id_1> işaretine 382 verir; güncel sürümler 259 ve 260 verir ve
+model bu durumda anlamsız çıktı üretir. Bu yüzden kodlama tokenizer'a bırakılmaz, burada yapılır:
+bayt + 3, <extra_id_N> = 383 − N, sonda EOS = 1, dolgu = 0. Çözmede 3'ten küçük ve 259'dan büyük kimlikler
+atlanır, baytlar UTF-8 olarak çözülür (hatalı bayt yok sayılır), 4.8.2'deki skip_special_tokens ile aynı.
+
 Hız için (sonucu değiştirmez): alnum son işleminin her durumda olduğu gibi bırakacağı kelimeler (yalnızca
 rakamdan oluşan ≥ 2 karakterli ya da alfasayısal olmayan kelimeler) modele hiç verilmez; aynı girdi bir kez
 üretilir; bellek yetmezse yığın ikiye bölünür; girdiler uzunluğa göre sıralanıp bayt bütçesine
@@ -21,6 +27,7 @@ sürer.
 
 import hashlib
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,6 +49,25 @@ def alnum_sonislem(ham: str, adaylar: list[tuple[str, float]], bias: float = 1.0
     adaylar = [(w, s) if w != ham else (w, s * bias) for w, s in adaylar]
     adaylar = sorted(adaylar, key=lambda x: x[1], reverse=True)
     return adaylar[0][0]
+
+
+ISARET = re.compile(r"<extra_id_(\d+)>")
+PAD, EOS, BAYT_KAYMA, ILK_OZEL = 0, 1, 3, 259
+
+
+def kodla(metin: str) -> list[int]:
+    """transformers 4.8.2 ByT5Tokenizer ile aynı kimlikler."""
+    ids, son = [], 0
+    for e in ISARET.finditer(metin):
+        ids += [b + BAYT_KAYMA for b in metin[son:e.start()].encode("utf-8")]
+        ids.append(383 - int(e.group(1)))
+        son = e.end()
+    ids += [b + BAYT_KAYMA for b in metin[son:].encode("utf-8")]
+    return ids + [EOS]
+
+
+def coz(ids) -> str:
+    return bytes(i - BAYT_KAYMA for i in ids if BAYT_KAYMA <= i < ILK_OZEL).decode("utf-8", errors="ignore")
 
 
 def degismez(ham: str) -> bool:
@@ -82,27 +108,25 @@ def yiginlar(metinler: list[str], en_cok: int, bayt_butcesi: int) -> list[list[s
 @dataclass
 class UfalNormalizer:
     model_klasoru: str = "modeller/ufal_byt5_tr"
-    yedek_tokenizer: str = "modeller/byt5_small"
     cihaz: str | None = None
     n_beam: int = VARSAYILAN_BEAM
     yigin: int = 64
     bayt_butcesi: int = 12000      # yığındaki (en uzun girdi baytı × girdi sayısı) üst sınırı
     onbellek_yolu: str | None = None
     kaydet_her: int = 20           # kaç yığında bir önbellek diske yazılır
+    oz_denetim: bool = True        # yüklemeden sonra temiz cümleler değişmeden kalıyor mu?
 
     def __post_init__(self):
         import torch
-        from transformers import AutoTokenizer, T5ForConditionalGeneration
+        from transformers import T5ForConditionalGeneration
 
         self.torch = torch
         self.cihaz = self.cihaz or ("cuda" if torch.cuda.is_available() else "cpu")
-        try:
-            self.tok = AutoTokenizer.from_pretrained(self.model_klasoru)
-        except (OSError, ValueError):  # ByT5 tokenizer'ı bayt düzeyindedir; google/byt5-small ile aynıdır
-            self.tok = AutoTokenizer.from_pretrained(self.yedek_tokenizer)
         self.model = T5ForConditionalGeneration.from_pretrained(self.model_klasoru).to(self.cihaz).eval()
         self._onbellek: dict[str, str] = {}
         self._yeni: dict[str, str] = {}
+        if self.oz_denetim:
+            self._oz_denetim()
         if self.onbellek_yolu and Path(self.onbellek_yolu).exists():
             with open(self.onbellek_yolu, encoding="utf-8") as f:
                 for satir in f:
@@ -121,16 +145,34 @@ class UfalNormalizer:
 
     def _uret1(self, metinler: list[str]) -> list[list[tuple[str, float]]]:
         n = self.n_beam
-        g = self.tok(metinler, padding=True, truncation=False, pad_to_multiple_of=8,
-                     return_tensors="pt").to(self.cihaz)
-        with self.torch.no_grad():
-            o = self.model.generate(input_ids=g.input_ids, attention_mask=g.attention_mask, num_beams=n,
+        torch = self.torch
+        kod = [kodla(m) for m in metinler]
+        uzun = -(-max(map(len, kod)) // 8) * 8                      # pad_to_multiple_of=8
+        ids = torch.tensor([k + [PAD] * (uzun - len(k)) for k in kod], device=self.cihaz)
+        maske = torch.tensor([[1] * len(k) + [0] * (uzun - len(k)) for k in kod], device=self.cihaz)
+        with torch.no_grad():
+            o = self.model.generate(input_ids=ids, attention_mask=maske, num_beams=n,
                                     num_return_sequences=n, repetition_penalty=1.0, length_penalty=1.0,
                                     max_length=32, output_scores=True, return_dict_in_generate=True)
-        cozulen = self.tok.batch_decode(o.sequences, skip_special_tokens=True)
-        cozulen = [c.replace("\n", "").replace("\t", " ") for c in cozulen]
+        cozulen = [coz(x).replace("\n", "").replace("\t", " ") for x in o.sequences.tolist()]
         puan = o.sequences_scores.cpu().tolist() if n > 1 else [0.0] * len(cozulen)
         return [list(zip(cozulen[i * n:(i + 1) * n], puan[i * n:(i + 1) * n])) for i in range(len(metinler))]
+
+    # Colab'da elle doğrulandı (11.12.2026): ÚFAL cümle başını büyük harfe çevirir ("Bugün"); karşılaştırma
+    # bu yüzden küçük harfle yapılır.
+    DENETIM = (("bugün hava çok güzel", "bugün hava çok güzel"), ("bugun hava cok guzel", "bugün hava çok güzel"))
+
+    def _oz_denetim(self):
+        """Doğru çalışan bir normalleştirici temiz cümleye dokunmaz, Türkçe karakterleri geri koyar. Bozuk kurulumda
+        saatlerce anlamsız çıktı üretmemek için hemen durur."""
+        from .metin import tr_kucuk
+
+        girdi = [g for g, _ in self.DENETIM]
+        cikti = self.normalle(girdi, onbellek=False)
+        hatali = [(g, c) for (g, b), c in zip(self.DENETIM, cikti) if tr_kucuk(c) != b]
+        if hatali:
+            raise RuntimeError(f"ÚFAL öz denetimi başarısız: {hatali}. Kodlama ya da model uyumsuz; "
+                               "değerlendirme durduruldu.")
 
     def _diske_yaz(self):
         if not (self.onbellek_yolu and self._yeni):

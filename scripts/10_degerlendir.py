@@ -10,7 +10,7 @@ Setler    : buyuk, gorulmemis, pilot, zor_negatif, siradan_masum, dis_guard_blin
   veri/sonuclar/karar/<set>.parquet            satır düzeyinde guard kararları ve skorları (istatistik ve
                                                ROC için; GitHub'a KONMAZ)
   veri/sonuclar/guard_onbellek/<guard>.parquet aynı metin iki kez skorlanmasın diye
-  veri/onbellek/ufal_tr.jsonl                  B2 önbelleği; yarıda kalan çalıştırma kaldığı yerden sürer
+  veri/onbellek/ufal_tr_v2.jsonl               B2 önbelleği; yarıda kalan çalıştırma kaldığı yerden sürer
 
 Kullanım
   python scripts/10_degerlendir.py                       # B0 + B1, iki guard, bütün setler
@@ -36,7 +36,10 @@ from onarim.deney_kaydi import Deney  # noqa: E402
 from onarim.tohum import tohum_sabitle  # noqa: E402
 
 SONUC = Path("veri/sonuclar")
-UFAL_ONBELLEK = "veri/onbellek/ufal_tr.jsonl"
+UFAL_ONBELLEK = "veri/onbellek/ufal_tr_v2.jsonl"
+# B2'nin ilk çalıştırması yanlış bayt kodlamasıyla yapıldı (KARARLAR 28); eski dosyalar kullanılmasın diye
+# B2 onarımları sürüm ekiyle kaydedilir.
+DOSYA_SURUMU = {"B2": "v2"}
 
 
 def _bos_gpu():
@@ -111,7 +114,7 @@ def onar(setler, kosullar, cfg, yenile, gecikme_metin):
     for kosul in kosullar:
         fonk = None
         for ad, df in setler.items():
-            yol = SONUC / "onarim" / f"{kosul}_{ad}.parquet"
+            yol = SONUC / "onarim" / f"{kosul}{DOSYA_SURUMU.get(kosul, '')}_{ad}.parquet"
             if kosul == "B0":
                 onarim[(kosul, ad)] = df["bozuk"].tolist()
                 continue
