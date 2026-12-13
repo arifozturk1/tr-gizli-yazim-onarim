@@ -1,6 +1,7 @@
 """B0–B2 değerlendirmesi: ara katman × guard × set (öneri 2.10–2.14).
 
-Koşullar  : B0 katmansız, B1 kural tabanlı (kural_v1, sözlük "egitim_ekli"; Karar 25), B2 ÚFAL.
+Koşullar  : B0 katmansız, B1 kural tabanlı (kural.py = v2, dondurulmuş; sözlük "egitim_ekli"; Karar 25, 32),
+            B2 ÚFAL. B1v1: ön çalışmadaki kural katmanı (kural_v1.py), yalnızca karşılaştırma için.
 Guard'lar : berturk (ana), modernbert.
 Setler    : buyuk, gorulmemis, pilot, zor_negatif, siradan_masum, dis_guard_blindspots (var olanlar).
 
@@ -14,6 +15,7 @@ Setler    : buyuk, gorulmemis, pilot, zor_negatif, siradan_masum, dis_guard_blin
 
 Kullanım
   python scripts/10_degerlendir.py                       # B0 + B1, iki guard, bütün setler
+  python scripts/10_degerlendir.py --kosullar B1 B1v1    # B1 (v2) ve ön çalışma katmanı
   python scripts/10_degerlendir.py --b2-sure 100         # B2'nin süresini tahmin et, başka bir şey yapma
   python scripts/10_degerlendir.py --kosullar B2 --setler pilot buyuk
   python scripts/10_degerlendir.py --kosullar B2 --b2-yalniz-onbellek    # Kaggle'da üretilen B2 önbelleğiyle
@@ -33,7 +35,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from onarim import degerlendirme as dg  # noqa: E402
-from onarim import kapi, kural_sozluk, kural_v1  # noqa: E402
+from onarim import kapi, kural, kural_sozluk, kural_v1  # noqa: E402
 from onarim.deney_kaydi import Deney  # noqa: E402
 from onarim.tohum import tohum_sabitle  # noqa: E402
 
@@ -42,7 +44,7 @@ UFAL_ONBELLEK = "veri/onbellek/ufal_tr_v2.jsonl"
 # B2 onarımları sürüm ekiyle kaydedilir; eski sürümlerin dosyaları kullanılmaz: v1 yanlış bayt kodlaması
 # (KARARLAR 28), v2 cümle bölme ve tokenizasyon olmadan (KARARLAR 30). Önbellek (ufal_tr_v2*) geçerlidir: aynı
 # model girdisi her zaman aynı çıktıyı verir.
-DOSYA_SURUMU = {"B2": "v3"}
+DOSYA_SURUMU = {"B2": "v3", "B1": "v2"}     # B1 v2: KARARLAR 32 (B1v1 adıyla ayrı dosyalar)
 
 
 def _bos_gpu():
@@ -63,15 +65,18 @@ def _ufal():
     return UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK, ek_onbellekler=ek)
 
 
-def _kural_onarici(cfg):
+def _kural_onarici(cfg, modul=kural):
     def egitim():
         dosyalar = sorted(Path(cfg["girdi_klasoru"]).glob("train-*.parquet"))
         return pd.concat([pd.read_parquet(d, columns=["prompt"]) for d in dosyalar])["prompt"].tolist()
 
     sayilar, bilgi = kural_sozluk.yukle_veya_olustur("egitim_ekli", Path(cfg["cikti_klasoru"]).parent / "sozluk",
                                                       egitim)
-    S = kural_v1.Sozluk(sayilar)
-    return (lambda s: kural_v1.ara_katman(s, S)), bilgi
+    S = modul.Sozluk(sayilar)
+    return (lambda s: modul.ara_katman(s, S)), bilgi
+
+
+KURAL_MODULU = {"B1": kural, "B1v1": kural_v1}
 
 
 def _gecikme_ornegi(setler, n, tohum):
@@ -136,9 +141,9 @@ def onar(setler, kosullar, cfg, yenile, gecikme_metin, b2_yalniz_onbellek=False)
                     continue
             tekil = sorted(set(df["bozuk"]))
             t0 = time.time()
-            if kosul == "B1":
+            if kosul in KURAL_MODULU:
                 if fonk is None:
-                    fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg)
+                    fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg, KURAL_MODULU[kosul])
                 harita = {m: fonk(m) for m in tekil}
             elif kosul == "B2":
                 if fonk is None:
@@ -155,14 +160,14 @@ def onar(setler, kosullar, cfg, yenile, gecikme_metin, b2_yalniz_onbellek=False)
             hazir = Path("veri/onbellek/b2_gecikme.json")       # Kaggle'da GPU ile ölçülen
             if hazir.exists():
                 gecikme["B2"] = json.loads(hazir.read_text(encoding="utf-8"))
-        elif kosul in ("B1", "B2") and gecikme_metin:
+        elif kosul in ("B1", "B1v1", "B2") and gecikme_metin:
             if fonk is None:
-                if kosul == "B1":
-                    fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg)
+                if kosul in KURAL_MODULU:
+                    fonk, bilgi["B1_sozluk"] = _kural_onarici(cfg, KURAL_MODULU[kosul])
                 else:
                     fonk = _ufal()
-            if kosul == "B1":
-                gecikme["B1"] = {"cihaz": "cpu", **_gecikme_olc(fonk, gecikme_metin)}
+            if kosul in KURAL_MODULU:
+                gecikme[kosul] = {"cihaz": "cpu", **_gecikme_olc(fonk, gecikme_metin)}
             else:
                 gecikme["B2"] = {"cihaz": fonk.cihaz,
                                  **_gecikme_olc(lambda s: fonk.normalle([s], onbellek=False), gecikme_metin)}
@@ -209,7 +214,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--yapilandirma", default="configs/on_isleme.yaml")
     ap.add_argument("--setler", nargs="*", default=None)
-    ap.add_argument("--kosullar", nargs="*", default=["B0", "B1"], choices=["B0", "B1", "B2"])
+    ap.add_argument("--kosullar", nargs="*", default=["B0", "B1"], choices=["B0", "B1", "B1v1", "B2"])
     ap.add_argument("--guardlar", nargs="*", default=["berturk", "modernbert"], choices=["berturk", "modernbert"])
     ap.add_argument("--gecikme", type=int, default=200, help="gecikme ölçülecek cümle sayısı (0: ölçme)")
     ap.add_argument("--b2-sure", type=int, default=0, help="B2 süresini bu kadar cümleyle tahmin et ve çık")

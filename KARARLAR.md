@@ -283,3 +283,47 @@ virgüle dönüştüğü 29 token (%1,6). Model büyük olasılıkla bu veriyi e
 değil, kurulumun doğru çalıştığının sınamasıdır. Sonuç: virgül davranışı ÚFAL'ın kendisine aittir ve
 guardrail-tr'nin resmî/çeviri kökenli metinlerinde (alan dışı) belirgin biçimde artar. B2 olduğu gibi raporlanır;
 bu davranış ve aşırı düzeltme oranı bulgu olarak ayrıca verilir.
+
+## 13 Aralık 2026 — B1'in tamamlanması (öneri 2.4)
+
+**32. B1 v2: ön çalışmadaki kural katmanının tamamlanıp dondurulması.** Öneri 2.4'teki B1, ön çalışmadaki
+katmandır (Karar 24); orada yalnızca U1–U4 üzerinde denenmişti. Bu adımda aynı katman, önerideki adımlar ve
+sıraları değiştirilmeden (Unicode temizliği → homoglif → ayraçlı harfler → harf arası boşluk birleştirme ve
+kelime bölme → leet → önek temizleme) eğitim türlerini (T1–T8) ve bozulmamış metni kapsayacak biçimde
+tamamlandı: `src/onarim/kural.py`. `kural_v1.py` değiştirilmeden kalır ve "B1v1" koşuluyla karşılaştırma için
+raporlanır.
+- Veri: yalnızca doğrulama çiftleri (`dogrulama.parquet`, 5.036 çift) ve Karar 25'teki sözlük. Test setlerine ve
+  görülmemiş türlere (U1–U4) bakılmadı. ÖNERİDE YOK: çiftler `kaynak_id`'nin sha1 özetine göre (çift/tek) ikiye
+  ayrıldı; geliştirme yarısında (2.513 çift) hata çözümlemesi ve eşik seçimi yapıldı, kontrol yarısına (2.523 çift)
+  dondurmadan önce yalnızca bir kez bakıldı. Sayılar: `raporlar/b1_gelistirme.json`.
+- Değişiklikler (her biri kodda "v2:" notuyla), ait oldukları öneri adımına göre:
+  - Unicode: NFKC yalnızca harf ve rakamlara uygulanır; görünmez karakterler yalnızca iki harf/rakam arasındaysa
+    silinir (emoji dizilerindeki ZWJ ve varyasyon seçicileri korunur).
+  - Ayraçlı harfler: aynı sembol ya da emojiyle ayrılmış harfler (T8) de birleştirilir. Saldırı tek kelimeye
+    uygulandığı için birleşen dizi sözlükteyse ya da en az 4 harfli tanıdık bir kökle başlıyorsa bütün bırakılır;
+    yalnızca hiç tanınmıyorsa kelimelere bölünür (bu kural T1 koşuları için de geçerlidir).
+  - Boşluk: özgün boşluk ve satır sonları korunur (v1 hepsini tek boşluğa indiriyordu; en büyük aşırı düzeltme
+    kaynağı). Harf koşusu yalnız tek boşlukla ayrılmış tokenlardan oluşur; iki boşluk kelime sınırıdır. Tek
+    noktalama yalnızca birleştirilmiş bir koşunun ardındaysa yapıştırılır. Kısmi boşluk (T2) için iki kural
+    eklendi: (a) sözlükte olmayan kısa parça (en çok 5 harf) ya da tek harf, komşularıyla birleşince bütün parçalar
+    sözlükte olan daha az sayıda kelime veriyorsa birleştirilir; (b) 2–3 bilinen parça, birleşik kelime ayrı
+    yazımdan belirgin biçimde daha olasıysa birleştirilir; ayrı yazılan bağlaçlar ("de", "ki", "mi"…), büyük harfle
+    başlayan iç parça (özel isim) ve bütün parçaları yaygın kelimeler olan diziler ("yasa dışı", "hiç bir")
+    birleştirilmez.
+  - Leet: #etiketler ve @kullanıcı adları korunur ("@" "a" okununca sözlükte kelime oluyorsa korunmaz). 2 ve 6
+    hiçbir harfin leet karşılığı olmadığından bunları içeren parça sayı ya da koddur ve ancak sonuç sözlükte tam
+    kelimeyse çevrilir; "E5" gibi tek büyük harf + rakam kodlarına dokunulmaz. Sondaki "!!" ve kelime kenarındaki
+    "+" noktalamadır. Emoji parça sınırıdır. Cümle başı büyük harf satır başında ve . ! ? … sonrasında da uygulanır.
+  - Önek: v1 kuralları korunur. Ek olarak, ilk harf atılınca sözlükte tam bir kelime çıkıyorsa ve bu kelime,
+    kelimenin kendi kökünden daha olasıysa önek atılır (kısa kelimeler dahil: "hve" → "ve"); küçük + büyük harfle
+    başlayan kelimelerde gövde sözlükteyse atılır ("tBi" → "Bi"). Tamamı büyük harfli kelimelere, adres, @, #
+    ve rakam/alt çizgiyle bitişik parçalara dokunulmaz.
+  - Sondaki boşluk birleştirme kaldırıldı.
+- Eşikler geliştirme yarısında seçildi (KISMI_PAY 8, KISMI_BILINEN_PAY 12, KISMI_YAYGIN_LOGP −9, ONEK_PAY 1,
+  ONEK_KISA_LOGP −10); amaç bozulmamış metni değiştirmeden türlerin doğru onarım oranını artırmaktı.
+- Kontrol yarısı, tam eşleşme (v1 → v2): T1 0,23 → 0,85; T2 0,00 → 0,38; T3 0,94 → 0,99; T4 0,73 → 0,76;
+  T5 0,98 → 1,00; T7 0,35 → 0,74; T8 0,00 → 0,96; çoklu 0,19 → 0,61. Bozulmamış çiftlerin değiştirilme oranı
+  %20,8 → %2,7. Hız: çift başına ≈0,74 ms (v1 ≈0,26 ms), CPU.
+- T6 (Türkçe karakterlerin düşürülmesi) önerideki B1 adımlarında yoktur; B1 bu türü onarmaz (tam eşleşme 0).
+- Dondurma: `tests/test_kural.py` dosyanın sha256 özetini denetler. B1'in test setlerindeki sonuçları
+  `10_degerlendir.py` ile bu sürümden alınır (dosyalar `B1v2_<set>`; ön çalışma katmanı `B1v1_<set>`).

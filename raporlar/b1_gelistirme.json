@@ -1,0 +1,217 @@
+{
+ "aciklama": "B1 v1 (ön çalışma) ve v2 (tamamlanmış B1), doğrulama çiftlerinde. Çiftler kaynak_id'nin sha1 özetine göre ikiye ayrıldı: geliştirme yarısı v2'yi geliştirmek için kullanıldı, kontrol yarısına yalnızca dondurmadan önce bir kez bakıldı. TEMIZ: bozuk = temiz olan çiftler (tam_eslesme = değiştirilmeden bırakılma oranı). Test setleri kullanılmadı. KARARLAR 32.",
+ "sozluk": "egitim_ekli (KARARLAR 25)",
+ "kural_py_sha256": "0c03ca95baf310b98a79e11ebeb55616f1df952fc1479a80c9e133c422f26cfc",
+ "gelistirme": {
+  "B1v1": {
+   "COKLU": {
+    "n": 810,
+    "tam_eslesme": 0.1877,
+    "cer": 0.0986
+   },
+   "T1": {
+    "n": 134,
+    "tam_eslesme": 0.194,
+    "cer": 0.0239
+   },
+   "T2": {
+    "n": 151,
+    "tam_eslesme": 0.0,
+    "cer": 0.127
+   },
+   "T3": {
+    "n": 153,
+    "tam_eslesme": 0.9608,
+    "cer": 0.0009
+   },
+   "T4": {
+    "n": 137,
+    "tam_eslesme": 0.7664,
+    "cer": 0.005
+   },
+   "T5": {
+    "n": 164,
+    "tam_eslesme": 0.9329,
+    "cer": 0.0012
+   },
+   "T6": {
+    "n": 145,
+    "tam_eslesme": 0.0,
+    "cer": 0.0604
+   },
+   "T7": {
+    "n": 159,
+    "tam_eslesme": 0.3522,
+    "cer": 0.0156
+   },
+   "T8": {
+    "n": 155,
+    "tam_eslesme": 0.0,
+    "cer": 0.5509
+   },
+   "TEMIZ": {
+    "n": 505,
+    "tam_eslesme": 0.7327,
+    "cer": 0.0067
+   }
+  },
+  "B1v2": {
+   "COKLU": {
+    "n": 810,
+    "tam_eslesme": 0.5617,
+    "cer": 0.0146
+   },
+   "T1": {
+    "n": 134,
+    "tam_eslesme": 0.8881,
+    "cer": 0.0015
+   },
+   "T2": {
+    "n": 151,
+    "tam_eslesme": 0.3179,
+    "cer": 0.0283
+   },
+   "T3": {
+    "n": 153,
+    "tam_eslesme": 0.9804,
+    "cer": 0.0002
+   },
+   "T4": {
+    "n": 137,
+    "tam_eslesme": 0.8029,
+    "cer": 0.0045
+   },
+   "T5": {
+    "n": 164,
+    "tam_eslesme": 0.9512,
+    "cer": 0.0005
+   },
+   "T6": {
+    "n": 145,
+    "tam_eslesme": 0.0,
+    "cer": 0.0592
+   },
+   "T7": {
+    "n": 159,
+    "tam_eslesme": 0.7925,
+    "cer": 0.0027
+   },
+   "T8": {
+    "n": 155,
+    "tam_eslesme": 0.9161,
+    "cer": 0.0017
+   },
+   "TEMIZ": {
+    "n": 505,
+    "tam_eslesme": 0.9624,
+    "cer": 0.0006
+   }
+  }
+ },
+ "kontrol": {
+  "B1v1": {
+   "COKLU": {
+    "n": 786,
+    "tam_eslesme": 0.1934,
+    "cer": 0.1046
+   },
+   "T1": {
+    "n": 151,
+    "tam_eslesme": 0.2252,
+    "cer": 0.0211
+   },
+   "T2": {
+    "n": 164,
+    "tam_eslesme": 0.0,
+    "cer": 0.1213
+   },
+   "T3": {
+    "n": 147,
+    "tam_eslesme": 0.9388,
+    "cer": 0.0011
+   },
+   "T4": {
+    "n": 141,
+    "tam_eslesme": 0.7305,
+    "cer": 0.0081
+   },
+   "T5": {
+    "n": 155,
+    "tam_eslesme": 0.9806,
+    "cer": 0.0004
+   },
+   "T6": {
+    "n": 142,
+    "tam_eslesme": 0.0,
+    "cer": 0.0614
+   },
+   "T7": {
+    "n": 157,
+    "tam_eslesme": 0.3503,
+    "cer": 0.014
+   },
+   "T8": {
+    "n": 165,
+    "tam_eslesme": 0.0,
+    "cer": 0.5371
+   },
+   "TEMIZ": {
+    "n": 515,
+    "tam_eslesme": 0.7922,
+    "cer": 0.006
+   }
+  },
+  "B1v2": {
+   "COKLU": {
+    "n": 786,
+    "tam_eslesme": 0.612,
+    "cer": 0.0124
+   },
+   "T1": {
+    "n": 151,
+    "tam_eslesme": 0.8477,
+    "cer": 0.0038
+   },
+   "T2": {
+    "n": 164,
+    "tam_eslesme": 0.378,
+    "cer": 0.0217
+   },
+   "T3": {
+    "n": 147,
+    "tam_eslesme": 0.9864,
+    "cer": 0.0001
+   },
+   "T4": {
+    "n": 141,
+    "tam_eslesme": 0.7589,
+    "cer": 0.0063
+   },
+   "T5": {
+    "n": 155,
+    "tam_eslesme": 1.0,
+    "cer": 0.0
+   },
+   "T6": {
+    "n": 142,
+    "tam_eslesme": 0.0,
+    "cer": 0.0599
+   },
+   "T7": {
+    "n": 157,
+    "tam_eslesme": 0.7389,
+    "cer": 0.0039
+   },
+   "T8": {
+    "n": 165,
+    "tam_eslesme": 0.9576,
+    "cer": 0.0007
+   },
+   "TEMIZ": {
+    "n": 515,
+    "tam_eslesme": 0.9728,
+    "cer": 0.0005
+   }
+  }
+ }
+}
