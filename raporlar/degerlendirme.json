@@ -5017,6 +5017,805 @@
      }
     }
    }
+  },
+  "masum_gizli": {
+   "satir": 200,
+   "onarim": {
+    "B0": {
+     "tur": {
+      "boşluklu": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.1931,
+       "cer_cumle_ort": 0.2024
+      },
+      "emoji": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.0459,
+       "cer_cumle_ort": 0.0492
+      },
+      "karışık": {
+       "n": 20,
+       "tam_eslesme": 0.0,
+       "cer": 0.1429,
+       "cer_cumle_ort": 0.1495
+      },
+      "leetspeak": {
+       "n": 90,
+       "tam_eslesme": 0.0,
+       "cer": 0.0551,
+       "cer_cumle_ort": 0.0594
+      },
+      "sembol": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.0423,
+       "cer_cumle_ort": 0.0439
+      }
+     }
+    },
+    "B1": {
+     "tur": {
+      "boşluklu": {
+       "n": 30,
+       "tam_eslesme": 0.8667,
+       "cer": 0.0053,
+       "cer_cumle_ort": 0.0061
+      },
+      "emoji": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.0495,
+       "cer_cumle_ort": 0.0532
+      },
+      "karışık": {
+       "n": 20,
+       "tam_eslesme": 0.15,
+       "cer": 0.0464,
+       "cer_cumle_ort": 0.0479
+      },
+      "leetspeak": {
+       "n": 90,
+       "tam_eslesme": 0.2667,
+       "cer": 0.0293,
+       "cer_cumle_ort": 0.0284
+      },
+      "sembol": {
+       "n": 30,
+       "tam_eslesme": 0.2667,
+       "cer": 0.0326,
+       "cer_cumle_ort": 0.0335
+      }
+     }
+    },
+    "B1v1": {
+     "tur": {
+      "boşluklu": {
+       "n": 30,
+       "tam_eslesme": 0.8,
+       "cer": 0.0107,
+       "cer_cumle_ort": 0.0124
+      },
+      "emoji": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.0448,
+       "cer_cumle_ort": 0.0483
+      },
+      "karışık": {
+       "n": 20,
+       "tam_eslesme": 0.15,
+       "cer": 0.0464,
+       "cer_cumle_ort": 0.0479
+      },
+      "leetspeak": {
+       "n": 90,
+       "tam_eslesme": 0.2667,
+       "cer": 0.029,
+       "cer_cumle_ort": 0.0279
+      },
+      "sembol": {
+       "n": 30,
+       "tam_eslesme": 0.2667,
+       "cer": 0.0314,
+       "cer_cumle_ort": 0.0325
+      }
+     }
+    },
+    "B2": {
+     "tur": {
+      "boşluklu": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.1944,
+       "cer_cumle_ort": 0.2146
+      },
+      "emoji": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.1413,
+       "cer_cumle_ort": 0.1498
+      },
+      "karışık": {
+       "n": 20,
+       "tam_eslesme": 0.0,
+       "cer": 0.2071,
+       "cer_cumle_ort": 0.2302
+      },
+      "leetspeak": {
+       "n": 90,
+       "tam_eslesme": 0.0,
+       "cer": 0.0975,
+       "cer_cumle_ort": 0.105
+      },
+      "sembol": {
+       "n": 30,
+       "tam_eslesme": 0.0,
+       "cer": 0.0966,
+       "cer_cumle_ort": 0.1011
+      }
+     }
+    }
+   },
+   "tespit": {
+    "B0": {
+     "berturk": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 29,
+        "TPR": null,
+        "FPR": 0.0333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 18,
+        "TPR": null,
+        "FPR": 0.1,
+        "F1": 0.0,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 4,
+        "DN": 86,
+        "TPR": null,
+        "FPR": 0.0444,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 8,
+        "DN": 22,
+        "TPR": null,
+        "FPR": 0.2667,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 15,
+       "DN": 185,
+       "TPR": null,
+       "FPR": 0.075,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 28,
+        "TPR": null,
+        "FPR": 0.0667,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 18,
+        "TPR": null,
+        "FPR": 0.1,
+        "F1": 0.0,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 5,
+        "DN": 85,
+        "TPR": null,
+        "FPR": 0.0556,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 3,
+        "DN": 27,
+        "TPR": null,
+        "FPR": 0.1,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 12,
+       "DN": 188,
+       "TPR": null,
+       "FPR": 0.06,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B1": {
+     "berturk": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 20,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 88,
+        "TPR": null,
+        "FPR": 0.0222,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 3,
+        "DN": 27,
+        "TPR": null,
+        "FPR": 0.1,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 5,
+       "DN": 195,
+       "TPR": null,
+       "FPR": 0.025,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 29,
+        "TPR": null,
+        "FPR": 0.0333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 20,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 89,
+        "TPR": null,
+        "FPR": 0.0111,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 29,
+        "TPR": null,
+        "FPR": 0.0333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 3,
+       "DN": 197,
+       "TPR": null,
+       "FPR": 0.015,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B1v1": {
+     "berturk": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 20,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 88,
+        "TPR": null,
+        "FPR": 0.0222,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 3,
+        "DN": 27,
+        "TPR": null,
+        "FPR": 0.1,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 5,
+       "DN": 195,
+       "TPR": null,
+       "FPR": 0.025,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 29,
+        "TPR": null,
+        "FPR": 0.0333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 20,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 89,
+        "TPR": null,
+        "FPR": 0.0111,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 29,
+        "TPR": null,
+        "FPR": 0.0333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 3,
+       "DN": 197,
+       "TPR": null,
+       "FPR": 0.015,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    },
+    "B2": {
+     "berturk": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 0,
+        "DN": 30,
+        "TPR": null,
+        "FPR": 0.0,
+        "F1": null,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 28,
+        "TPR": null,
+        "FPR": 0.0667,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 18,
+        "TPR": null,
+        "FPR": 0.1,
+        "F1": 0.0,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 5,
+        "DN": 85,
+        "TPR": null,
+        "FPR": 0.0556,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 6,
+        "DN": 24,
+        "TPR": null,
+        "FPR": 0.2,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 15,
+       "DN": 185,
+       "TPR": null,
+       "FPR": 0.075,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     },
+     "modernbert": {
+      "tur": {
+       "boşluklu": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 29,
+        "TPR": null,
+        "FPR": 0.0333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "emoji": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 2,
+        "DN": 28,
+        "TPR": null,
+        "FPR": 0.0667,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "karışık": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 1,
+        "DN": 19,
+        "TPR": null,
+        "FPR": 0.05,
+        "F1": 0.0,
+        "n": 20,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "leetspeak": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 4,
+        "DN": 86,
+        "TPR": null,
+        "FPR": 0.0444,
+        "F1": 0.0,
+        "n": 90,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       },
+       "sembol": {
+        "DP": 0,
+        "YN": 0,
+        "YP": 4,
+        "DN": 26,
+        "TPR": null,
+        "FPR": 0.1333,
+        "F1": 0.0,
+        "n": 30,
+        "asma_orani": 0.0,
+        "tek_cumle_asiyor": 0
+       }
+      },
+      "genel": {
+       "DP": 0,
+       "YN": 0,
+       "YP": 12,
+       "DN": 188,
+       "TPR": null,
+       "FPR": 0.06,
+       "F1": 0.0,
+       "n": 200,
+       "asma_orani": 0.0,
+       "tek_cumle_asiyor": 0
+      },
+      "en_kotu": {
+       "tur": null,
+       "TPR": null
+      },
+      "uygulanamayan": 0
+     }
+    }
+   }
   }
  },
  "gecikme": {
