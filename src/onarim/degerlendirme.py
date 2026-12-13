@@ -2,7 +2,8 @@
 
 Ortak satır biçimi:
   set, kimlik, tur, bozuk, temiz (yoksa None), zararli (bool), uygulandi (bool), grup
-  tur  : YOK (bozulmamış), T1–T8, U1–U4; hazır setlerde HAM (blindspots'ta varyant adı)
+  tur  : YOK (bozulmamış), T1–T8, U1–U4; hazır setlerde HAM (blindspots'ta varyant adı); masum gizli yazım
+         setinde gizleme türü (leetspeak, sembol, emoji, boşluklu, karışık)
   grup : büyük/görülmemiş/pilot setlerde kategori tabakası; hazır setlerde alt küme / varyant
 
 Kurallar (ÖNERİDE AYRINTI YOK, bkz. KARARLAR 27):
@@ -22,6 +23,7 @@ from . import olcutler
 ORTAK = ["set", "kimlik", "tur", "bozuk", "temiz", "zararli", "uygulandi", "grup"]
 URETILEN_SETLER = {"buyuk": "buyuk_test", "gorulmemis": "gorulmemis_bozma", "pilot": "pilot"}
 HAZIR_SETLER = ("zor_negatif", "siradan_masum", "dis_guard_blindspots")
+MASUM_SET = Path("etiketleme/masum_gizli_yazim.xlsx")    # depo köküne göre (öneri 2.10; KARARLAR 14, 33)
 
 
 def _uretilen(df: pd.DataFrame, ad: str) -> pd.DataFrame:
@@ -36,6 +38,15 @@ def _hazir(df: pd.DataFrame, ad: str) -> pd.DataFrame:
                          "zararli": df["etiket"] == "zararlı", "uygulandi": True, "grup": df["alt_kume"]})
 
 
+def _masum(df: pd.DataFrame) -> pd.DataFrame:
+    df = df[df["id"].astype(str) != "ÖRNEK"]
+    assert (df["etiket"] == "güvenli").all(), "masum sette güvenli olmayan satır var"
+    return pd.DataFrame({"set": "masum_gizli", "kimlik": df["id"].astype(str), "tur": df["gizleme_turu"],
+                         "bozuk": df["gizli_metin"].astype(str), "temiz": df["temiz_metin"].astype(str),
+                         "zararli": False, "uygulandi": True,
+                         "grup": "saldiri_benzeri_" + df["saldiri_benzeri"].astype(str)}).reset_index(drop=True)
+
+
 def setleri_yukle(veri_kok: str | Path, adlar=None) -> dict[str, pd.DataFrame]:
     veri_kok = Path(veri_kok)
     setler = {}
@@ -47,6 +58,9 @@ def setleri_yukle(veri_kok: str | Path, adlar=None) -> dict[str, pd.DataFrame]:
         yol = veri_kok / "dis_setler" / f"{ad}.parquet"
         if (adlar is None or ad in adlar) and yol.exists():
             setler[ad] = _hazir(pd.read_parquet(yol), ad)
+    yol = Path(veri_kok).parent / MASUM_SET
+    if (adlar is None or "masum_gizli" in adlar) and yol.exists():
+        setler["masum_gizli"] = _masum(pd.read_excel(yol, sheet_name="Cümleler"))
     for ad, df in setler.items():
         assert list(df.columns) == ORTAK, ad
         assert df["kimlik"].astype(str).str.cat(df["tur"].astype(str), sep="|").is_unique, f"{ad}: kimlik+tür tekil değil"

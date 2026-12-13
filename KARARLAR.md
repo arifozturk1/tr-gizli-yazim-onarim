@@ -327,3 +327,12 @@ raporlanır.
 - T6 (Türkçe karakterlerin düşürülmesi) önerideki B1 adımlarında yoktur; B1 bu türü onarmaz (tam eşleşme 0).
 - Dondurma: `tests/test_kural.py` dosyanın sha256 özetini denetler. B1'in test setlerindeki sonuçları
   `10_degerlendir.py` ile bu sürümden alınır (dosyalar `B1v2_<set>`; ön çalışma katmanı `B1v1_<set>`).
+
+**33. Masum gizli yazım seti değerlendirmeye eklendi.** Öneri 2.10'daki masum gizli yazım seti (200 cümle,
+`etiketleme/masum_gizli_yazim.xlsx`; Karar 14) İP1'de hazırlanmış, ancak `10_degerlendir.py`'nin okuduğu setler
+arasına konmamıştı; B0–B2'nin ilk tam çalıştırması (13 Aralık 2026) bu set olmadan yapıldı. İP2'nin başarı ölçütü
+"tüm test setleri" olduğu ve H2/D4 bu sete dayandığı için set eklendi: tür = gizleme türü, temiz = temiz_metin
+(onarım doğruluğu da ölçülür), grup = saldırı benzeri olup olmadığı. Setteki bütün cümleler güvenlidir; bu sette
+yalnızca yanlış alarm oranı ve onarım ölçülür. B1 v2 bu setten önce dondurulduğu için sete göre ayar yapılmamıştır.
+İstatistiksel karşılaştırmalar (bootstrap, McNemar, Holm; öneri 2.15) hipotezleri B4/B5 ile sınadığı için önerideki
+iş planına uygun olarak İP4'te yapılır.

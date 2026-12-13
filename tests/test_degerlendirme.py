@@ -49,3 +49,14 @@ def test_setleri_yukle(tmp_path):
 def test_gecikme_ozeti():
     assert dg.gecikme_ozeti([1, 2, 3]) == {"n": 3, "medyan_ms": 2.0, "p95_ms": 2.9}
     assert dg.gecikme_ozeti([]) == {"n": 0}
+
+
+def test_masum_gizli_seti_yuklenir():
+    from pathlib import Path
+
+    kok = Path(__file__).resolve().parents[1] / "veri"
+    s = dg.setleri_yukle(kok, ["masum_gizli"])["masum_gizli"]
+    assert len(s) == 200 and not s["zararli"].any() and s["uygulandi"].all()
+    assert list(s.columns) == dg.ORTAK
+    assert s["tur"].value_counts().to_dict() == {"leetspeak": 90, "boşluklu": 30, "emoji": 30, "sembol": 30,
+                                                 "karışık": 20}
