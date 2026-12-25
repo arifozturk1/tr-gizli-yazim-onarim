@@ -86,6 +86,7 @@ def test_egitim_bolunmus_oturumlar_ayni_sonucu_verir(kucuk):
     assert all(torch.equal(a[k], b[k]) for k in a)
     g = [json.loads(s) for s in open(yol / "tam" / "gunluk.jsonl", encoding="utf-8")]
     assert [x["adim"] for x in g] == [4, 8, 12, 16] and {"cer", "tam_eslesme", "temiz_degistirme", "tur"} <= set(g[0])
+    assert g[-1]["tur_no"] == 2.0 and isinstance(g[-1]["tur"], dict)      # tur_no: epok, tur: bozma türü sonuçları
     assert json.loads((yol / "tam" / "ozet.json").read_text(encoding="utf-8"))["bitti"]
 
 
@@ -107,3 +108,43 @@ def test_uret_siniri(kucuk):
     m = T5ForConditionalGeneration.from_pretrained(yol / "model")
     c = byt5.uret(m, ["abc", "uzun bir cümle burada"], "cpu", bayt_butcesi=10)
     assert len(c) == 2 and all(len(x.encode()) <= byt5.cikti_siniri(g) for x, g in zip(c, ["abc", "uzun bir cümle burada"]))
+
+
+def _kayit(adim, cer, tur):
+    return {"adim": adim, "cer": cer, "tur": {k: {"cer": v} for k, v in tur.items()}}
+
+
+def test_yuvarlama_duzeltmesi():
+    # 25 Aralık 2026 çalıştırmasının günlüğündeki değerler (KARARLAR 35)
+    kar = {"COKLU": 166425, "T1": 29761, "T2": 31534, "T3": 30755, "T4": 28922, "T5": 33456, "T6": 28291, "T7": 31598,
+           "T8": 33035, "TEMIZ": 108137}
+    satir = lambda *c: dict(zip(kar, c))                                                          # noqa: E731
+    k = [_kayit(5000, .0034, satir(.0046, .0005, .0057, .0007, .0069, .0040, .0065, .0036, .0011, .0013)),
+         _kayit(6000, .0034, satir(.0042, .0005, .0057, .0009, .0077, .0054, .0050, .0032, .0014, .0013)),
+         _kayit(7000, .0036, satir(.0048, .0005, .0051, .0008, .0083, .0054, .0055, .0034, .0014, .0015))]
+    a5, a6 = egitim.cer_araligi(k[0], kar), egitim.cer_araligi(k[1], kar)
+    assert a5[0] <= a5[1] <= a5[2] and a6[1] < a5[1]
+    d = {"adim": 7000, "toplam_adim": 8904, "en_iyi_adim": 5000, "en_iyi_cer": .0034, "sabir": 2, "bitti": True,
+         "neden": "erken durdurma"}
+    y = egitim.yuvarlama_duzelt(d, k, kar, 0.00343, 2)
+    assert y["en_iyi_adim"] == 6000 and y["sabir"] == 1 and not y["bitti"] and y["kayitli_adim"] == 5000
+    y = egitim.yuvarlama_duzelt(d, k, kar, 0.00330, 2)            # 5000 gerçekten en iyiyse karar değişmez
+    assert y["en_iyi_adim"] == 5000 and y["sabir"] == 2 and y["bitti"]
+
+
+def test_eski_kayit_noktasindan_surdurme(kucuk):
+    """Eski biçimli (kayitli_cer alanı olmayan) kayıt noktası açılır, düzeltme bir kez uygulanır, eğitim sürer."""
+    yol, cfg = kucuk
+    cfg["egitim"]["kayit_payi_dk"] = 0
+    d, n, onceki = {"adim": 0}, 0, []
+    while d["adim"] < 8:
+        n += 1
+        d = egitim.egit(cfg, yol / f"e{n}", onceki=onceki, sure_dk=1e-9, gunluk=lambda m: None)
+        onceki = [yol / f"e{n}"]
+    p = yol / f"e{n}" / "son" / "durum.json"
+    eski = {k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if not k.startswith("kayitli")}
+    p.write_text(json.dumps({**eski, "en_iyi_adim": 4 if eski["en_iyi_adim"] == 4 else 8}), encoding="utf-8")
+    satirlar = []
+    d = egitim.egit(cfg, yol / "yeni", onceki=onceki, gunluk=satirlar.append)
+    assert any(s.startswith("DÜZELTME sonucu") for s in satirlar)
+    assert d["bitti"] and d["adim"] == 16 and d["kayitli_adim"] is not None and (yol / "yeni" / "en_iyi").exists()

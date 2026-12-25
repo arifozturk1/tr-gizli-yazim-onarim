@@ -357,3 +357,22 @@ test setleri kullanılmaz. Doğrulamada ve çıkarsamada açgözlü kod çözme,
   adım atılarak bölünmüş eğitimin bölünmemiş eğitimle bit düzeyinde aynı ağırlıkları verdiği doğrulandı.
 - Eğitim Kaggle'da yapılır (`notebooks/kaggle_byt5.ipynb`); eşli veri özel (Private) Kaggle veri setidir. Model
   ağırlıkları GitHub'a konmaz; yalnızca sayılar (`ozet.json`, `gunluk.jsonl`) konabilir.
+
+## 25 Aralık 2026 — ByT5 eğitiminin ilk çalıştırması
+
+**35. Erken durdurmada yuvarlama hatası ve düzeltmesi.** İlk çalıştırma (Kaggle, T4, commit `d1c8875`, 6,3 GPU saati)
+7.000. adımda "erken durdurma" ile bitti; en iyi adım 5.000 olarak kaydedildi. Günlük incelenince kodun CER'i 4
+haneye yuvarlanmış değerle karşılaştırdığı görüldü: 5.000 ve 6.000. adımların ikisi de 0,0034 göründüğü için
+6.000. adım "iyileşme yok" sayıldı. Tür bazındaki CER'lerin karakter sayısıyla ağırlıklı ortalaması 5.000. adım
+için ≈0,00343, 6.000. adım için ≈0,00336 veriyor; yani büyük olasılıkla iyileşme vardı ve önerideki kurala (2.6:
+art arda iki değerlendirmede iyileşme yoksa dur) göre eğitim 7.000. adımda durmamalıydı.
+- Düzeltme: karşılaştırma yuvarlanmamış CER ile yapılır (`cer_tam`). Eğitim 7.000. adımdaki tam kayıt noktasından
+  sürdürülür; hiperparametreler, veri sırası ve öğrenme oranı takvimi değişmez. Sürdürürken kayıtlı 5.000. adım
+  modelinin CER'i yeniden ölçülür ve kural günlükten yeniden işletilir (`egitim.yuvarlama_duzelt`).
+- 6.000. adımın ağırlıkları kaydedilmemiştir. Sabır sayacı 6.000. adımın tahmini CER'ine göre işler; `en_iyi/`
+  klasöründe ise ağırlıkları eldeki modellerden doğrulama CER'i en düşük olanı durur (`kayitli_adim`). B4 budur.
+- Karar yalnızca doğrulama setine dayanır ve test setlerinde hiçbir ByT5 sonucu görülmeden alınmıştır.
+- Eski kayıt noktasında GPU rastgele üretecinin durumu yoktu (dropout için); sürdürmede tohum + adımdan kurulur.
+  Bundan sonraki kayıt noktalarına eklendi. Karar 34'teki bit düzeyinde eşitlik CPU testinde doğrulanmıştır; GPU'da
+  sürdürülen eğitim aynı ayarlarla sürer ama kesintisiz eğitimle bit düzeyinde aynı olması beklenmez.
+- Günlükte tur numarası ile tür sonuçları aynı ada ("tur") yazılıyordu; tur numarası `tur_no` oldu.

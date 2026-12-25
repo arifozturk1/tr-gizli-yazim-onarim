@@ -66,7 +66,9 @@ def degerlendir(model, df: pd.DataFrame, cihaz, bayt_butcesi: int) -> dict:
     d = df.assign(onarilan=tahmin)
     genel = olcutler.onarim(d, tahmin="onarilan", hedef="temiz")
     temiz = d[d["tur"] == "TEMIZ"]
-    sonuc = {"cer": genel["cer"], "tam_eslesme": genel["tam_eslesme"], "n": genel["n"],
+    uzak = sum(olcutler.levenshtein(t, h) for t, h in zip(d["onarilan"], d["temiz"]))
+    sonuc = {"cer": genel["cer"], "cer_tam": uzak / max(1, int(d["temiz"].map(len).sum())),   # yuvarlanmamış (seçim)
+             "tam_eslesme": genel["tam_eslesme"], "n": genel["n"],
              "temiz_degistirme": round(float((temiz["onarilan"] != temiz["bozuk"]).mean()), 4) if len(temiz) else None,
              "tur": {t: {k: v for k, v in olcutler.onarim(g, tahmin="onarilan", hedef="temiz").items()
                          if k in ("n", "tam_eslesme", "cer")} for t, g in d.groupby("tur", sort=True)},
@@ -98,7 +100,9 @@ def kayit_yaz(klasor: Path, model, iyilestirici, zamanlayici, durum: dict):
         model.save_pretrained(g, safe_serialization=True)
         torch.save({"iyilestirici": iyilestirici.state_dict(), "zamanlayici": zamanlayici.state_dict(),
                     "rng": {"python": random.getstate(), "numpy": np.random.get_state(),
-                            "torch": torch.get_rng_state()}}, g / "egitim_durumu.pt")
+                            "torch": torch.get_rng_state(),
+                            "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None}},
+                   g / "egitim_durumu.pt")
         (g / "durum.json").write_text(json.dumps(durum, ensure_ascii=False, indent=1), encoding="utf-8")
     _atomik_klasor(klasor / "son", yaz)
 
@@ -114,6 +118,33 @@ def son_kaydi_bul(klasorler) -> Path | None:
                 except (ValueError, KeyError):
                     continue
     return max(adaylar, key=lambda a: a[0])[1] if adaylar else None
+
+
+# --------------------------------------------------------------------------- KARARLAR 35: yuvarlama düzeltmesi
+def cer_araligi(kayit: dict, karakter: dict) -> tuple[float, float, float]:
+    """4 haneye yuvarlanmış genel ve tür CER'lerinden gerçek CER'in (alt, tahmin, üst) değerleri. Her yuvarlanmış
+    değerin hatası en çok 5e-5'tir; tahmin, tür CER'lerinin karakter sayısıyla ağırlıklı ortalamasıdır."""
+    ort = sum(kayit["tur"][t]["cer"] * n for t, n in karakter.items()) / sum(karakter.values())
+    alt, ust = max(ort, kayit["cer"]) - 5e-5, min(ort, kayit["cer"]) + 5e-5
+    return alt, min(max(ort, alt), ust), ust
+
+
+def yuvarlama_duzelt(durum: dict, kayitlar: list[dict], karakter: dict, kayitli_cer: float, sabir: int) -> dict:
+    """İlk çalıştırmada (25 Aralık 2026) CER 4 haneye yuvarlanıp karşılaştırıldı; eşit görünen değerler 'iyileşme
+    yok' sayıldı. Erken durdurma kuralı günlükten yuvarlanmamış değerlerle yeniden işletilir: ağırlıkları kayıtlı
+    adımın CER'i yeniden ölçülmüş kesin değerdir, diğerleri cer_araligi tahminidir."""
+    en_iyi, en_iyi_adim, s = None, None, 0
+    for k in kayitlar:
+        c = kayitli_cer if k["adim"] == durum["en_iyi_adim"] else k.get("cer_tam", cer_araligi(k, karakter)[1])
+        if en_iyi is None or c < en_iyi:
+            en_iyi, en_iyi_adim, s = c, k["adim"], 0
+        else:
+            s += 1
+    yeni = {**durum, "kayitli_cer": kayitli_cer, "kayitli_adim": durum["en_iyi_adim"],
+            "en_iyi_cer": en_iyi, "en_iyi_adim": en_iyi_adim, "sabir": s}
+    if durum["neden"] == "erken durdurma" and s < sabir and durum["adim"] < durum["toplam_adim"]:
+        yeni.update(bitti=False, neden=None)
+    return yeni
 
 
 # --------------------------------------------------------------------------- eğitim
@@ -155,6 +186,7 @@ def egit(cfg: dict, cikti: str | Path, onceki=(), sure_dk: float | None = None, 
     assert h.get("zamanlayici", "dogrusal") == "dogrusal", "yalnızca doğrusal zamanlayıcı tanımlı"
     zamanlayici = get_linear_schedule_with_warmup(iyilestirici, isinma, toplam_adim)
     durum = {"adim": 0, "tur": 0, "tur_ici": 0, "en_iyi_cer": None, "en_iyi_adim": None, "sabir": 0,
+             "kayitli_cer": None, "kayitli_adim": None,        # en_iyi/ klasöründeki ağırlıklar
              "bitti": False, "neden": None, "gpu_sn": 0.0, "oturumlar": 0, "toplam_adim": toplam_adim,
              "isinma": isinma, "adim_tur": adim_tur, "egitim_cift": len(girdi), "dogrulama_cift": len(dogrulama_df)}
     if onceki_kayit:
@@ -164,13 +196,34 @@ def egit(cfg: dict, cikti: str | Path, onceki=(), sure_dk: float | None = None, 
         random.setstate(ek["rng"]["python"])
         np.random.set_state(ek["rng"]["numpy"])
         torch.set_rng_state(ek["rng"]["torch"])
-        durum.update(json.loads((onceki_kayit / "durum.json").read_text(encoding="utf-8")))
+        okunan = json.loads((onceki_kayit / "durum.json").read_text(encoding="utf-8"))
+        durum.update(okunan)
+        if cihaz == "cuda":
+            if ek["rng"].get("cuda"):
+                torch.cuda.set_rng_state_all(ek["rng"]["cuda"][:torch.cuda.device_count()])
+            else:                                                      # eski kayıt noktasında GPU üreteci yok
+                torch.cuda.manual_seed_all(tohum * 100000 + durum["adim"])
         gunluk(f"Sürdürülüyor: {onceki_kayit} (adım {durum['adim']}/{toplam_adim})")
         if onceki_kayit.resolve().parent != cikti.resolve():           # önceki çıktı başka klasördeyse taşı
             for ad in ("en_iyi", "gunluk.jsonl"):
                 kaynak = onceki_kayit.parent / ad
                 if kaynak.exists() and not (cikti / ad).exists():
                     (shutil.copytree if kaynak.is_dir() else shutil.copy)(kaynak, cikti / ad)
+        if "kayitli_cer" not in okunan and durum["en_iyi_adim"] is not None:        # KARARLAR 35
+            m = T5ForConditionalGeneration.from_pretrained(cikti / "en_iyi").to(cihaz)
+            c = degerlendir(m, dogrulama_df, cihaz, int(h["degerlendirme_bayt_butcesi"]))["cer_tam"]
+            del m
+            if cihaz == "cuda":
+                torch.cuda.empty_cache()
+            kayitlar = [json.loads(x) for x in open(cikti / "gunluk.jsonl", encoding="utf-8")]
+            karakter = {t: int(g["temiz"].map(len).sum()) for t, g in dogrulama_df.groupby("tur")}
+            for k in kayitlar:
+                a, o, u = cer_araligi(k, karakter)
+                gunluk(f"DÜZELTME adım {k['adim']}: günlükte CER {k['cer']:.4f}; gerçek değer {a:.6f}–{u:.6f} (≈{o:.6f})")
+            gunluk(f"DÜZELTME kayıtlı en iyi model (adım {durum['en_iyi_adim']}) yeniden ölçüldü: CER {c:.6f}")
+            durum = yuvarlama_duzelt(durum, kayitlar, karakter, c, int(h["sabir"]))
+            gunluk(f"DÜZELTME sonucu: en iyi adım {durum['en_iyi_adim']}, sabır {durum['sabir']}/{h['sabir']}, "
+                   f"eğitim {'bitti' if durum['bitti'] else 'sürüyor'}")
     else:
         from .tohum import tohum_sabitle
         tohum_sabitle(tohum)
@@ -249,22 +302,24 @@ def egit(cfg: dict, cikti: str | Path, onceki=(), sure_dk: float | None = None, 
                 sn_adim = (time.time() - t_adim) / max(1, kayip_n)
                 sonuc = degerlendir(model, dogrulama_df, cihaz, int(h["degerlendirme_bayt_butcesi"]))
                 sure_ekle()
-                kayit = {"adim": durum["adim"], "tur": round(durum["adim"] / adim_tur, 3),
+                kayit = {"adim": durum["adim"], "tur_no": round(durum["adim"] / adim_tur, 3),
                          "egitim_kaybi": round(kayip_top / max(1, kayip_n), 5), "sn_adim": round(sn_adim, 3),
                          "ogrenme_orani": zamanlayici.get_last_lr()[0], **sonuc}
                 if cihaz == "cuda":
                     kayit["tepe_bellek_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
-                if durum["en_iyi_cer"] is None or sonuc["cer"] < durum["en_iyi_cer"]:
-                    durum.update(en_iyi_cer=sonuc["cer"], en_iyi_adim=durum["adim"], sabir=0)
-                    if not deneme:
-                        _atomik_klasor(cikti / "en_iyi", lambda g: model.save_pretrained(g, safe_serialization=True))
+                if durum["en_iyi_cer"] is None or sonuc["cer_tam"] < durum["en_iyi_cer"]:
+                    durum.update(en_iyi_cer=sonuc["cer_tam"], en_iyi_adim=durum["adim"], sabir=0)
                 else:
                     durum["sabir"] += 1
+                if durum["kayitli_cer"] is None or sonuc["cer_tam"] < durum["kayitli_cer"]:
+                    durum.update(kayitli_cer=sonuc["cer_tam"], kayitli_adim=durum["adim"])
+                    if not deneme:
+                        _atomik_klasor(cikti / "en_iyi", lambda g: model.save_pretrained(g, safe_serialization=True))
                 kayit.update(en_iyi_cer=durum["en_iyi_cer"], sabir=durum["sabir"], gpu_saat=round(durum["gpu_sn"] / 3600, 2))
                 with open(gunluk_yolu, "a", encoding="utf-8") as f:
                     f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
-                gunluk(f"DEĞERLENDİRME adım {durum['adim']}: CER {sonuc['cer']:.4f}  tam {sonuc['tam_eslesme']:.3f}  "
-                       f"temiz değişen {sonuc['temiz_degistirme']}  en iyi {durum['en_iyi_cer']:.4f} "
+                gunluk(f"DEĞERLENDİRME adım {durum['adim']}: CER {sonuc['cer_tam']:.6f}  tam {sonuc['tam_eslesme']:.3f}  "
+                       f"temiz değişen {sonuc['temiz_degistirme']}  en iyi {durum['en_iyi_cer']:.6f} "
                        f"(adım {durum['en_iyi_adim']})  sabır {durum['sabir']}/{h['sabir']}  {sonuc['sure_sn']:.0f} sn")
                 if deneme:
                     durum.update(bitti=True, neden="deneme")
@@ -283,7 +338,8 @@ def egit(cfg: dict, cikti: str | Path, onceki=(), sure_dk: float | None = None, 
             if tur_bitti:
                 break
     _ozet_yaz(cikti, durum, deneme)
-    gunluk(f"Eğitim bitti ({durum['neden']}). En iyi CER {durum['en_iyi_cer']} (adım {durum['en_iyi_adim']}).")
+    gunluk(f"Eğitim bitti ({durum['neden']}). En iyi CER {durum['en_iyi_cer']:.6f} (adım {durum['en_iyi_adim']}); "
+           f"kayıtlı model: adım {durum['kayitli_adim']}, CER {durum['kayitli_cer']:.6f}.")
     return durum
 
 
