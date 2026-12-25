@@ -22,7 +22,8 @@ egitim:
   agirlik_azaltma: 0.0               # AdamW ağırlık azaltması kullanılmaz (Transformers varsayılanı)
   gradyan_kirpma: 1.0                # gradyan normu kırpma (Transformers varsayılanı)
   # bellek ve süre (sonucu değiştirmez: kayıp her zaman 32 örneklik yığının hedef belirteç sayısına bölünür)
-  mikro_bayt_butcesi: 8192           # bir ileri-geri geçişte (en uzun girdi × örnek sayısı); bellek yetmezse yarıya iner
+  mikro_bayt_butcesi: 4096           # bir ileri-geri geçişte (en uzun girdi × örnek sayısı); bellek yetmezse yarıya iner
+                                     # (8192 T4'te sık sık bellek aşımı verdi: 25 Aralık 2026 sınaması)
   degerlendirme_bayt_butcesi: 32000  # kod çözmede aynı ölçü
   gradyan_kontrol_noktasi: false
   kayit_payi_dk: 15                  # oturum süresi dolmadan bu kadar önce kayıt noktası yazılır
