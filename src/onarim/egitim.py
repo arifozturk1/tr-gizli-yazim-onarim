@@ -1,0 +1,293 @@
+"""ByT5 ince ayarı (öneri 2.5, 2.6; İP3). Oturumlara bölünebilir: her değerlendirmede tam kayıt noktası yazılır,
+sonraki oturum kaldığı adımdan aynı veri sırasıyla sürer.
+
+Hiperparametreler configs/egitim.yaml'dadır. Önerideki değerler: AdamW, öğrenme oranı 1e-4, etkin yığın 32 (gradyan
+biriktirme ile), ısınma adımları toplamın %5'i, en çok 3 tur, girdi 1.024 / çıktı 256 bayt, fp32. Erken durdurma ve en
+iyi kayıt noktası yalnızca doğrulama setinin karakter hata oranına (CER) göredir; CER art arda iki değerlendirmede
+iyileşmezse eğitim durur.
+
+Kayıt klasörü (cikti):
+  son/          en son tam kayıt noktası: model, iyileştirici, zamanlayıcı, durum.json (sürdürmek için)
+  en_iyi/       doğrulama CER'i en düşük modelin ağırlıkları (B4 olarak kullanılır)
+  gunluk.jsonl  her değerlendirmenin sayıları
+  ozet.json     son durum (yalnızca sayılar; GitHub'a konabilir)
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import random
+import shutil
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import byt5, olcutler
+
+
+# --------------------------------------------------------------------------- veri
+def tur_etiketi(turler, cift_turu) -> str:
+    if cift_turu != "bozuk":
+        return "TEMIZ"
+    t = list(turler)
+    return t[0] if len(t) == 1 else "COKLU"
+
+
+def veri_yukle(yol) -> pd.DataFrame:
+    df = pd.read_parquet(yol, columns=["bozuk", "temiz", "cift_turu", "turler"])
+    df["tur"] = [tur_etiketi(t, c) for t, c in zip(df["turler"], df["cift_turu"])]
+    return df.reset_index(drop=True)
+
+
+def tur_plani(n: int, tur: int, tohum: int, etkin_yigin: int, karisim: int = 50, uzunluk=None) -> list[list[int]]:
+    """Bir turun yığınları (her biri etkin_yigin örnek). Tohum + tur ile belirlenir; sürdürmede aynı sıra yeniden
+    kurulur. Uzunluğu yakın örnekler aynı yığına düşsün diye karıştırılmış sıra 'karisim' yığınlık bloklarda
+    uzunluğa göre sıralanır, sonra yığınların sırası yeniden karıştırılır (dolguyu azaltır)."""
+    rng = np.random.default_rng(tohum * 1000 + tur)
+    sira = rng.permutation(n)
+    blok = etkin_yigin * karisim
+    yiginlar = []
+    for b in range(0, n, blok):
+        parca = sira[b:b + blok]
+        if uzunluk is not None:
+            parca = parca[np.argsort(-uzunluk[parca], kind="stable")]
+        yiginlar += [parca[i:i + etkin_yigin].tolist() for i in range(0, len(parca), etkin_yigin)]
+    return [yiginlar[i] for i in rng.permutation(len(yiginlar))]
+
+
+# --------------------------------------------------------------------------- değerlendirme
+def degerlendir(model, df: pd.DataFrame, cihaz, bayt_butcesi: int) -> dict:
+    t0 = time.time()
+    tahmin = byt5.uret(model, df["bozuk"].tolist(), cihaz, bayt_butcesi)
+    d = df.assign(onarilan=tahmin)
+    genel = olcutler.onarim(d, tahmin="onarilan", hedef="temiz")
+    temiz = d[d["tur"] == "TEMIZ"]
+    sonuc = {"cer": genel["cer"], "tam_eslesme": genel["tam_eslesme"], "n": genel["n"],
+             "temiz_degistirme": round(float((temiz["onarilan"] != temiz["bozuk"]).mean()), 4) if len(temiz) else None,
+             "tur": {t: {k: v for k, v in olcutler.onarim(g, tahmin="onarilan", hedef="temiz").items()
+                         if k in ("n", "tam_eslesme", "cer")} for t, g in d.groupby("tur", sort=True)},
+             "sure_sn": round(time.time() - t0, 1)}
+    return sonuc
+
+
+# --------------------------------------------------------------------------- kayıt noktası
+def _atomik_klasor(hedef: Path, yaz):
+    gecici = hedef.with_name(hedef.name + ".yaziliyor")
+    if gecici.exists():
+        shutil.rmtree(gecici)
+    gecici.mkdir(parents=True)
+    yaz(gecici)
+    eski = hedef.with_name(hedef.name + ".eski")
+    if hedef.exists():
+        if eski.exists():
+            shutil.rmtree(eski)
+        hedef.rename(eski)
+    gecici.rename(hedef)
+    if eski.exists():
+        shutil.rmtree(eski)
+
+
+def kayit_yaz(klasor: Path, model, iyilestirici, zamanlayici, durum: dict):
+    import torch
+
+    def yaz(g: Path):
+        model.save_pretrained(g, safe_serialization=True)
+        torch.save({"iyilestirici": iyilestirici.state_dict(), "zamanlayici": zamanlayici.state_dict(),
+                    "rng": {"python": random.getstate(), "numpy": np.random.get_state(),
+                            "torch": torch.get_rng_state()}}, g / "egitim_durumu.pt")
+        (g / "durum.json").write_text(json.dumps(durum, ensure_ascii=False, indent=1), encoding="utf-8")
+    _atomik_klasor(klasor / "son", yaz)
+
+
+def son_kaydi_bul(klasorler) -> Path | None:
+    """Verilen klasörlerdeki (ve alt klasörlerindeki) 'son/durum.json' içinden en ileri adımı seçer."""
+    adaylar = []
+    for k in klasorler:
+        for p in Path(k).rglob("durum.json"):
+            if p.parent.name == "son":
+                try:
+                    adaylar.append((json.loads(p.read_text(encoding="utf-8"))["adim"], p.parent))
+                except (ValueError, KeyError):
+                    continue
+    return max(adaylar, key=lambda a: a[0])[1] if adaylar else None
+
+
+# --------------------------------------------------------------------------- eğitim
+def egit(cfg: dict, cikti: str | Path, onceki=(), sure_dk: float | None = None, deneme: int = 0,
+         gunluk=print) -> dict:
+    """cfg: configs/egitim.yaml. deneme > 0: yalnızca o kadar adım ve 200 doğrulama çiftiyle hız/bellek sınaması
+    (kayıt noktası yazılmaz, sonuç ozet_deneme.json'a gider)."""
+    import torch
+    from transformers import T5ForConditionalGeneration, get_linear_schedule_with_warmup
+
+    t_basla = time.time()
+    cikti = Path(cikti)
+    cikti.mkdir(parents=True, exist_ok=True)
+    h = cfg["egitim"]
+    cihaz = "cuda" if torch.cuda.is_available() else "cpu"
+    tohum = int(cfg["tohum"])
+
+    egitim_df = veri_yukle(cfg["veri"]["egitim"])
+    dogrulama_df = veri_yukle(cfg["veri"]["dogrulama"])
+    if deneme:
+        dogrulama_df = dogrulama_df.sample(n=min(200, len(dogrulama_df)), random_state=tohum).reset_index(drop=True)
+    girdi = [byt5.kodla(m, byt5.EN_UZUN_GIRDI_BAYT) for m in egitim_df["bozuk"]]
+    hedef = [byt5.kodla(m, byt5.EN_UZUN_CIKTI_BAYT) for m in egitim_df["temiz"]]
+    uzunluk = np.array([len(g) for g in girdi])
+
+    E = int(h["etkin_yigin"])
+    adim_tur = math.ceil(len(girdi) / E)
+    toplam_adim = adim_tur * int(h["en_fazla_tur"])
+    isinma = int(round(h["isinma_orani"] * toplam_adim))
+
+    onceki_kayit = None if deneme else son_kaydi_bul([cikti, *onceki])
+    model_yolu = onceki_kayit or cfg["model"]["klasor"]
+    model = T5ForConditionalGeneration.from_pretrained(model_yolu).to(cihaz)
+    model.config.use_cache = False
+    if h.get("gradyan_kontrol_noktasi"):
+        model.gradient_checkpointing_enable()
+    iyilestirici = torch.optim.AdamW(model.parameters(), lr=float(h["ogrenme_orani"]),
+                                     weight_decay=float(h["agirlik_azaltma"]))
+    assert h.get("zamanlayici", "dogrusal") == "dogrusal", "yalnızca doğrusal zamanlayıcı tanımlı"
+    zamanlayici = get_linear_schedule_with_warmup(iyilestirici, isinma, toplam_adim)
+    durum = {"adim": 0, "tur": 0, "tur_ici": 0, "en_iyi_cer": None, "en_iyi_adim": None, "sabir": 0,
+             "bitti": False, "neden": None, "gpu_sn": 0.0, "oturumlar": 0, "toplam_adim": toplam_adim,
+             "isinma": isinma, "adim_tur": adim_tur, "egitim_cift": len(girdi), "dogrulama_cift": len(dogrulama_df)}
+    if onceki_kayit:
+        ek = torch.load(onceki_kayit / "egitim_durumu.pt", map_location="cpu", weights_only=False)
+        iyilestirici.load_state_dict(ek["iyilestirici"])
+        zamanlayici.load_state_dict(ek["zamanlayici"])
+        random.setstate(ek["rng"]["python"])
+        np.random.set_state(ek["rng"]["numpy"])
+        torch.set_rng_state(ek["rng"]["torch"])
+        durum.update(json.loads((onceki_kayit / "durum.json").read_text(encoding="utf-8")))
+        gunluk(f"Sürdürülüyor: {onceki_kayit} (adım {durum['adim']}/{toplam_adim})")
+        if onceki_kayit.resolve().parent != cikti.resolve():           # önceki çıktı başka klasördeyse taşı
+            for ad in ("en_iyi", "gunluk.jsonl"):
+                kaynak = onceki_kayit.parent / ad
+                if kaynak.exists() and not (cikti / ad).exists():
+                    (shutil.copytree if kaynak.is_dir() else shutil.copy)(kaynak, cikti / ad)
+    else:
+        from .tohum import tohum_sabitle
+        tohum_sabitle(tohum)
+        gunluk(f"Yeni eğitim: {model_yolu}; {len(girdi)} çift, {adim_tur} adım/tur, en çok {toplam_adim} adım, "
+               f"ısınma {isinma}")
+    durum["oturumlar"] += 1
+    if durum["bitti"]:
+        gunluk(f"Eğitim zaten bitmiş ({durum['neden']}).")
+        return durum
+
+    bas_mikro = int(h["mikro_bayt_butcesi"])
+    deg_her = int(h["degerlendirme_adim"]) if not deneme else deneme
+    son_zaman = t_basla + 60 * sure_dk if sure_dk else None
+    kayit_payi = 60 * float(h.get("kayit_payi_dk", 15))
+    gunluk_yolu = cikti / ("gunluk_deneme.jsonl" if deneme else "gunluk.jsonl")
+    kayip_top, kayip_n, t_adim = 0.0, 0, time.time()
+    if cihaz == "cuda":
+        torch.cuda.reset_peak_memory_stats()
+
+    def adim_at(yigin):
+        """Bir etkin yığın: uzunluk sıralı mikro yığınlara bölünür; kayıp tüm yığının hedef belirteç sayısına
+        bölünür (mikro yığın boyutundan bağımsız). Bellek yetmezse mikro yığın ikiye bölünüp yeniden denenir."""
+        yigin = sorted(yigin, key=lambda i: -len(girdi[i]))
+        n_hedef = sum(len(hedef[i]) for i in yigin)
+        kuyruk = byt5.bayt_butcesiyle_bol([len(girdi[i]) for i in yigin], bas_mikro)
+        kuyruk = [[yigin[j] for j in p] for p in kuyruk]
+        toplam = 0.0
+        while kuyruk:
+            p = kuyruk.pop(0)
+            x = y = cik = logit = kayip = None
+            try:
+                x = torch.tensor(byt5.doldur([girdi[i] for i in p]), device=cihaz)
+                y = torch.tensor(byt5.doldur([hedef[i] for i in p], -100), device=cihaz)
+                cik = model(input_ids=x, attention_mask=(x != byt5.PAD).long(), labels=y)
+                logit = cik.logits.float()
+                kayip = torch.nn.functional.cross_entropy(logit.view(-1, logit.size(-1)), y.view(-1),
+                                                          ignore_index=-100, reduction="sum") / n_hedef
+                kayip.backward()
+                toplam += kayip.item()
+            except torch.OutOfMemoryError:
+                if len(p) == 1:
+                    raise
+                x = y = cik = logit = kayip = None   # noqa: F841 (belleği bırak)
+                torch.cuda.empty_cache()
+                gunluk(f"  bellek yetmedi: {len(p)} örneklik mikro yığın ikiye bölünüyor")
+                kuyruk = [p[: len(p) // 2], p[len(p) // 2:]] + kuyruk
+        torch.nn.utils.clip_grad_norm_(model.parameters(), float(h["gradyan_kirpma"]))
+        iyilestirici.step()
+        zamanlayici.step()
+        iyilestirici.zero_grad(set_to_none=True)
+        return toplam
+
+    def sure_ekle():
+        nonlocal t_adim
+        durum["gpu_sn"] = round(durum["gpu_sn"] + time.time() - t_adim, 1)
+        t_adim = time.time()
+
+    while not durum["bitti"]:
+        plan = tur_plani(len(girdi), durum["tur"], tohum, E, uzunluk=uzunluk)
+        while durum["tur_ici"] < len(plan) and not durum["bitti"]:
+            model.train()
+            kayip_top += adim_at(plan[durum["tur_ici"]])
+            kayip_n += 1
+            durum["tur_ici"] += 1
+            durum["adim"] += 1
+            if durum["adim"] % 50 == 0 or deneme:
+                gunluk(f"adım {durum['adim']}/{toplam_adim}  kayıp {kayip_top / kayip_n:.4f}  "
+                       f"{(time.time() - t_adim) / kayip_n:.2f} sn/adım  öö {zamanlayici.get_last_lr()[0]:.2e}")
+            tur_bitti = durum["tur_ici"] == len(plan)
+            if tur_bitti:                                    # sonraki tura geç (değerlendirme adım sayısına bağlı)
+                durum["tur"] += 1
+                durum["tur_ici"] = 0
+            duzenli = durum["adim"] % deg_her == 0 or durum["adim"] >= toplam_adim
+            zaman_doldu = son_zaman is not None and time.time() > son_zaman - kayit_payi
+            if duzenli:
+                sn_adim = (time.time() - t_adim) / max(1, kayip_n)
+                sonuc = degerlendir(model, dogrulama_df, cihaz, int(h["degerlendirme_bayt_butcesi"]))
+                sure_ekle()
+                kayit = {"adim": durum["adim"], "tur": round(durum["adim"] / adim_tur, 3),
+                         "egitim_kaybi": round(kayip_top / max(1, kayip_n), 5), "sn_adim": round(sn_adim, 3),
+                         "ogrenme_orani": zamanlayici.get_last_lr()[0], **sonuc}
+                if cihaz == "cuda":
+                    kayit["tepe_bellek_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
+                if durum["en_iyi_cer"] is None or sonuc["cer"] < durum["en_iyi_cer"]:
+                    durum.update(en_iyi_cer=sonuc["cer"], en_iyi_adim=durum["adim"], sabir=0)
+                    if not deneme:
+                        _atomik_klasor(cikti / "en_iyi", lambda g: model.save_pretrained(g, safe_serialization=True))
+                else:
+                    durum["sabir"] += 1
+                kayit.update(en_iyi_cer=durum["en_iyi_cer"], sabir=durum["sabir"], gpu_saat=round(durum["gpu_sn"] / 3600, 2))
+                with open(gunluk_yolu, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+                gunluk(f"DEĞERLENDİRME adım {durum['adim']}: CER {sonuc['cer']:.4f}  tam {sonuc['tam_eslesme']:.3f}  "
+                       f"temiz değişen {sonuc['temiz_degistirme']}  en iyi {durum['en_iyi_cer']:.4f} "
+                       f"(adım {durum['en_iyi_adim']})  sabır {durum['sabir']}/{h['sabir']}  {sonuc['sure_sn']:.0f} sn")
+                if deneme:
+                    durum.update(bitti=True, neden="deneme")
+                elif durum["sabir"] >= int(h["sabir"]):
+                    durum.update(bitti=True, neden="erken durdurma")
+                elif durum["adim"] >= toplam_adim:
+                    durum.update(bitti=True, neden="en fazla tur")
+                kayip_top, kayip_n = 0.0, 0
+            if not deneme and (duzenli or zaman_doldu):
+                sure_ekle()
+                kayit_yaz(cikti, model, iyilestirici, zamanlayici, durum)
+            if zaman_doldu and not durum["bitti"]:
+                gunluk(f"Süre doldu; adım {durum['adim']} kaydedildi. Bir sonraki oturum buradan sürer.")
+                _ozet_yaz(cikti, durum, deneme)
+                return durum
+            if tur_bitti:
+                break
+    _ozet_yaz(cikti, durum, deneme)
+    gunluk(f"Eğitim bitti ({durum['neden']}). En iyi CER {durum['en_iyi_cer']} (adım {durum['en_iyi_adim']}).")
+    return durum
+
+
+def _ozet_yaz(cikti: Path, durum: dict, deneme: int):
+    ozet = {**durum, "gpu_saat": round(durum["gpu_sn"] / 3600, 2)}
+    (cikti / ("ozet_deneme.json" if deneme else "ozet.json")).write_text(
+        json.dumps(ozet, ensure_ascii=False, indent=1), encoding="utf-8")

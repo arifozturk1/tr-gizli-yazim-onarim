@@ -336,3 +336,24 @@ arasına konmamıştı; B0–B2'nin ilk tam çalıştırması (13 Aralık 2026) 
 yalnızca yanlış alarm oranı ve onarım ölçülür. B1 v2 bu setten önce dondurulduğu için sete göre ayar yapılmamıştır.
 İstatistiksel karşılaştırmalar (bootstrap, McNemar, Holm; öneri 2.15) hipotezleri B4/B5 ile sınadığı için önerideki
 iş planına uygun olarak İP4'te yapılır.
+
+## 13 Aralık 2026 — İP3 başlangıcı: ByT5 eğitim düzeni (öneri 2.5, 2.6)
+
+**34. ByT5 eğitimi.** Önerideki değerler aynen uygulanır (`configs/egitim.yaml`): google/byt5-small (sabit
+revision), AdamW, öğrenme oranı 1e-4, etkin yığın 32 (gradyan biriktirme ile), ısınma toplam adımların %5'i, en çok
+3 tur, girdi 1.024 / çıktı 256 bayt, fp32, eşli veride ~%20 temiz→temiz (İP1). Erken durdurma ve en iyi kayıt
+noktası yalnızca doğrulama setinin tamamındaki CER'e göredir (art arda 2 değerlendirmede iyileşme yoksa durur);
+test setleri kullanılmaz. Doğrulamada ve çıkarsamada açgözlü kod çözme, çıktı sınırı girdinin 1,2 katı (en çok
+256 bayt). Doğrulama setinde hedefi bu sınırı aşan çift 5.036'da 1'dir (T6). Harcanan GPU süresi kaydedilir.
+- ÖNERİDE YOK: değerlendirme her 1.000 adımda bir (≈ 1/3 tur); öğrenme oranı ısınmadan sonra 0'a doğrusal azalır;
+  AdamW ağırlık azaltması 0; gradyan normu 1'de kırpılır (son üçü Transformers varsayılanları). Kayıp, 32 örneklik
+  yığındaki hedef belirteçlerinin ortalamasıdır; bellek için yığın uzunluk sıralı mikro yığınlara bölünür
+  (sonucu değiştirmez). Benzer uzunluktaki örnekler aynı yığına düşsün diye her turun sırası, tohum + tur ile
+  belirlenen karıştırmanın 50 yığınlık bloklarda uzunluğa göre sıralanmasıyla kurulur.
+- Kodlama ByT5'in kuralıyla doğrudan yapılır (bayt + 3, EOS = 1, dolgu = 0); tokenizer sürümüne bağlı değildir
+  (Karar 28'deki sorun bu modelde yoktur).
+- Oturumlara bölme (risk planı, İP3): her değerlendirmede ve oturum süresi dolmadan önce tam kayıt noktası yazılır
+  (model, iyileştirici, zamanlayıcı, rastgele üreteç durumları, veri sırasındaki konum). Testte, her oturumda tek
+  adım atılarak bölünmüş eğitimin bölünmemiş eğitimle bit düzeyinde aynı ağırlıkları verdiği doğrulandı.
+- Eğitim Kaggle'da yapılır (`notebooks/kaggle_byt5.ipynb`); eşli veri özel (Private) Kaggle veri setidir. Model
+  ağırlıkları GitHub'a konmaz; yalnızca sayılar (`ozet.json`, `gunluk.jsonl`) konabilir.

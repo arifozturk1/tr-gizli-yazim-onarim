@@ -9,4 +9,5 @@ pytest>=8
 openpyxl>=3.1
 # İP2: değerlendirme (torch ve transformers Colab'da kurulu gelir)
 rapidfuzz>=3.0
-# İP3-İP5'te eklenecek: datasets, onnxruntime, gradio
+# İP3: ByT5 eğitimi torch ve transformers ile yapılır (Kaggle/Colab'da kurulu gelir)
+# İP4-İP5'te eklenecek: onnxruntime, gradio
