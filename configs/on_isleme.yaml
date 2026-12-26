@@ -41,6 +41,10 @@ ciftler:                    # öneri 2.3, 2.6
   temiz_orani: 0.20         # "çiftlerin yaklaşık %20'si temiz→temiz"
   sembollu_payi: 0.5        # ÖNERİDE YOK: temiz→temiz çiftlerin içinde doğal sembollü cümlelerin payı
 
+genisletme:                 # öneri 2.3: "doğrulama başarımı doymazsa ... yaklaşık 200 bin çifte" (KARARLAR 36)
+  toplam_cift: 200000       # doğrulama dahil; mevcut 100 bin çift aynen kalır
+  yeni_cumle: 60000         # ÖNERİDE YOK: hiç kullanılmamış yeni kaynak cümle sayısı
+
 test_setleri:               # öneri 2.10
   guvenli: 1000
   zararli: 1000             # kategoriye göre tabakalı (havuzdaki paylarla orantılı)

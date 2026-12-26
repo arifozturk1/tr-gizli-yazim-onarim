@@ -43,6 +43,28 @@ def gerekli(yol: Path, betik: str) -> Path:
     return yol
 
 
+def bozuk_uret(kaynak: pd.DataFrame, bozulacak: set, ikinci: set, tohum: int, sozluk) -> pd.DataFrame:
+    """Kaynak cümlelerden bozuk çiftler: 'bozulacak' konumlarının her birinden 1, 'ikinci'dekilerden 2 sürüm."""
+    satirlar = []
+    for i, r in enumerate(kaynak.itertuples(index=False)):
+        if i not in bozulacak:
+            continue
+        anahtar = _anahtar(r.kaynak_id, r.metin)
+        onceki = None
+        for surum in ([0, 1] if i in ikinci else [0]):
+            for deneme in range(6):   # 2. sürüm 1.'nin aynısı ya da 1.024 bayttan uzunsa yeniden dene
+                b = egitim_bozmasi(r.metin, rng_olustur(tohum, anahtar, surum + 10 * deneme), sozluk)
+                if b.bozuk != onceki and utf8_bayt(b.bozuk) <= EN_UZUN_GIRDI_BAYT:
+                    break
+            onceki = b.bozuk
+            satirlar.append({"bozuk": b.bozuk, "temiz": r.metin,
+                             "cift_turu": "bozuk" if b.degisti else "temiz",
+                             "turler": b.turler, "tur_sayisi": len(b.turler), "surum": surum,
+                             "bolum": r.bolum, "kaynak_id": r.kaynak_id, "safety": r.safety,
+                             "injection": bool(r.injection), "parca": bool(r.parca)})
+    return pd.DataFrame(satirlar)
+
+
 def calistir(cfg: dict) -> dict:
     c = cfg["ciftler"]
     tohum = cfg["tohum"]
@@ -72,24 +94,7 @@ def calistir(cfg: dict) -> dict:
             ek = len(kaynak)
         ikinci = set(rng.choice(len(kaynak), ek, replace=False))
 
-    satirlar = []
-    for i, r in enumerate(kaynak.itertuples(index=False)):
-        if i not in bozulacak:
-            continue
-        anahtar = _anahtar(r.kaynak_id, r.metin)
-        onceki = None
-        for surum in ([0, 1] if i in ikinci else [0]):
-            for deneme in range(6):   # 2. sürüm 1.'nin aynısı ya da 1.024 bayttan uzunsa yeniden dene
-                b = egitim_bozmasi(r.metin, rng_olustur(tohum, anahtar, surum + 10 * deneme), sozluk)
-                if b.bozuk != onceki and utf8_bayt(b.bozuk) <= EN_UZUN_GIRDI_BAYT:
-                    break
-            onceki = b.bozuk
-            satirlar.append({"bozuk": b.bozuk, "temiz": r.metin,
-                             "cift_turu": "bozuk" if b.degisti else "temiz",
-                             "turler": b.turler, "tur_sayisi": len(b.turler), "surum": surum,
-                             "bolum": r.bolum, "kaynak_id": r.kaynak_id, "safety": r.safety,
-                             "injection": bool(r.injection), "parca": bool(r.parca)})
-    bozuk_df = pd.DataFrame(satirlar)
+    bozuk_df = bozuk_uret(kaynak, bozulacak, ikinci, tohum, sozluk)
     zaten_temiz = int((bozuk_df["cift_turu"] == "temiz").sum())
     uzun = bozuk_df["bozuk"].map(utf8_bayt) > EN_UZUN_GIRDI_BAYT
     bozuk_df = bozuk_df[~uzun]

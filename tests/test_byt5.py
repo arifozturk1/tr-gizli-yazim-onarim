@@ -164,3 +164,61 @@ def test_onarma_betigi(kucuk, monkeypatch):
     c = pd.read_parquet(yol / "c.parquet")
     assert list(c.columns) == ["satir", "onarilan"] and len(c) == 10 and s["genel"]["n"] == 10
     assert set(s["tur"]) == {"T1", "TEMIZ"}
+
+
+def test_yigini_paylastir():
+    u = np.array([300, 200, 200, 150, 100, 100, 50, 50, 20, 10])
+    for n in (1, 2, 3):
+        isler = egitim.yigini_paylastir(list(range(10)), u, 600, n)
+        assert len(isler) == n and sorted(i for g in isler for p in g for i in p) == list(range(10))
+        assert all(max(u[i] for i in p) * len(p) <= 600 for g in isler for p in g)
+    yuk = [sum(max(u[i] for i in p) * len(p) for p in g) for g in egitim.yigini_paylastir(list(range(10)), u, 9999, 2)]
+    assert max(yuk) <= 1.5 * min(yuk)
+    assert egitim.yigini_paylastir([3], u, 600, 2) == [[[3]], []]
+
+
+def _dropoutsuz(yol):
+    p = yol / "model" / "config.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "dropout_rate": 0.0}))
+
+
+def test_iki_cihaz_tek_cihazla_ayni(kucuk):
+    yol, cfg = kucuk
+    _dropoutsuz(yol)
+    a = egitim.egit(cfg, yol / "bir", gunluk=lambda m: None, cihazlar=["cpu"])
+    b = egitim.egit(cfg, yol / "iki", gunluk=lambda m: None, cihazlar=["cpu", "cpu"])
+    assert a["adim"] == b["adim"] == 16 and b["gpu_sayisi"] == 2
+    x, y = _agirlik(yol / "bir" / "son"), _agirlik(yol / "iki" / "son")
+    assert max(float((x[k] - y[k]).abs().max()) for k in x) < 1e-4
+    assert abs(a["en_iyi_cer"] - b["en_iyi_cer"]) < 1e-3
+
+
+def test_bellek_asimi_gradyani_bozmaz(kucuk, monkeypatch):
+    """Geri yayılımın ortasında bellek biterse yarım gradyan atılır; ağırlıklar aşımsız eğitimle aynı kalır."""
+    yol, cfg = kucuk
+    _dropoutsuz(yol)
+    cfg["egitim"]["mikro_bayt_butcesi"] = 10000
+    egitim.egit(cfg, yol / "normal", gunluk=lambda m: None, cihazlar=["cpu"])
+    asil, sayac = torch.Tensor.backward, {"n": 0}
+
+    def bozuk(self, *a, **k):
+        asil(self, *a, **k)
+        sayac["n"] += 1
+        if sayac["n"] in (2, 7):                      # gradyan birikmişken aşım
+            raise torch.OutOfMemoryError("deneme")
+    monkeypatch.setattr(torch.Tensor, "backward", bozuk)
+    satirlar = []
+    egitim.egit(cfg, yol / "asim", gunluk=satirlar.append, cihazlar=["cpu"])
+    assert sum("bellek yetmedi" in s for s in satirlar) == 2
+    x, y = _agirlik(yol / "normal" / "son"), _agirlik(yol / "asim" / "son")
+    assert max(float((x[k] - y[k]).abs().max()) for k in x) < 1e-4
+
+
+def test_baska_egitimin_kaydi_reddedilir(kucuk):
+    yol, cfg = kucuk
+    egitim.egit(cfg, yol / "eski", sure_dk=1e-9, gunluk=lambda m: None)
+    p = yol / "egitim.parquet"
+    df = pd.read_parquet(p)
+    pd.concat([df, df]).to_parquet(p)
+    with pytest.raises(ValueError, match="başka bir eğitimin"):
+        egitim.egit(cfg, yol / "yeni", onceki=[yol / "eski"], gunluk=lambda m: None)

@@ -1,0 +1,31 @@
+# ByT5 ince ayarı, 200 bin çift (KARARLAR 36). configs/egitim.yaml ile tek fark: değerlendirme aralığı ve GPU sayısı.
+# "ÖNERİDE YOK" yazan değerler önerinin sayı vermediği yerlerdir (KARARLAR 34).
+tohum: 42
+
+model:
+  klasor: modeller/byt5_small        # google/byt5-small, sabit revision: configs/kaynaklar.yaml (01_indir.py)
+
+veri:                                # 14_genislet.py; doğrulama seti ilk eğitimdekiyle aynı dosyadır
+  egitim: veri/ciftler_200k/egitim.parquet
+  dogrulama: veri/ciftler_200k/dogrulama.parquet
+
+egitim:
+  # öneri 2.6
+  ogrenme_orani: 1.0e-4              # AdamW
+  etkin_yigin: 32                    # gradyan biriktirme ile
+  isinma_orani: 0.05                 # toplam adımların %5'i
+  en_fazla_tur: 3
+  sabir: 2                           # doğrulama CER'i art arda 2 değerlendirmede iyileşmezse dur
+  # hassasiyet: fp32 (karışık hassasiyet kullanılmaz; kodda autocast yok)
+  # ÖNERİDE YOK
+  degerlendirme_adim: 2000           # her 2.000 adımda (tur ≈ 6.093 adım; ≈ 1/3 tur, ilk eğitimdeki aralık)
+  zamanlayici: dogrusal              # ısınmadan sonra 0'a doğrusal azalma (ByT5/T5 ince ayarında yaygın)
+  agirlik_azaltma: 0.0               # AdamW ağırlık azaltması kullanılmaz (Transformers varsayılanı)
+  gradyan_kirpma: 1.0                # gradyan normu kırpma (Transformers varsayılanı)
+  # bellek ve süre (sonucu değiştirmez: kayıp her zaman 32 örneklik yığının hedef belirteç sayısına bölünür)
+  mikro_bayt_butcesi: 4096           # bir ileri-geri geçişte (en uzun girdi × örnek sayısı); bellek yetmezse yarıya iner
+                                     # (8192 T4'te sık sık bellek aşımı verdi: 25 Aralık 2026 sınaması)
+  degerlendirme_bayt_butcesi: 32000  # kod çözmede aynı ölçü
+  gradyan_kontrol_noktasi: false
+  gpu_sayisi: 2                      # yığın iki GPU'ya bölünür, gradyanlar toplanır (sonucu değiştirmez)
+  kayit_payi_dk: 15                  # oturum süresi dolmadan bu kadar önce kayıt noktası yazılır

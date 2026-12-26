@@ -380,3 +380,29 @@ art arda iki değerlendirmede iyileşme yoksa dur) göre eğitim 7.000. adımda 
   Kayıtlı 5.000. adım modelinin yeniden ölçülen CER'i 0,003422; kural yeniden işletilince en iyi adım 6.000, sabır
   1/2 çıktı ve eğitim sürdü. En iyi model 8.000. adım: doğrulama CER'i 0,003138, tam eşleşme 0,883 (T1–T8 tek türlü
   çiftlerde 2.123/2.420 = 0,877). B4 bu modeldir. Sayılar: `raporlar/byt5_egitim/`.
+
+## 26 Aralık 2026 — Eşli verinin 200 bin çifte çıkarılması (öneri 2.3)
+
+**36. Doğrulama başarımı doymadığı için veri 200 bin çifte çıkarılır ve ByT5 baştan eğitilir.** Öneri 2.3: "önce
+yaklaşık 100 bin eğitim çiftiyle başlanacak; doğrulama başarımı doymazsa veri seti yaklaşık 200 bin çifte
+çıkarılacaktır". Karar yalnızca doğrulama setine bakılarak, test setlerinde hiçbir ByT5 sonucu görülmeden verildi.
+- Gerekçe (`raporlar/byt5_egitim/hata_incelemesi_100k.json`): (1) T1–T8 tek türlü çiftlerde tam eşleşme 0,877 (%95
+  güven aralığı 0,864–0,891; hedef 0,90). (2) Doğrulama CER'i son üçte birde de düştü (5.000. adım 0,003422; 8.000.
+  adım 0,003138). (3) Hatalar nadir kelimelerde toplanıyor: T6'da yaygın kelimelerde %1,7, sözlükte olmayanlarda
+  %16,7; T4'te %0 ve %13,9. (4) 297 hatanın yaklaşık 74'ü belirsiz ya da hedefin yazımı kusurlu; kalanı daha çok
+  örnekle azalabilecek türden. Sınıflama otomatiktir.
+- Güvence denetiminin sözlük kuralı (2.8 ii) doğrulama setinde denendi: T1–T8 0,872; tek başına açığı kapatmıyor.
+- Yeni veri (`14_genislet.py`): mevcut 94.964 eğitim çifti aynen kalır, hiç kullanılmamış istemlerden 100.000 çift
+  eklenir; toplam 200.000 (5.036'sı doğrulama). Doğrulama seti bayt düzeyinde aynı dosyadır. Seçim oranları ilk
+  seçimle aynıdır; CSAE hariçtir.
+- ÖNERİDEN FARK: öneri "yaklaşık 60 bin cümle" der; cümle başına en çok 2 bozuk sürümle 60 bin cümleden 160 bin bozuk
+  çift üretilemez. Bu yüzden 60.000 yeni cümle eklenir (toplam 120 bin). Kullanılmamış doğal sembollü cümle az
+  kaldığından temiz→temiz kotasının eksiği temiz cümlelerle tamamlanır (ayrıntı `raporlar/ciftler_200k.json`).
+- Eğitim ayarları (`configs/egitim_200k.yaml`) aynıdır; model google/byt5-small'dan baştan eğitilir. ÖNERİDE YOK:
+  değerlendirme 2.000 adımda bir yapılır (yine ≈ 1/3 tur). Yığın iki GPU'ya bölünür ve gradyanlar toplanır; kayıp
+  aynı 32 örnek üzerinden hesaplandığı için matematiksel olarak aynıdır (dropout rastgeleliği dışında).
+- Bellek aşımı düzeltmesi: ilk eğitimde bellek geri yayılımın ortasında bittiyse mikro yığın yeniden hesaplanırken
+  yarım kalmış gradyan silinmiyordu; o adımlarda bazı katmanların gradyanı iki kez sayılmış olabilir. Kaç adımın
+  etkilendiği bilinmiyor. Artık o GPU'nun payı sıfırlanıp baştan hesaplanır. 100 bin çiftlik model bu kusurla
+  birlikte raporlanır.
+- B4 seçimi: iki modelden doğrulama CER'i düşük olan B4 olur; diğeri de doğrulama sonuçlarıyla raporlanır.
