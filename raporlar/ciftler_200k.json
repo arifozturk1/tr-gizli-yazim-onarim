@@ -1,0 +1,72 @@
+{
+  "toplam": 200000,
+  "yeni_kaynak_cumle": 60000,
+  "uyarilar": [
+    "Kullanılmamış sembollü cümle 1807; tamamı alındı, eksik kota temiz cümlelerle tamamlandı."
+  ],
+  "egitim": {
+    "cift": 194964,
+    "cift_turu": {
+      "bozuk": 155955,
+      "temiz": 27704,
+      "sembollu": 11305
+    },
+    "temiz_orani": 0.2,
+    "tur_sayisi": {
+      "1": 94840,
+      "2": 46564,
+      "3": 14551
+    },
+    "tur": {
+      "T1": 29286,
+      "T2": 29010,
+      "T3": 29164,
+      "T4": 29062,
+      "T5": 29357,
+      "T6": 27412,
+      "T7": 29249,
+      "T8": 29081
+    },
+    "kaynak_istem": 123860,
+    "farkli_temiz_cumle": 128307,
+    "guvenli_orani": 0.5,
+    "injection_orani_bozuk": 0.15
+  },
+  "yalniz_yeni": {
+    "cift": 100000,
+    "cift_turu": {
+      "bozuk": 79981,
+      "temiz": 18212,
+      "sembollu": 1807
+    },
+    "temiz_orani": 0.2,
+    "tur_sayisi": {
+      "1": 48654,
+      "2": 23923,
+      "3": 7404
+    },
+    "tur": {
+      "T1": 15061,
+      "T2": 14783,
+      "T3": 14984,
+      "T4": 14871,
+      "T5": 15083,
+      "T6": 14074,
+      "T7": 14958,
+      "T8": 14898
+    },
+    "kaynak_istem": 59301,
+    "farkli_temiz_cumle": 61807,
+    "guvenli_orani": 0.501,
+    "injection_orani_bozuk": 0.15
+  },
+  "dogrulama_cift": 5036,
+  "dogrulama_sha256": "08cfd2bd807c80f35adac15700efb6c8af95e4dacd944913f3fb1eac6afdbef7",
+  "egitim_sha256": "6b1d093a3f51ba2ae98dabbf050d9e138dbdc1d744f0c265c470e35fd800ff88",
+  "denetim": {
+    "dogrulama_ile_ortak_istem": 0,
+    "yeni_dogrulama_ile_ortak_temiz": 0,
+    "yeni_test_ile_ortak_temiz": 0,
+    "yeni_eski_ile_ortak_istem": 0
+  }
+}
