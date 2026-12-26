@@ -148,3 +148,19 @@ def test_eski_kayit_noktasindan_surdurme(kucuk):
     d = egitim.egit(cfg, yol / "yeni", onceki=onceki, gunluk=satirlar.append)
     assert any(s.startswith("DÜZELTME sonucu") for s in satirlar)
     assert d["bitti"] and d["adim"] == 16 and d["kayitli_adim"] is not None and (yol / "yeni" / "en_iyi").exists()
+
+
+def test_onarma_betigi(kucuk, monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    yol, _ = kucuk
+    p = Path(__file__).resolve().parents[1] / "scripts" / "13_byt5_onar.py"
+    spec = importlib.util.spec_from_file_location("byt5_onar", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    monkeypatch.setattr("onarim.deney_kaydi.KAYIT_DOSYASI", yol / "kayit.jsonl")
+    s = m.main(["--model", str(yol / "model"), "--girdi", str(yol / "dogrulama.parquet"), "--cikti", str(yol / "c.parquet")])
+    c = pd.read_parquet(yol / "c.parquet")
+    assert list(c.columns) == ["satir", "onarilan"] and len(c) == 10 and s["genel"]["n"] == 10
+    assert set(s["tur"]) == {"T1", "TEMIZ"}

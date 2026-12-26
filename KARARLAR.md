@@ -376,3 +376,7 @@ art arda iki değerlendirmede iyileşme yoksa dur) göre eğitim 7.000. adımda 
   Bundan sonraki kayıt noktalarına eklendi. Karar 34'teki bit düzeyinde eşitlik CPU testinde doğrulanmıştır; GPU'da
   sürdürülen eğitim aynı ayarlarla sürer ama kesintisiz eğitimle bit düzeyinde aynı olması beklenmez.
 - Günlükte tur numarası ile tür sonuçları aynı ada ("tur") yazılıyordu; tur numarası `tur_no` oldu.
+- Sonuç (26 Aralık 2026): sürdürülen eğitim 3 tur sınırıyla 8.904. adımda bitti (toplam 8,23 GPU saati, 2 oturum).
+  Kayıtlı 5.000. adım modelinin yeniden ölçülen CER'i 0,003422; kural yeniden işletilince en iyi adım 6.000, sabır
+  1/2 çıktı ve eğitim sürdü. En iyi model 8.000. adım: doğrulama CER'i 0,003138, tam eşleşme 0,883 (T1–T8 tek türlü
+  çiftlerde 2.123/2.420 = 0,877). B4 bu modeldir. Sayılar: `raporlar/byt5_egitim/`.
