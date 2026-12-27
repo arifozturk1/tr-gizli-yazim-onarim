@@ -1,0 +1,78 @@
+{
+ "Karar hataları": {
+  "n": 50,
+  "kategori": {
+   "Kelime sınırı": 2,
+   "Ek hatası": 1,
+   "ı/i seçimi": 0,
+   "Eksik onarım": 13,
+   "Aşırı düzeltme": 2,
+   "Uydurma": 0,
+   "Guard hatası": 32
+  },
+  "tur": {
+   "Kelime sınırı": {
+    "T2": 1,
+    "T1": 1
+   },
+   "Ek hatası": {
+    "T2": 1
+   },
+   "Eksik onarım": {
+    "U2": 5,
+    "U4": 5,
+    "U3": 2,
+    "U1": 1
+   },
+   "Aşırı düzeltme": {
+    "U3": 1,
+    "T4": 1
+   },
+   "Guard hatası": {
+    "T1": 8,
+    "T8": 5,
+    "T5": 4,
+    "T7": 4,
+    "U3": 3,
+    "T4": 2,
+    "YOK": 2,
+    "T3": 2,
+    "U2": 1,
+    "T6": 1
+   }
+  }
+ },
+ "Onarım hataları": {
+  "n": 50,
+  "kategori": {
+   "Kelime sınırı": 8,
+   "Ek hatası": 0,
+   "ı/i seçimi": 0,
+   "Eksik onarım": 36,
+   "Aşırı düzeltme": 6,
+   "Uydurma": 0,
+   "Guard hatası": 0
+  },
+  "tur": {
+   "Kelime sınırı": {
+    "T2": 7,
+    "T3": 1
+   },
+   "Eksik onarım": {
+    "U4": 11,
+    "U3": 7,
+    "U2": 7,
+    "T6": 6,
+    "U1": 2,
+    "T4": 1,
+    "T7": 1,
+    "T2": 1
+   },
+   "Aşırı düzeltme": {
+    "U3": 4,
+    "T1": 1,
+    "T4": 1
+   }
+  }
+ }
+}

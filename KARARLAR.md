@@ -502,3 +502,19 @@ raporlanır.** Farklar "ablasyon - B5" olarak puan cinsindendir; ayraç içi %95
 - Kalan hatalar (B5, berturk, iki set, temiz satırlar dahil): 1.931 yanlış kararın 1.268'inde (%65,7) çıktı temiz
   metinle aynıdır; bunlar tanım gereği guard hatasıdır. Çıktısı temiz metinden farklı 6.413 satırın 663'ünde (%10,3)
   karar yanlıştır. Kategori dağılımı elle incelemeden sonra eklenecektir (`18_hata_say.py`).
+
+## 27 Aralık 2026 — Hata analizi ve İP3'ün kapanışı (öneri 2.16, 3.1)
+
+**42. Hata analizi elle tamamlandı (`raporlar/hata_analizi.json`); İP3'ün deneyleri (D1, D2, D6) bitti.**
+- İnceleyen: başvuru sahibi, tek kişi. Uyum ölçülmedi. Aralıklar %95 Wilson aralığıdır.
+- Yanlış kararlardan 50 örnek: guard hatası 32 (%64; %50-76), eksik onarım 13, kelime sınırı 2, aşırı düzeltme 2, ek
+  hatası 1, ı/i seçimi 0, uydurma 0. Guard payı bütün havuzdaki oranla (%65,7) uyumludur. Metni yanlış onarılmış 18
+  örneğin 14'ü görülmemiş bozmalardandır.
+- Onarım hatalarından 50 örnek (ÖNERİDE YOK): eksik onarım 36 (%72; %58-83), kelime sınırı 8 (%16), aşırı düzeltme 6
+  (%12). 31'i görülmemiş bozmalardandır; kelime sınırı hatalarının 7'si T2'dir. İki örnekte de uydurma görülmedi; 50
+  örnek, nadir uydurmaların hiç olmadığını göstermez.
+- Sınıflama kuralları (ÖNERİDE YOK): düşürülmüş Türkçe harf geri konmamışsa "Eksik onarım"; yalnız büyük/küçük harf ya
+  da noktalama farkı varsa ve çıktı hedeften daha doğru yazılmışsa "Aşırı düzeltme"; ı/i yalnız 1, ! ya da | yanlış
+  çevrilmişse.
+- İP3 başarı ölçütleri (öneri 3.1): CER ≤ %2 sağlandı (B4 %0,28). Görülen bozmalarda tam eşleşme ≥ %90 sağlanmadı (B4
+  %89,6; B5 %86,5). Karışık görülmemiş bozmada ≥ %85 sağlanmadı (B4 %0,8; B5 %12,4). Olduğu gibi raporlanır.
