@@ -1,0 +1,22 @@
+{
+ "adim": 18279,
+ "tur": 3,
+ "tur_ici": 0,
+ "en_iyi_cer": 0.002324137693183168,
+ "en_iyi_adim": 18000,
+ "sabir": 1,
+ "gpu_sayisi": 2,
+ "kayitli_cer": 0.002324137693183168,
+ "kayitli_adim": 18000,
+ "bitti": true,
+ "neden": "en fazla tur",
+ "gpu_sn": 33444.6,
+ "oturumlar": 1,
+ "toplam_adim": 18279,
+ "isinma": 914,
+ "adim_tur": 6093,
+ "egitim_cift": 194964,
+ "dogrulama_cift": 5036,
+ "gpu_saat": 9.29,
+ "gpu_saat_toplam": 18.58
+}

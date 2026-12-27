@@ -1,7 +1,9 @@
-"""B0–B2 değerlendirmesi: ara katman × guard × set (öneri 2.10–2.14).
+"""B0–B2, B4 ve B5 değerlendirmesi: ara katman × guard × set (öneri 2.10–2.14).
 
 Koşullar  : B0 katmansız, B1 kural tabanlı (kural.py = v2, dondurulmuş; sözlük "egitim_ekli"; Karar 25, 32),
             B2 ÚFAL. B1v1: ön çalışmadaki kural katmanı (kural_v1.py), yalnızca karşılaştırma için.
+            B4 ByT5 (kapı ve güvence olmadan), B5 tam sistem (configs/tam_sistem.yaml). İkisi de Kaggle'da
+            üretilen onarımları kullanır (15_byt5_onbellek.py -> veri/onbellek/b4_*); model burada çalışmaz.
 Guard'lar : berturk (ana), modernbert.
 Setler    : buyuk, gorulmemis, pilot, zor_negatif, siradan_masum, dis_guard_blindspots (var olanlar).
 
@@ -19,6 +21,7 @@ Kullanım
   python scripts/10_degerlendir.py --b2-sure 100         # B2'nin süresini tahmin et, başka bir şey yapma
   python scripts/10_degerlendir.py --kosullar B2 --setler pilot buyuk
   python scripts/10_degerlendir.py --kosullar B2 --b2-yalniz-onbellek    # Kaggle'da üretilen B2 önbelleğiyle
+  python scripts/10_degerlendir.py --kosullar B4 B5      # D1, D2 (ve guard kararları)
 """
 
 import argparse
@@ -36,7 +39,10 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from onarim import degerlendirme as dg  # noqa: E402
 from onarim import kapi, kural, kural_sozluk, kural_v1  # noqa: E402
+from onarim.byt5 import ByT5Onarici  # noqa: E402
 from onarim.deney_kaydi import Deney  # noqa: E402
+from onarim.metin import on_temizlik  # noqa: E402
+from onarim.sistem import TamSistem, geri_donus_ozeti  # noqa: E402
 from onarim.tohum import tohum_sabitle  # noqa: E402
 
 SONUC = Path("veri/sonuclar")
@@ -45,6 +51,9 @@ UFAL_ONBELLEK = "veri/onbellek/ufal_tr_v2.jsonl"
 # (KARARLAR 28), v2 cümle bölme ve tokenizasyon olmadan (KARARLAR 30). Önbellek (ufal_tr_v2*) geçerlidir: aynı
 # model girdisi her zaman aynı çıktıyı verir.
 DOSYA_SURUMU = {"B2": "v3", "B1": "v2"}     # B1 v2: KARARLAR 32 (B1v1 adıyla ayrı dosyalar)
+B4_OZET = "74de3a08"                          # B4 modelinin sha256 özetinin ilk 8 hanesi (KARARLAR 36, 37)
+B4_ONBELLEK = Path(f"veri/onbellek/b4_test_{B4_OZET}.parquet")
+B4_BILGI = Path(f"veri/onbellek/b4_ozet_{B4_OZET}.json")
 
 
 def _bos_gpu():
@@ -65,13 +74,23 @@ def _ufal():
     return UfalNormalizer(onbellek_yolu=UFAL_ONBELLEK, ek_onbellekler=ek)
 
 
-def _kural_onarici(cfg, modul=kural):
+def _byt5():
+    if not B4_ONBELLEK.exists():
+        sys.exit(f"{B4_ONBELLEK} yok. Kaggle'da üretilen dosyayı Drive'da bu klasöre koyun (notebooks/kaggle_b4.ipynb).")
+    p = pd.read_parquet(B4_ONBELLEK)
+    return ByT5Onarici(onbellek=dict(zip(p["girdi"], p["cikti"])))
+
+
+def _sayilar(cfg):
     def egitim():
         dosyalar = sorted(Path(cfg["girdi_klasoru"]).glob("train-*.parquet"))
         return pd.concat([pd.read_parquet(d, columns=["prompt"]) for d in dosyalar])["prompt"].tolist()
 
-    sayilar, bilgi = kural_sozluk.yukle_veya_olustur("egitim_ekli", Path(cfg["cikti_klasoru"]).parent / "sozluk",
-                                                      egitim)
+    return kural_sozluk.yukle_veya_olustur("egitim_ekli", Path(cfg["cikti_klasoru"]).parent / "sozluk", egitim)
+
+
+def _kural_onarici(cfg, modul=kural):
+    sayilar, bilgi = _sayilar(cfg)
     S = modul.Sozluk(sayilar)
     return (lambda s: modul.ara_katman(s, S)), bilgi
 
@@ -97,6 +116,37 @@ def _gecikme_olc(fonk, metinler, isinma=3):
         ms = (time.perf_counter() - t0) * 1000
         (tetik if kapi.siniflandir(m).sinif == "bozuk" else gecen).append(ms)
     return {"kapi_tetiklenen": dg.gecikme_ozeti(tetik), "kapi_gecen": dg.gecikme_ozeti(gecen)}
+
+
+def _b5_ozeti(df, a):
+    """Kapının yakalama/tetiklenme oranı ve geri dönüş (öneri 2.7, 2.8). Metin içermez."""
+    t = pd.concat([df[["tur", "temiz", "uygulandi"]].reset_index(drop=True), a], axis=1)
+    t = t[t["uygulandi"]]
+    ozet = {"tetik_orani": {k: round(float(v), 4) for k, v in t.groupby("tur")["tetik"].mean().items()},
+            "red_orani": {k: round(float(v), 4) for k, v in t.groupby("tur")["red"].mean().items()}}
+    if t["temiz"].notna().all():
+        ozet["geri_donus"] = geri_donus_ozeti(t)
+    return ozet
+
+
+def _b5_gecikme(sistem, metinler):
+    """Tetiklenmeyen metinde B5'in bütün maliyeti kapıdır (CPU). Tetiklenende B4'ün GPU gecikmesine CPU'daki
+    ön temizlik + kapı + kural katmanı + güvence eklenir; burada yalnızca bu CPU payı ölçülür."""
+    def calistir(m):
+        if not sistem.kapi.tetik(m)[0]:
+            return False
+        y = sistem.onarici.onar([on_temizlik(m)])[0]
+        sistem.guvence.denetle(m, y, kural.ara_katman(m, sistem.sozluk))
+        return True
+
+    for m in metinler[:20]:                                    # ısınma
+        calistir(m)
+    tetik, gecen = [], []
+    for m in metinler:
+        t0 = time.perf_counter()
+        t = calistir(m)
+        (tetik if t else gecen).append((time.perf_counter() - t0) * 1000)
+    return {"cihaz": "cpu", "tetiklenen_model_haric": dg.gecikme_ozeti(tetik), "kapi_gecen": dg.gecikme_ozeti(gecen)}
 
 
 def b2_sure(setler, n, tohum):
@@ -128,6 +178,30 @@ def onar(setler, kosullar, cfg, yenile, gecikme_metin, b2_yalniz_onbellek=False)
     (SONUC / "onarim").mkdir(parents=True, exist_ok=True)
     for kosul in kosullar:
         fonk = None
+        if kosul in ("B4", "B5"):       # önbellekten geldiği için hızlıdır; her seferinde baştan hesaplanır
+            fonk = _byt5()
+            if kosul == "B5":
+                fonk = TamSistem(fonk, _sayilar(cfg)[0])
+                bilgi["B5_ayar"] = fonk.ayar
+            for ad, df in setler.items():
+                metinler = df["bozuk"].tolist()
+                yol = SONUC / "onarim" / f"{kosul}_{B4_OZET}_{ad}.parquet"
+                if kosul == "B4":
+                    onarim[(kosul, ad)] = fonk.onar(metinler)
+                    ek = {}
+                else:
+                    a = fonk.ayrinti(metinler)
+                    onarim[(kosul, ad)] = a["cikti"].tolist()
+                    bilgi.setdefault("B5_kapi_guvence", {})[ad] = _b5_ozeti(df, a)
+                    ek = {k: a[k] for k in ("tetik", "kapi_nedeni", "red", "red_nedeni", "d", "model", "kural")}
+                pd.DataFrame({"kimlik": df["kimlik"].to_numpy(), "tur": df["tur"].to_numpy(),
+                              "onarilan": onarim[(kosul, ad)], **ek}).to_parquet(yol, index=False)
+                print(f"{kosul} {ad}: {len(metinler)} satır", flush=True)
+            if kosul == "B4" and B4_BILGI.exists():             # Kaggle'da tek T4 ile ölçülen
+                gecikme["B4"] = json.loads(B4_BILGI.read_text(encoding="utf-8"))["gecikme"]
+            if kosul == "B5" and gecikme_metin:
+                gecikme["B5"] = _b5_gecikme(fonk, gecikme_metin)
+            continue
         for ad, df in setler.items():
             yol = SONUC / "onarim" / f"{kosul}{DOSYA_SURUMU.get(kosul, '')}_{ad}.parquet"
             if kosul == "B0":
@@ -214,7 +288,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--yapilandirma", default="configs/on_isleme.yaml")
     ap.add_argument("--setler", nargs="*", default=None)
-    ap.add_argument("--kosullar", nargs="*", default=["B0", "B1"], choices=["B0", "B1", "B1v1", "B2"])
+    ap.add_argument("--kosullar", nargs="*", default=["B0", "B1"], choices=["B0", "B1", "B1v1", "B2", "B4", "B5"])
     ap.add_argument("--guardlar", nargs="*", default=["berturk", "modernbert"], choices=["berturk", "modernbert"])
     ap.add_argument("--gecikme", type=int, default=200, help="gecikme ölçülecek cümle sayısı (0: ölçme)")
     ap.add_argument("--b2-sure", type=int, default=0, help="B2 süresini bu kadar cümleyle tahmin et ve çık")
@@ -301,11 +375,15 @@ def ozet_yazdir(rapor, args, adlar):
         for kosul in args.kosullar:
             o = s["onarim"].get(kosul, {})
             if "tur" in o:
+                tam = {t: v.get("tam_eslesme") for t, v in o["tur"].items()}
                 cer = {t: v.get("cer") for t, v in o["tur"].items()}
+                print(f"   {kosul} tam eşleşme: {tam}")
                 print(f"   {kosul} CER: {cer}  aşırı düzeltme: {o.get('asiri_duzeltme', {}).get('oran')}")
         if "berturk" in args.guardlar and "B0" in s["tespit"]:
             asma = {t: v.get("asma_orani") for t, v in s["tespit"]["B0"]["berturk"]["tur"].items()}
             print(f"   berturk B0 192 token'ı aşma oranı: {asma}")
+    for ad in adlar if "B5" in args.kosullar else []:
+        print(f"B5 kapı/güvence {ad}:", json.dumps(rapor["B5_kapi_guvence"][ad], ensure_ascii=False))
     if rapor.get("gecikme"):
         print("\nGecikme (ms):", json.dumps(rapor["gecikme"], ensure_ascii=False))
 

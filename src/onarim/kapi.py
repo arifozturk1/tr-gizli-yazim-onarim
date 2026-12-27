@@ -1,8 +1,9 @@
 """Ön kontrol (kapı) ölçütleri (öneri 2.7).
 
-Bu sürüm İP1'de "zaten bozuk hedeflerin ayıklanması" (öneri 2.2) için kullanılır ve 2.7'deki
-ilk dört ölçütü uygular. Beşinci ölçüt (sözlükte bulunmayan kelime oranı) ve eşiklerin
-doğrulama verisiyle ayarlanması İP3'te (2.7) eklenecektir.
+siniflandir(): 2.7'deki ilk dört ölçüt. İP1'de "zaten bozuk hedeflerin ayıklanması" (öneri 2.2) için de
+kullanıldığından değiştirilmez; veri üretimi buna bağlıdır.
+Kapi: tam sistemin (B5) kapısı. siniflandir() ölçütlerine Latin görünümlü karıştırılabilir karakterleri ve beşinci
+ölçütü (sözlükte bulunmayan kelime oranı) ekler. Eşik doğrulama setinde seçildi (16_esikler.py; KARARLAR 38).
 
 Sınıflar:
   "bozuk"    : leetspeak, homoglif, görünmez karakter, harf arası boşluk vb. içerir -> temiz hedef olamaz
@@ -15,7 +16,8 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-from .metin import EPOSTA, URL
+from .metin import EPOSTA, URL, nfkc, on_temizlik
+from .sozluk_orani import SozlukOrani
 
 HARF = r"[^\W\d_]"
 KUCUK = "a-zçğıöşüâîû"
@@ -151,3 +153,33 @@ def siniflandir(metin: str) -> KapiSonucu:
     if dogal1 or dogal2:
         return KapiSonucu("sembollu", ["dogal_sembol"])
     return KapiSonucu("temiz", [])
+
+
+# --- Tam sistemin kapısı (öneri 2.7) ----------------------------------------------------
+def _karistirilabilir_latin(metin: str) -> bool:
+    """Adında LATIN geçtiği için _latin_disi_harf'e takılmayan benzer karakterler: fonetik harfler (ɑ, ɡ), küçük
+    boy büyük harfler (ᴀ) ve harf içeren semboller (ⓐ, 🄰)."""
+    for ch in metin:
+        k = ord(ch)
+        if 0x250 <= k <= 0x2AF or 0x1D00 <= k <= 0x1DBF or 0xA720 <= k <= 0xA7FF:
+            return True
+        if unicodedata.category(ch) == "So" and ch not in "™℠℡" and len(nfkc(ch)) == 1 and nfkc(ch).isalpha():
+            return True
+    return False
+
+
+class Kapi:
+    """tetik(metin) -> (model çalışsın mı, nedenler). Metnin ham hâli verilir."""
+
+    def __init__(self, oran: SozlukOrani, esik: float):
+        self.oran = oran
+        self.esik = esik
+
+    def tetik(self, metin: str) -> tuple[bool, list[str]]:
+        s = siniflandir(metin)
+        nedenler = list(s.nedenler) if s.sinif == "bozuk" else []
+        if _karistirilabilir_latin(metin):
+            nedenler.append("karistirilabilir_latin")
+        if self.oran.oran(on_temizlik(metin)) > self.esik:
+            nedenler.append("sozluk_disi_oran")
+        return bool(nedenler), nedenler

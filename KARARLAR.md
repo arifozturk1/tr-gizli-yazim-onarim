@@ -425,3 +425,33 @@ yaklaşık 100 bin eğitim çiftiyle başlanacak; doğrulama başarımı doymazs
 - Unicode ön temizliği (2.1, 1. adım) B5'in parçasıdır; B4 ham metni alır (eğitimdeki girdi gibi). ÖNERİDE AÇIK
   DEĞİL. Bu yüzden her metin iki biçimde onarılıp saklanır. Ön temizlikte satır sonu ve sekme korunur.
 - Onarım dosyaları modelin sha256 özetinin ilk 8 hanesiyle adlandırılır. Metin içerdikleri için GitHub'a konmaz.
+
+## 27 Aralık 2026 — Kapı ve güvence denetimi (öneri 2.1, 2.7, 2.8)
+
+**38. B5 tamamlandı: kapı eşiği 0,12 ve τ = 0,1326 doğrulama setinde seçildi ve donduruldu.**
+- Test setlerinde hiçbir ByT5 sonucu görülmeden seçildi. Ayarlar `configs/tam_sistem.yaml`, seçim
+  `scripts/16_esikler.py`, sonuç `raporlar/kapi_guvence.json`. `tests/test_tam_sistem.py` değişmediğini denetler.
+- Kapı: önerideki beş ölçüt. Tetiklenmeyen metin ham hâliyle geçer (ön temizlik de uygulanmaz), çünkü öneri "metin
+  değiştirilmeden guard'a gider" der. `siniflandir()` veri üretiminde kullanıldığı için değiştirilmedi; Latin görünümlü
+  karıştırılabilir harfler (ɑ, ᴀ, ⓐ) yeni `Kapi` sınıfında eklendi. Unicode listesinin tamamı kullanılmaz: liste ı, l ve
+  1 gibi olağan karakterleri de içerir.
+- ÖNERİDE YOK: "sözlükte bulunmayan kelime"nin tanımı. Kapı ve güvence aynı tanımı kullanır (`sozluk_orani.py`): B1'in
+  sözlüğü; Türkçe harfli yazımı en az 10 kat sık olan ASCII yazım ("icin") sözlükte sayılmaz; sözlükteki en az 4 harfli
+  kelime + sık ek (sözlükten çıkarılan 1.483 ek) sözlükte sayılır; adres, e-posta, @kullanıcı ve #etiket kelime
+  sayılmaz. Tanım, doğrulama setinin kaynak isteme göre ayrılan bir yarısındaki sonuçlara göre seçildi. Seçenekler
+  denenirken öteki yarının güvence sonuçları da görüldü; bu yüzden kontrol yarısı tam bağımsız değildir.
+- Kapı sonucu (doğrulama setinin tamamı): bozuk metinlerin %99,0'u yakalanır, temizlerin %8,8'i tetiklenir. Kontrol
+  yarısında eşik öteki yarıda seçilince %98,95 ve %6,4. Kaçanların çoğu T6'dır (yakalama %88,9): az sayıda harfi
+  değişmiş uzun cümleler.
+- Güvence: τ, modelin çalıştığı metinlerdeki doğru onarımların en az %99'unu kabul eden en küçük değerdir. Geri dönüş
+  oranı %5,7 (4.066 metinde 233): 89'unda yalnız model, 64'ünde yalnız kural doğruydu, 24'ünde ikisi de doğru, 56'sında
+  ikisi de yanlıştı. Yani güvence tam eşleşmeyi biraz düşürür (T1–T8 0,891'den 0,880'e), ama ağır hataları azaltır
+  (CER 0,0032'den 0,0028'e). Yanlış retlerin çoğu (ii) koşulundandır: kural katmanı sözlükte olmayan bir kelimeyi
+  sözlükteki parçalara bölünce oranı daha düşük çıkar. Koşul öneride açıkça yazdığı için korunur; etkisi A2
+  ablasyonuyla raporlanır.
+- B5, doğrulama setinde (T1–T8 tek türlü): tam eşleşme 0,880, CER 0,0028. B4: 0,912 ve 0,0021. B1: 0,712 ve 0,0116.
+  Fark üç kaynaktan gelir: ön temizlik (NFKC "…" gibi işaretleri de değiştirir), kapının kaçırdıkları ve güvence.
+  Temiz metinde B5 daha iyidir (değiştirme %2,0; B4 %2,35), ama Hedef 6'daki %1 sınırının üstündedir.
+- Bilinen sınır: her kelimenin başına # ya da @ koyan biri beşinci ölçütten kaçabilir; ilk dört ölçüt yine çalışır.
+- Değerlendirme: `10_degerlendir.py --kosullar B4 B5`. İkisi de Kaggle'da üretilen onarımları kullanır. B5 için kapının
+  tetiklenme oranı ve geri dönüş özeti ayrıca raporlanır.

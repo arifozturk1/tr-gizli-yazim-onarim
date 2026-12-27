@@ -1,0 +1,11 @@
+# Tam sistem (B5) ayarları. Eşikler doğrulama setinin tamamında 16_esikler.py ile seçildi ve test setlerinde hiçbir
+# ByT5 sonucu görülmeden donduruldu (KARARLAR 38). tests/test_tam_sistem.py değişmediklerini denetler.
+sozluk:                 # SozlukOrani (kapı 5. ölçüt ve güvence ii)
+  ascii_kat: 10
+  ek_en_az: 30
+  kok_en_az: 4
+  ek_en_uzun: 8
+kapi:
+  esik: 0.12            # sözlük dışı kelime oranı > esik ise model çalışır
+guvence:
+  tau: 0.1326           # iskelet uzaklığı > tau ise kural katmanına dönülür
