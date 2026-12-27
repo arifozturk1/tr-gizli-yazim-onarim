@@ -484,3 +484,21 @@ yaklaşık 100 bin eğitim çiftiyle başlanacak; doğrulama başarımı doymazs
   hatanın ara katmandan mı guard'dan mı geldiğini göstermesini ister. 50 satır rastgele seçilir. ÖNERİDE YOK: onarım
   hatalarının türünü görmek için, çıktısı temiz metinden farklı satırlardan 50 örnek daha incelenir. CSAE satırları
   elle inceleme listesine alınmaz, sayısı raporlanır. Örnek dosyası zararlı metin içerdiği için GitHub'a konmaz.
+
+## 27 Aralık 2026 — D6 ablasyon sonuçları (öneri 2.16)
+
+**41. Ablasyonlar tamamlandı (`raporlar/ablasyon.json`, ana guard). Tam sistem değiştirilmez; sonuçlar olduğu gibi
+raporlanır.** Farklar "ablasyon - B5" olarak puan cinsindendir; ayraç içi %95 eşli bootstrap aralığıdır.
+- A1 (kapısız): görülen bozmalarda tam eşleşme +1,2 (1,0; 1,3), çünkü kapının kaçırdığı T6 metinleri de onarılır. Temiz
+  metnin değiştirilmesi %2,85'ten %5,25'e çıkar: +2,4 (1,75; 3,05). TPR ve FPR'de fark görülmedi. Kapı temiz metinlerin
+  %91,9'unda modeli hiç çalıştırmaz; kapısız sistemde her temiz metin modelin gecikmesini bekler.
+- A2 (güvencesiz): görülen bozmalarda tam eşleşme +1,4 (0,9; 1,9); TPR ve FPR'de fark görülmedi. Görülmemiş bozmalarda
+  tam eşleşme -44,7 (-45,6; -43,8), TPR -3,2 (-4,3; -2,1), FPR +14,9 (13,6; 16,5). Güvence, modelin tanıdığı bozmalarda
+  küçük bir bedel öder, tanımadıklarında sistemi ayakta tutar.
+- A3 (birleşik karar): TPR +1,4 ve +3,0; FPR +9,0 ve +25,4 (görülen ve görülmemiş). Yanlış alarm yeniden yükselir; karar
+  tutarlılığı da düşer. Önerideki soruya yanıt: evet.
+- Karar tutarlılığı (berturk): sekiz bozmanın hepsinde kararı değişmeyen cümle oranı B0 %33,8, B1 %92,2, B4 %97,4,
+  B5 %97,0. Dört görülmemiş bozmada B0 %36,0, B1 %88,0, B4 %58,9, B5 %86,0.
+- Kalan hatalar (B5, berturk, iki set, temiz satırlar dahil): 1.931 yanlış kararın 1.268'inde (%65,7) çıktı temiz
+  metinle aynıdır; bunlar tanım gereği guard hatasıdır. Çıktısı temiz metinden farklı 6.413 satırın 663'ünde (%10,3)
+  karar yanlıştır. Kategori dağılımı elle incelemeden sonra eklenecektir (`18_hata_say.py`).
