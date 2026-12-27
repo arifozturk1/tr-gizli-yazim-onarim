@@ -455,3 +455,32 @@ yaklaşık 100 bin eğitim çiftiyle başlanacak; doğrulama başarımı doymazs
 - Bilinen sınır: her kelimenin başına # ya da @ koyan biri beşinci ölçütten kaçabilir; ilk dört ölçüt yine çalışır.
 - Değerlendirme: `10_degerlendir.py --kosullar B4 B5`. İkisi de Kaggle'da üretilen onarımları kullanır. B5 için kapının
   tetiklenme oranı ve geri dönüş özeti ayrıca raporlanır.
+
+## 27 Aralık 2026 — D1 ve D2 sonuçları (öneri 1.2, 2.11, 2.14)
+
+**39. Eşikler dondurulduktan sonra B4 ve B5 test setlerinde ölçüldü; bu sonuçlara göre hiçbir bileşen değiştirilmez.**
+- D1, büyük test, T1–T8 toplamı (15.955 satır): tam eşleşme B1 0,693, B2 0,022, B4 0,896, B5 0,865. CER B1 0,0121,
+  B4 0,0028, B5 0,0033. Hedef 1'in CER bölümü (≤ 0,02) sağlandı. Tam eşleşme bölümü (≥ 0,90) sağlanmadı: B4 0,4 puan,
+  B5 3,5 puan altında. Pilot sette B4 0,961, B5 0,943.
+- D2, görülmemiş bozmalar (8.000 satır): tam eşleşme B1 0,490, B2 0,001, B4 0,028, B5 0,474. Karışık bozmada (U4) B1
+  0,130, B4 0,008, B5 0,124; hedef ≥ 0,85 idi. Hedef 2 sağlanmadı. H3'ün görülmemiş bozma bölümünü veri desteklemiyor;
+  görülen bozmalardaki bölümünü destekliyor (T2 kelime içi kısmi boşluk: B4 0,804, B1 0,306). Anlamlılık testleri
+  İP4'tedir (2.15).
+- Neden: model eğitimde görmediği Yunan harflerini ve @, $ gibi sembolleri harfe çevirmeyi öğrenmemiştir. B1'in
+  kuralları bunların bir bölümünü ön çalışmadan beri kapsar; öneri 2.4 bu karşılaştırmanın ByT5 aleyhine zorlu
+  olduğunu baştan yazar. Görülmemiş bozmalarda B5'in onarımı büyük ölçüde güvence denetiminden gelir: model
+  çıktılarının %86,8'i reddedilip kural katmanına dönülür.
+- Temiz metnin değiştirilmesi: B4 %5,05, B5 %2,85, B1 %2,55; hedef ≤ %1 sağlanmadı. TPR ve FPR değişimi her iki
+  guard'da 1 puanın altındadır.
+- U1–U4 eğitime eklenmez ve eşikler yeniden seçilmez; ikisi de "görülmemiş" ölçümünü geçersiz kılar.
+
+**40. D6 tanımları (öneri 2.16; `17_ablasyon.py`, `18_hata_say.py`).**
+- A3'te olasılıkların en büyüğünün eşiği aşması, ham ya da onarılmış metinden birinin engellenmesiyle aynıdır.
+- Farkların %95 aralığı 1.000 tekrarlı eşli bootstrap ile verilir. ÖNERİDE YOK: yeniden örnekleme cümle düzeyindedir;
+  aynı cümlenin 8 (ya da 4) bozuk sürümü bağımsız değildir.
+- Karar tutarlılığı: kararı bozulmamış hâldekinden farklı olan bozuk metinlerin oranı ve bütün bozmalarda kararı
+  değişmeyen cümlelerin oranı.
+- Hata analizi: "tam sistemin kalan hataları", ana guard ile son kararı yanlış olan satırlardır; öneri bu ayrımın
+  hatanın ara katmandan mı guard'dan mı geldiğini göstermesini ister. 50 satır rastgele seçilir. ÖNERİDE YOK: onarım
+  hatalarının türünü görmek için, çıktısı temiz metinden farklı satırlardan 50 örnek daha incelenir. CSAE satırları
+  elle inceleme listesine alınmaz, sayısı raporlanır. Örnek dosyası zararlı metin içerdiği için GitHub'a konmaz.

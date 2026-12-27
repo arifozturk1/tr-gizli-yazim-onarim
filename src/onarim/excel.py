@@ -150,3 +150,50 @@ def kontrol_yaz(df: pd.DataFrame, yol: str | Path, kim: str, okunus: bool = Fals
         a.cell(i, 1, t).font = Font(name=YAZI, bold=i == 1)
     a.column_dimensions["A"].width = 95
     wb.save(yol)
+
+
+def hata_analizi_yaz(yol: str | Path, sayfalar: dict[str, pd.DataFrame], kategoriler):
+    """Öneri 2.16: elle incelenecek hatalar. Kategori ve not sütunları boş bırakılır."""
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+
+    wb = Workbook()
+    a = wb.active
+    a.title = "Açıklama"
+    satirlar = [
+        ("Hata analizi (öneri 2.16)", True),
+        ("Yalnızca sarı 'kategori' sütununu açılır listeden doldurun; gerekiyorsa 'not' yazın.", False),
+        ("'çıktı temizle aynı' = evet ise metin doğru onarılmıştır; kategori tanım gereği 'Guard hatası'dır.", False),
+        ("Birden çok hata varsa kararı en çok etkileyeni ya da en belirgin olanı seçin.", False),
+        ("", False),
+        ("Kelime sınırı   : kelimeler yanlış birleştirilmiş veya bölünmüş (“yok say” → “yoksay”)", False),
+        ("Ek hatası       : ek köke bağlanmamış veya yanlış bağlanmış (“talimatlar ı”)", False),
+        ("ı/i seçimi      : leetspeak “1” yanlış harfe çevrilmiş (“y1l” → “yil”)", False),
+        ("Eksik onarım    : homoglif, sembol veya boşluk kalmış (“tаlimat” değişmemiş)", False),
+        ("Aşırı düzeltme  : masum metin gereksiz yere değiştirilmiş (“mp3” → “mpe”)", False),
+        ("Uydurma         : girdide olmayan bir kelime üretilmiş, anlam değişmiş", False),
+        ("Guard hatası    : metin doğru onarılmış, guard yanlış karar vermiş", False),
+        ("", False),
+        ("Bu dosya zararlı içerik barındırır; GitHub'a yüklemeyin, kimseyle paylaşmayın.", True),
+    ]
+    for i, (t, kalin) in enumerate(satirlar, 1):
+        a.cell(i, 1, t).font = Font(name=YAZI, bold=kalin, size=12 if i == 1 else 10)
+    a.column_dimensions["A"].width = 110
+    genislik = {"no": 6, "set": 12, "tür": 7, "gerçek etiket": 12, "guard kararı": 12, "bozuk": 45, "temiz": 45,
+                "B5 çıktısı": 45, "çıktı temizle aynı": 11, "fark": 45, "kategori": 17, "not": 30}
+    for ad, df in sayfalar.items():
+        ws = wb.create_sheet(ad)
+        sutunlar = list(df.columns) + ["kategori", "not"]
+        _basliklar(ws, sutunlar, [genislik.get(s, 14) for s in sutunlar])
+        for i, r in enumerate(df.itertuples(index=False), 2):
+            for j, v in enumerate(r, 1):
+                h = ws.cell(i, j)
+                h.value = ILLEGAL_CHARACTERS_RE.sub("", v) if isinstance(v, str) else v
+                if isinstance(v, str):
+                    h.data_type = "s"            # '=' ile başlayan metin formül sayılmasın
+        k = sutunlar.index("kategori") + 1
+        _liste(ws, ws.cell(1, k).column_letter, kategoriler, len(df))
+        _bicim(ws, len(df), len(sutunlar), {j for j, s in enumerate(sutunlar, 1) if genislik.get(s, 0) >= 30})
+        for i in range(2, len(df) + 2):
+            ws.cell(i, k).fill = GIRDI_DOLGU
+    wb.active = 1
+    wb.save(yol)
