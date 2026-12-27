@@ -406,3 +406,22 @@ yaklaşık 100 bin eğitim çiftiyle başlanacak; doğrulama başarımı doymazs
   etkilendiği bilinmiyor. Artık o GPU'nun payı sıfırlanıp baştan hesaplanır. 100 bin çiftlik model bu kusurla
   birlikte raporlanır.
 - B4 seçimi: iki modelden doğrulama CER'i düşük olan B4 olur; diğeri de doğrulama sonuçlarıyla raporlanır.
+- Sonuç (27 Aralık 2026): eğitim 3 tur sınırıyla 18.279. adımda bitti (Kaggle, 2×T4, tek oturum; 9,29 saat, 18,58 GPU
+  saati). En iyi model 18.000. adım: doğrulama CER'i 0,002324 (100 bin çiftlik modelde 0,003138), tam eşleşme 0,915
+  (0,883), temiz metni değiştirme 0,0235 (0,0353). B4 bu modeldir.
+
+## 27 Aralık 2026 — B4 çıkarımı ve değerlendirme sırası (öneri 2.1, 2.5, 2.11)
+
+**37. Kapı ve güvence eşikleri dondurulmadan test sonuçlarına bakılmaz; uzun girdiler cümlelere bölünür.**
+- Sıra: öneri D1 ve D2'yi B1–B5 ile ister. B5'in eşikleri (2.7, 2.8) doğrulama setinde seçilir. ByT5'in test
+  sonuçlarını görmek bu seçimi etkileyebileceği için önce B4'ün doğrulama ve test onarımları üretilir; test
+  onarımları ölçülmeden saklanır, kapı ve güvence doğrulama setinde tamamlanıp dondurulur, sonra D1 ve D2 bütün
+  yöntemlerle birlikte çalıştırılır (`15_byt5_onbellek.py`).
+- Bölme (öneri 2.1): model temiz hâli en çok 200 bayt olan metinlerle eğitildi ve çıktısı 256 bayttır. ÖNERİDE YOK:
+  190'dan çok harf/rakam içeren ya da 1.024 baytı aşan girdi cümlelere bölünür (doğrulama setindeki bozuk girdilerin
+  en uzunu 188 harf/rakam). Ardışık cümleler sınırı aşmadıkça birlikte verilir, aradaki boşluklar korunur. Harfleri
+  nokta, tire ya da boşlukla ayrılmış kelimelerin ortasından bölünmez. Tek cümle sınırı aşarsa kelime sınırından
+  bölünür; bölünemeyen tek parça (ör. çok uzun adres) değiştirilmeden bırakılır.
+- Unicode ön temizliği (2.1, 1. adım) B5'in parçasıdır; B4 ham metni alır (eğitimdeki girdi gibi). ÖNERİDE AÇIK
+  DEĞİL. Bu yüzden her metin iki biçimde onarılıp saklanır. Ön temizlikte satır sonu ve sekme korunur.
+- Onarım dosyaları modelin sha256 özetinin ilk 8 hanesiyle adlandırılır. Metin içerdikleri için GitHub'a konmaz.

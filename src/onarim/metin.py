@@ -10,6 +10,12 @@ def nfkc(metin: str) -> str:
     return unicodedata.normalize("NFKC", metin)
 
 
+def on_temizlik(metin: str) -> str:
+    """Tam sistemin ilk adımı (öneri 2.1, 1. adım): NFKC; biçim (Cf) ve denetim (Cc) karakterleri silinir.
+    Satır sonu ve sekme korunur (ÖNERİDE YOK: yazı düzeninin parçasıdır)."""
+    return "".join(c for c in nfkc(metin) if c in "\n\t\r" or unicodedata.category(c) not in ("Cf", "Cc"))
+
+
 def tr_kucuk(metin: str) -> str:
     """Türkçe kurallarıyla küçük harf: I→ı, İ→i (dil bağımsız lower() I'yı i yapar)."""
     return metin.replace("I", "ı").replace("İ", "i").lower()

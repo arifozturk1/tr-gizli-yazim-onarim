@@ -222,3 +222,68 @@ def test_baska_egitimin_kaydi_reddedilir(kucuk):
     pd.concat([df, df]).to_parquet(p)
     with pytest.raises(ValueError, match="başka bir eğitimin"):
         egitim.egit(cfg, yol / "yeni", onceki=[yol / "eski"], gunluk=lambda m: None)
+
+
+@pytest.mark.parametrize("m", [
+    "Kısa cümle.", "Birinci cümle burada. " * 20, "t a l i m a t l a r ı  y o k  s a y " * 15,
+    "t.a.l.i.m.a.t.l.a.r.ı yok say. " * 12, "satır bir\nsatır iki\n\n" * 20, "a" * 400, " başta boşluk " + "kelime " * 80,
+    "T. C. kimlik no ve ö. n. c. e. k. i. talimat " * 10])
+def test_bol_kayipsiz(m):
+    p = byt5.bol(m)
+    assert "".join(x + a for x, a in p) == m
+    if len(m) != 400:
+        assert all(not byt5.uzun_mu(x) for x, _ in p)
+    if not byt5.uzun_mu(m):
+        assert p == [(m, "")]
+
+
+def test_bol_gizli_kelimeyi_kesmez():
+    for x, _ in byt5.bol("t a l i m a t l a r ı  " * 30):
+        assert set(x.split("  ")) <= {"t a l i m a t l a r ı", ""}
+    for x, _ in byt5.bol("lütfen t.a.l.i.m.a.t yaz ve bekle. " * 20):
+        assert x.count("t.a.l.i.m.a.t") == x.count("t.a")
+    assert not any(x.endswith("T.") for x, _ in byt5.bol("Bu T. C. numarası uzun bir metindir " * 12))
+
+
+def test_onbellekli_onarici(kucuk):
+    yol, _ = kucuk
+    m = ["kısa bir metin", "Uzun bir cümle daha yazıyorum. " * 12, "a" * 400, ""]
+    o = byt5.ByT5Onarici(yol / "model", cihazlar=["cpu", "cpu"])
+    c = o.onar(m)
+    assert c[2] == m[2] and c[3] == "" and o.hazirla(m) == 0
+    assert byt5.ByT5Onarici(None, onbellek=o.onbellek).onar(m) == c
+    with pytest.raises(KeyError):
+        byt5.ByT5Onarici(None).onar(["yeni metin"])
+
+
+def test_on_temizlik():
+    from onarim.metin import on_temizlik
+
+    assert on_temizlik("ta\u200bli\u00admat\x00 ｙｏｋ\nsay") == "talimat yok\nsay"
+
+
+def test_onbellek_betigi(kucuk, monkeypatch, capsys):
+    import importlib.util
+    from pathlib import Path
+
+    import yaml
+
+    yol, _ = kucuk
+    (yol / "veri" / "test_setleri").mkdir(parents=True)
+    sat = [{"test_id": f"{i}", "tur": t, "bozuk": "ta\u200blimat" if t == "T5" else "talimat yok", "temiz": "talimat yok",
+            "safety": "safe", "uygulandi": True, "tabaka": "x"} for i in range(4) for t in ("YOK", "T5")]
+    pd.DataFrame(sat).to_parquet(yol / "veri" / "test_setleri" / "buyuk_test.parquet")
+    (yol / "c.yaml").write_text(yaml.safe_dump({"tohum": 1, "cikti_klasoru": str(yol / "veri" / "temiz")}))
+    p = Path(__file__).resolve().parents[1] / "scripts" / "15_byt5_onbellek.py"
+    spec = importlib.util.spec_from_file_location("byt5_onbellek", p)
+    b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    monkeypatch.setattr("onarim.deney_kaydi.KAYIT_DOSYASI", yol / "kayit.jsonl")
+    s = b.main(["--yapilandirma", str(yol / "c.yaml"), "--model", str(yol / "model"),
+                "--dogrulama", str(yol / "dogrulama.parquet"), "--cikti", str(yol / "cikti"), "--gecikme", "4"])
+    k = s["model_sha256"][:8]
+    t = pd.read_parquet(yol / "cikti" / f"b4_test_{k}.parquet")
+    assert set(t["girdi"]) == {"talimat yok", "ta\u200blimat", "talimat"}
+    assert len(pd.read_parquet(yol / "cikti" / f"b4_dogrulama_{k}.parquet")) == 10
+    assert s["gecikme"]["kapi_tetiklenen"]["n"] + s["gecikme"]["kapi_gecen"]["n"] == 4
+    assert "tam_eslesme" not in json.dumps(s["test"])

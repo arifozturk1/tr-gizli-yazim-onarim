@@ -7,8 +7,10 @@ Kodlama ByT5'in kendi kuralıdır ve tokenizer'a gerek bırakmaz: bayt + 3, sond
 
 from __future__ import annotations
 
+import hashlib
 import math
-from dataclasses import dataclass
+import re
+from pathlib import Path
 
 PAD, EOS, BAYT_KAYMA, ILK_OZEL = 0, 1, 3, 259
 EN_UZUN_GIRDI_BAYT = 1024
@@ -89,20 +91,127 @@ def uret(model, metinler: list[str], cihaz, bayt_butcesi: int = 24000, en_fazla_
     return sonuc
 
 
-@dataclass
+# --------------------------------------------------------------------------- uzun girdiler (öneri 2.1; KARARLAR 37)
+# Model tek cümlelerle ve kısa istemlerle eğitildi (temiz hâli en çok 200 bayt; bozuk girdilerde en çok 188 harf/rakam).
+# Bundan uzun girdinin onarımı 256 baytlık çıktı sınırına sığmaz; girdi cümlelere bölünür.
+EN_COK_HARF = 190
+# Cümle sonu ya da satır sonu. Tek harf + nokta ("t. a. l.", "T. C.") cümle sonu sayılmaz; "t.a.l.i.m.a.t" içinde
+# boşluk olmadığı için zaten bölünmez.
+_CUMLE_ARASI = re.compile(r"(?<=[.!?…])(?<!\b\w\.)\s+|\s*\n\s*")
+
+
+def harf_sayisi(metin: str) -> int:
+    return sum(c.isalnum() for c in metin)
+
+
+def uzun_mu(metin: str) -> bool:
+    return harf_sayisi(metin) > EN_COK_HARF or len(metin.encode("utf-8")) > EN_UZUN_GIRDI_BAYT
+
+
+def _ayir(metin: str, desen) -> list[tuple[str, str]]:
+    """[(parça, ardındaki ayraç), ...]; birleştirilince metnin aynısı çıkar."""
+    sonuc, son = [], 0
+    for m in desen.finditer(metin):
+        if m.end() > m.start():
+            sonuc.append((metin[son:m.start()], m.group(0)))
+            son = m.end()
+    sonuc.append((metin[son:], ""))
+    return sonuc
+
+
+def _topla(birimler: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Ardışık birimleri sınırı aşmayacak biçimde (ayraçlarıyla) birleştirir."""
+    sonuc = []
+    for parca, ayrac in birimler:
+        if sonuc and not uzun_mu(sonuc[-1][0] + sonuc[-1][1] + parca):
+            onceki, ara = sonuc.pop()
+            sonuc.append((onceki + ara + parca, ayrac))
+        else:
+            sonuc.append((parca, ayrac))
+    return sonuc
+
+
+def _kelime_siniri(metin: str) -> list[tuple[str, str]]:
+    """Tek başına sınırı aşan cümle: iki boşluktan ya da komşularından hiçbiri tek harf olmayan boşluktan bölünür;
+    böylece boşluklu yazılmış bir kelimenin ("t a l i m a t") ortasından geçilmez."""
+    birimler, tampon = [], ""
+    parcalar = _ayir(metin, re.compile(r"\s+"))
+    for i, (tok, bosluk) in enumerate(parcalar):
+        tampon += tok
+        sonraki = parcalar[i + 1][0] if i + 1 < len(parcalar) else None
+        guvenli = sonraki is None or len(bosluk) > 1 or (len(tok) > 1 and len(sonraki) > 1)
+        if guvenli:
+            birimler.append((tampon, bosluk))
+            tampon = ""
+        else:
+            tampon += bosluk
+    return birimler
+
+
+def bol(metin: str) -> list[tuple[str, str]]:
+    """Girdiyi modele verilecek parçalara böler. Kısa girdi tek parçadır. Parçalar + ayraçlar metnin aynısıdır."""
+    if not uzun_mu(metin):
+        return [(metin, "")]
+    birimler = []
+    for cumle, ayrac in _ayir(metin, _CUMLE_ARASI):
+        if uzun_mu(cumle):
+            alt = _topla(_kelime_siniri(cumle))
+            alt[-1] = (alt[-1][0], alt[-1][1] + ayrac)
+            birimler += alt
+        else:
+            birimler.append((cumle, ayrac))
+    return _topla(birimler)
+
+
+def model_ozeti(model_klasoru) -> str:
+    """model.safetensors dosyasının sha256 özeti: önbellek ve sonuçlar hangi ağırlıklara ait, belli olsun."""
+    h = hashlib.sha256()
+    with open(Path(model_klasoru) / "model.safetensors", "rb") as f:
+        for blok in iter(lambda: f.read(1 << 22), b""):
+            h.update(blok)
+    return h.hexdigest()
+
+
 class ByT5Onarici:
-    """Eğitilmiş modeli yükleyip metin onarır (B4). Uzun girdiler için cümle bölme İP4'te kapıyla birlikte eklenir."""
+    """B4: kapı ve güvence denetimi olmadan eğitilmiş model. Uzun girdiler bol() ile bölünür; tek başına sınırı aşan
+    bölünemez parçalar (çok uzun adres vb.) değiştirilmeden bırakılır. cihazlar birden çoksa iş paylaştırılır."""
 
-    model_klasoru: str
-    cihaz: str | None = None
-    bayt_butcesi: int = 24000
+    def __init__(self, model_klasoru=None, cihazlar: list[str] | None = None, bayt_butcesi: int = 24000,
+                 onbellek: dict | None = None):
+        self.onbellek = dict(onbellek or {})
+        self.bayt_butcesi = bayt_butcesi
+        self.modeller, self.cihazlar = [], []
+        if model_klasoru is not None:
+            import torch
+            from transformers import T5ForConditionalGeneration
 
-    def __post_init__(self):
-        import torch
-        from transformers import T5ForConditionalGeneration
+            self.cihazlar = cihazlar or ([f"cuda:{i}" for i in range(torch.cuda.device_count())] or ["cpu"])
+            self.modeller = [T5ForConditionalGeneration.from_pretrained(model_klasoru).to(c).eval()
+                             for c in self.cihazlar]
 
-        self.cihaz = self.cihaz or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.model = T5ForConditionalGeneration.from_pretrained(self.model_klasoru).to(self.cihaz).eval()
+    @property
+    def cihaz(self) -> str:
+        return self.cihazlar[0] if self.cihazlar else "onbellek"
+
+    @staticmethod
+    def girdiler(metinler: list[str]) -> list[str]:
+        """Metinlerin modele verilecek tekil parçaları."""
+        return sorted({p for m in metinler for p, _ in bol(m) if p.strip() and not uzun_mu(p)})
+
+    def hazirla(self, metinler: list[str], ilerleme=None, dilim: int = 4000) -> int:
+        """Önbellekte olmayan parçaları üretir; üretilen sayısını döndürür."""
+        from .egitim import _coklu_uret
+
+        eksik = [g for g in self.girdiler(metinler) if g not in self.onbellek]
+        if eksik and not self.modeller:
+            raise KeyError(f"{len(eksik)} model girdisi önbellekte yok ve model yüklenmedi")
+        for b in range(0, len(eksik), dilim):
+            p = eksik[b:b + dilim]
+            self.onbellek.update(zip(p, _coklu_uret(self.modeller, self.cihazlar, p, self.bayt_butcesi)))
+            if ilerleme:
+                ilerleme(min(b + dilim, len(eksik)), len(eksik))
+        return len(eksik)
 
     def onar(self, metinler: list[str]) -> list[str]:
-        return uret(self.model, metinler, self.cihaz, self.bayt_butcesi)
+        self.hazirla(metinler)
+        return ["".join(self.onbellek.get(p, p) + a for p, a in bol(m)) for m in metinler]
